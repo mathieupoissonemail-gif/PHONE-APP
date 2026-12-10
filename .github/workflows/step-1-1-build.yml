@@ -27,6 +27,7 @@ jobs:
         run: |
           set -euo pipefail
           test -n "$KEYSTORE_BASE64" || { echo "Missing PHONE_APP_KEYSTORE_BASE64"; exit 1; }
+          echo "Base64 secret is present"
           test -n "$KEYSTORE_PASSWORD" || { echo "Missing PHONE_APP_KEYSTORE_PASSWORD"; exit 1; }
           umask 077
           printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/phone.jks"
