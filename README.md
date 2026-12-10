@@ -12,14 +12,20 @@ Goal: one reliable Android AI assistant (Sophie) with a pleasant natural voice. 
 Use stable step IDs in filenames where practical, code comments, commit messages and test records. Keep modules small, names descriptive and comments in plain English. Each commit should address one logical substep. Record file paths, commit SHA, date, app version, device, expected and actual results, errors and next action. Never erase failed test history. Tag known working releases; retain rollback source. Never commit secrets or private signing keys. Preserve the old Sophie repository unchanged.
 
 ## 1 — Minimal self-updating app
+**Mandatory order: complete signing preflight 1.2.1–1.2.4 before distributing or installing any APK.**
 - [ ] 1.1 IMPLEMENTED — Minimal Android screen: version, update status, check/update button. Build and phone verification pending.
-  - [ ] 1.1.1 Build debug APK successfully and retain artifact.
+  - [ ] 1.1.1 Build permanently signed APK successfully and retain artifact; debug builds are not for installation.
   - [ ] 1.1.2 Install APK on phone.
   - [ ] 1.1.3 Open app without crashing.
   - [ ] 1.1.4 Confirm installed version 0.1 is visible.
   - [ ] 1.1.5 Confirm update button is visible (disabled is expected).
   - [ ] 1.1.6 Record phone test results and mark 1.1 verified only if all pass.
-- [ ] 1.2 Permanent application ID and securely backed-up signing key.
+- [ ] 1.2 Permanent application ID and securely backed-up signing key (priority before 1.1 phone tests).
+  - [ ] 1.2.1 Confirm permanent application ID nz.phoneapp and select backed-up signing key.
+  - [ ] 1.2.2 Configure repository-specific signing secrets securely.
+  - [ ] 1.2.3 Validate keystore credentials and record public certificate SHA-256 fingerprint.
+  - [ ] 1.2.4 Build signed APK and verify its certificate matches the recorded fingerprint before installation.
+  - [ ] 1.2.5 Verify next signed APK has same identity and certificate and installs over first version.
 - [ ] 1.3 Increasing versionCode and readable versionName.
 - [ ] 1.4 GitHub Actions build and signed GitHub Releases APK.
 - [ ] 1.5 Check release metadata automatically and manually.
@@ -87,5 +93,5 @@ Previous project reportedly implemented voice libraries, Alba, streaming, fallba
 ## Test log / handover
 2026-12-11: New repository established. No app code or phone tests yet.
 2026-12-11 | 1.1 | 0.1 | 0193f5b9445dd6fe59b324aedd8f5f5026e890d8 | app/src/main/java/nz/phoneapp/MainActivity.java, app/build.gradle.kts, AndroidManifest.xml, root Gradle files | device not tested | expected: launch minimal screen with version and disabled update button | actual: source committed; build not run | IMPLEMENTED | next: 1.2 permanent signing, then build and phone test.
-Next: 1.1.1 debug build, then phone tests. Debug APK is temporary; permanent signing in 1.2 may require uninstalling this test build. Application ID provisionally nz.phoneapp.
+2026-12-11: User requested permanent signing before first installation. Debug build is compile-only; do not install it. Next: 1.2.1–1.2.4, then 1.1 phone tests; 1.2.5 requires a second signed build.
 For each test append: step ID | date | version | commit | files | device | expected | actual | status | error | next action.
