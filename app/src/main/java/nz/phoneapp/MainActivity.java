@@ -15,7 +15,7 @@ public class MainActivity extends Activity {
   int padding = (int)(24 * getResources().getDisplayMetrics().density);
   screen.setPadding(padding, padding, padding, padding);
   TextView title = new TextView(this);
-  title.setText("Phone App");
+  title.setText("Welcome to Phone App!");
   title.setTextSize(28);
   screen.addView(title);
   TextView version = new TextView(this);
