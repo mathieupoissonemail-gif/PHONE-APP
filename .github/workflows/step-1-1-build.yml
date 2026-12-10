@@ -41,13 +41,13 @@ jobs:
           set -euo pipefail
           signer="$ANDROID_HOME/build-tools/35.0.0/apksigner"
           "$ANDROID_HOME/build-tools/35.0.0/zipalign" -f -p 4 app/build/outputs/apk/release/app-release-unsigned.apk "$RUNNER_TEMP/aligned.apk"
-          "$signer" sign --ks "$RUNNER_TEMP/phone.p12" --ks-type PKCS12 --ks-key-alias phone --ks-pass env:KEYSTORE_PASSWORD --key-pass env:KEYSTORE_PASSWORD --out phone-app-0.1.apk "$RUNNER_TEMP/aligned.apk"
-          "$signer" verify --verbose --print-certs phone-app-0.1.apk
+          "$signer" sign --ks "$RUNNER_TEMP/phone.p12" --ks-type PKCS12 --ks-key-alias phone --ks-pass env:KEYSTORE_PASSWORD --key-pass env:KEYSTORE_PASSWORD --out phone-app-0.2.apk "$RUNNER_TEMP/aligned.apk"
+          "$signer" verify --verbose --print-certs phone-app-0.2.apk
       - name: Remove temporary keystore
         if: always()
         run: rm -f "$RUNNER_TEMP/phone.p12"
       - uses: actions/upload-artifact@v4
         with:
-          name: phone-app-0.1-signed
-          path: phone-app-0.1.apk
+          name: phone-app-0.2-signed
+          path: phone-app-0.2.apk
           if-no-files-found: error
