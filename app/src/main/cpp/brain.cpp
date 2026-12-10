@@ -6,7 +6,7 @@
 static std::mutex lock;
 static llama_model *model=nullptr;
 static std::string loaded;
-extern "C" JNIEXPORT jbyteArray JNICALL Java_nz_phoneapp_Brain_generate(JNIEnv *e,jclass,jstring path,jbyteArray input){
+extern "C" JNIEXPORT jbyteArray JNICALL Java_nz_phoneapp_Brain_generate(JNIEnv *e,jclass,jstring path,jbyteArray input,jobject callback){
  std::lock_guard<std::mutex> guard(lock);
  const char *p=e->GetStringUTFChars(path,nullptr); std::string file(p); e->ReleaseStringUTFChars(path,p);
  auto fail=[&](const char *msg)->jbyteArray{e->ThrowNew(e->FindClass("java/lang/IllegalStateException"),msg);return nullptr;};
@@ -20,8 +20,9 @@ extern "C" JNIEXPORT jbyteArray JNICALL Java_nz_phoneapp_Brain_generate(JNIEnv *
  if(n<=0)return fail("Question too long or tokenization failed");
  auto cp=llama_context_default_params();cp.n_ctx=2048;cp.n_batch=1536;cp.n_threads=4;cp.n_threads_batch=4;
  auto ctx=llama_init_from_model(model,cp);if(!ctx)return fail("Not enough memory for context");
+ auto callbackClass=e->GetObjectClass(callback); auto onChunk=e->GetMethodID(callbackClass,"onChunk","([B)V"); if(!onChunk){llama_free(ctx);return nullptr;}
  auto sampler=llama_sampler_init_greedy();std::string out;bool ok=llama_decode(ctx,llama_batch_get_one(tokens.data(),n))==0;
- for(int i=0;ok&&i<256;i++){auto t=llama_sampler_sample(sampler,ctx,-1);if(llama_vocab_is_eog(vocab,t))break;char piece[4096];int len=llama_token_to_piece(vocab,t,piece,sizeof(piece),0,false);if(len>0)out.append(piece,len);ok=llama_decode(ctx,llama_batch_get_one(&t,1))==0;}
- llama_sampler_free(sampler);llama_free(ctx);if(!ok)return fail("Inference failed");
+ for(int i=0;ok&&i<256;i++){auto t=llama_sampler_sample(sampler,ctx,-1);if(llama_vocab_is_eog(vocab,t))break;char piece[4096];int len=llama_token_to_piece(vocab,t,piece,sizeof(piece),0,false);if(len>0){out.append(piece,len); auto chunk=e->NewByteArray(len); if(!chunk){ok=false;break;} e->SetByteArrayRegion(chunk,0,len,reinterpret_cast<const jbyte*>(piece)); e->CallVoidMethod(callback,onChunk,chunk); e->DeleteLocalRef(chunk); if(e->ExceptionCheck()){ok=false;break;}}ok=llama_decode(ctx,llama_batch_get_one(&t,1))==0;}
+ llama_sampler_free(sampler);llama_free(ctx);if(e->ExceptionCheck())return nullptr;if(!ok)return fail("Inference failed");
  auto result=e->NewByteArray(out.size());e->SetByteArrayRegion(result,0,out.size(),reinterpret_cast<const jbyte*>(out.data()));return result;
 }
