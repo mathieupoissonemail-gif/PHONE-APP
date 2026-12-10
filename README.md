@@ -77,6 +77,14 @@ Gate: no AI features until 1.10 passes.
 - [ ] 8.4 Idle, listening, thinking, speaking and warning states.
 - [ ] 8.5 Offline operation, performance and phone testing.
 
+## 8A — v1.0 clean interface (requested 2026-12-11)
+- [ ] 8A.1 Main tab: avatar, conversational controls and minimal listening/thinking/speaking state only; no chat messages, logs or technical settings.
+- [ ] 8A.2 Sophie settings tab: brain/GGUF, voice, speech recognition/Vosk import, model status and memory controls (including clear memory).
+- [ ] 8A.3 Log tab: conversation history and diagnostic logs, separated from the main page.
+- [ ] 8A.4 Remove duplicated information, redundant controls and obsolete code after checking dependencies; preserve existing working functionality.
+- [ ] 8A.5 Keep layout compact, visually consistent and easy to use on Samsung Galaxy A05; test tab navigation, voice, memory and update compatibility.
+- [ ] 8A.6 Keep v1.0 changes separate until v0.9.1 is verified; record acceptance tests before release.
+
 ## 9 — Vehicle and navigation
 - [ ] 9.1 Bluetooth audio and compatible vehicle sensor interface.
 - [ ] 9.2 Vehicle readings and warnings.
