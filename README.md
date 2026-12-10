@@ -64,7 +64,7 @@ Gate: no AI features until 1.10 passes.
 - [ ] 6.2 Resume listening after speech.
 - [ ] 6.3 Barge-in, echo handling and cancel playback.
 - [ ] 6.4 Repeated listening/thinking/speaking tests.
-- [ ] 6.5 v1.0 — Automatically submit the final non-empty Vosk transcript to the brain after end-of-speech (short silence), without pressing Send. Reuse the manual send path; prevent duplicate submissions and empty requests; preserve manual Send. Test natural pauses and repeated hands-free turns on Samsung Galaxy A05.
+- [ ] 6.5 IMPLEMENTED (verification pending) — v1.0 — Automatically submit the final non-empty Vosk transcript to the brain after end-of-speech (short silence), without pressing Send. Reuse the manual send path; prevent duplicate submissions and empty requests; preserve manual Send. Test natural pauses and repeated hands-free turns on Samsung Galaxy A05.
 
 ## 7 — Memory and backup
 - [ ] 7.1 Conversation history and persistent memory.
@@ -87,6 +87,7 @@ Gate: no AI features until 1.10 passes.
 - [ ] 8A.6 Keep v1.0 changes separate until v0.9.1 is verified; record acceptance tests before release.
 
 ## 8B — Development History tab (v1.0)
+Present a chronological, numbered timeline beginning with permanent signing key and self-update setup, followed by each milestone and its nested substeps. Use clear status labels and expandable details. Keep original evidence and distinguish user-reported results from verified build tests.
 - [ ] 8B.1 Add a separate Development History tab, distinct from conversation logs.
 - [ ] 8B.2 Display the complete master checklist, including historical versions, steps, substeps and stable IDs, with expandable sections.
 - [ ] 8B.3 Show recorded status, dates, commit references, test evidence, failures and next actions; distinguish verified, implemented, pending and blocked. Never infer a passed test from a commit.
@@ -113,3 +114,5 @@ Previous project reportedly implemented voice libraries, Alba, streaming, fallba
 For each test append: step ID | date | version | commit | files | device | expected | actual | status | error | next action.
 
 2026-12-11 | v0.9.1 | Samsung Galaxy A05 | User reports speech recognition works; automatic submission does not trigger and manual Send is required. Next: implement and verify 6.5 in v1.0.
+
+2026-12-11 | v1.0 | Vosk port and automatic submission committed (230d066185d7a898927096bd3b295a5e91eb82d3); activity wiring and version configuration committed; compilation and phone tests pending.
