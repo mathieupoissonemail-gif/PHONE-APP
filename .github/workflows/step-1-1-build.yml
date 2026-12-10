@@ -1,7 +1,7 @@
 name: Step 1.2 - Verify permanent signing and build APK
 on:
   push:
-    branches: [main]
+    branches: [main, v0.9.1-vosk]
   workflow_dispatch:
 permissions:
   contents: write
