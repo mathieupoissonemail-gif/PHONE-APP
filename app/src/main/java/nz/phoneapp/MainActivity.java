@@ -23,12 +23,70 @@ public class MainActivity extends Activity {
   catch (android.content.pm.PackageManager.NameNotFoundException e) { version.setText("Version unavailable"); }
   screen.addView(version);
   TextView status = new TextView(this);
-  status.setText("Update system not connected yet.");
+  status.setText("Ready to check for updates.");
   screen.addView(status);
   Button update = new Button(this);
   update.setText("Check for updates");
-  update.setEnabled(false); // Enabled in step 1.5 when update checking exists.
+  update.setOnClickListener(v -> {
+   if (!getPackageManager().canRequestPackageInstalls()) {
+    status.setText("Allow installs from this app, then tap Check for updates again.");
+    startActivity(new android.content.Intent(android.provider.Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, android.net.Uri.parse("package:" + getPackageName())));
+    return;
+   }
+   update.setEnabled(false);
+   status.setText("Checking GitHub...");
+   new Thread(() -> {
+    try {
+     java.net.HttpURLConnection c = (java.net.HttpURLConnection)new java.net.URL("https://api.github.com/repos/mathieupoissonemail-gif/PHONE-APP/releases/latest").openConnection();
+     c.setConnectTimeout(15000); c.setReadTimeout(15000);
+     c.setRequestProperty("Accept", "application/vnd.github+json");
+     String json;
+     try (java.io.InputStream in = c.getInputStream(); java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream()) {
+      byte[] b = new byte[8192]; int n; while ((n=in.read(b))!=-1) out.write(b,0,n);
+      json=out.toString("UTF-8");
+     } finally { c.disconnect(); }
+     org.json.JSONObject release = new org.json.JSONObject(json);
+     int next = Integer.parseInt(release.getString("tag_name").replace("build-", ""));
+     int current = getPackageManager().getPackageInfo(getPackageName(),0).versionCode;
+     if (next <= current) { runOnUiThread(() -> {status.setText("Already up to date."); update.setEnabled(true);}); return; }
+     org.json.JSONArray assets = release.getJSONArray("assets");
+     String url = null;
+     for(int i=0;i<assets.length();i++){org.json.JSONObject a=assets.getJSONObject(i);if(a.getString("name").equals("phone-app.apk")) url=a.getString("browser_download_url");}
+     if(url==null || !url.startsWith("https://github.com/mathieupoissonemail-gif/PHONE-APP/releases/download/")) throw new java.io.IOException("Update asset unavailable");
+     runOnUiThread(() -> status.setText("Downloading update..."));
+     java.io.File apk = new java.io.File(getCacheDir(),"update.apk");
+     java.net.HttpURLConnection d=(java.net.HttpURLConnection)new java.net.URL(url).openConnection();
+     d.setConnectTimeout(15000);d.setReadTimeout(30000);
+     try(java.io.InputStream in=d.getInputStream();java.io.FileOutputStream out=new java.io.FileOutputStream(apk)){byte[] b=new byte[8192];int n;long total=0;while((n=in.read(b))!=-1){total+=n;if(total>200L*1024*1024)throw new java.io.IOException("Update too large");out.write(b,0,n);}}finally{d.disconnect();}
+     android.content.pm.PackageInfo candidate=getPackageManager().getPackageArchiveInfo(apk.getPath(),android.content.pm.PackageManager.GET_SIGNATURES);
+     android.content.pm.PackageInfo installed=getPackageManager().getPackageInfo(getPackageName(),android.content.pm.PackageManager.GET_SIGNATURES);
+     if(candidate==null || !getPackageName().equals(candidate.packageName) || candidate.versionCode!=next || !java.util.Arrays.equals(candidate.signatures,installed.signatures))throw new java.io.IOException("Update identity or signature mismatch");
+     android.content.pm.PackageInstaller installer=getPackageManager().getPackageInstaller();
+     android.content.pm.PackageInstaller.SessionParams params=new android.content.pm.PackageInstaller.SessionParams(android.content.pm.PackageInstaller.SessionParams.MODE_FULL_INSTALL);
+     params.setAppPackageName(getPackageName());
+     int sessionId=installer.createSession(params);
+     try(android.content.pm.PackageInstaller.Session session=installer.openSession(sessionId)){
+      try(java.io.InputStream in=new java.io.FileInputStream(apk);java.io.OutputStream out=session.openWrite("base.apk",0,apk.length())){byte[] b=new byte[8192];int n;while((n=in.read(b))!=-1)out.write(b,0,n);session.fsync(out);}
+      android.content.Intent callback=new android.content.Intent(this,InstallReceiver.class);
+      android.app.PendingIntent pending=android.app.PendingIntent.getBroadcast(this,sessionId,callback,android.app.PendingIntent.FLAG_UPDATE_CURRENT|android.app.PendingIntent.FLAG_MUTABLE);
+      session.commit(pending.getIntentSender());
+     }catch(Exception e){installer.abandonSession(sessionId);throw e;}
+     runOnUiThread(() -> {status.setText("Follow Android's installation prompt.");update.setEnabled(true);});
+    }catch(Exception e){runOnUiThread(() -> {status.setText("Update failed: "+e.getMessage());update.setEnabled(true);});}
+   }).start();
+  });
   screen.addView(update);
   setContentView(screen);
+ }
+ public static class InstallReceiver extends android.content.BroadcastReceiver {
+  @Override public void onReceive(android.content.Context context,android.content.Intent intent){
+   int status=intent.getIntExtra(android.content.pm.PackageInstaller.EXTRA_STATUS,-999);
+   if(status==android.content.pm.PackageInstaller.STATUS_PENDING_USER_ACTION){
+    android.content.Intent confirm=intent.getParcelableExtra(android.content.Intent.EXTRA_INTENT);
+    if(confirm!=null){confirm.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK);context.startActivity(confirm);}
+   }else if(status!=android.content.pm.PackageInstaller.STATUS_SUCCESS){
+    android.widget.Toast.makeText(context,"Installation not completed",android.widget.Toast.LENGTH_LONG).show();
+   }
+  }
  }
 }
