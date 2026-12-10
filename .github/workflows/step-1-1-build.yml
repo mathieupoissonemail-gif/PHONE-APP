@@ -22,11 +22,12 @@ jobs:
           gradle-version: '8.9'
       - name: Step 1.2.3 - Validate signing credentials
         env:
-          KEYSTORE_BASE64: ${{ secrets.SOPHIE_KEYSTORE_BASE64 }}
-          KEYSTORE_PASSWORD: ${{ secrets.SOPHIE_KEYSTORE_PASSWORD }}
+          KEYSTORE_BASE64: ${{ secrets.PHONE_APP_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.PHONE_APP_KEYSTORE_PASSWORD }}
         run: |
           set -euo pipefail
-          test -n "$KEYSTORE_BASE64" && test -n "$KEYSTORE_PASSWORD"
+          test -n "$KEYSTORE_BASE64" || { echo "Missing PHONE_APP_KEYSTORE_BASE64"; exit 1; }
+          test -n "$KEYSTORE_PASSWORD" || { echo "Missing PHONE_APP_KEYSTORE_PASSWORD"; exit 1; }
           umask 077
           printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/phone.jks"
           keytool -list -v -keystore "$RUNNER_TEMP/phone.jks" -storepass:env KEYSTORE_PASSWORD
@@ -34,7 +35,7 @@ jobs:
         run: gradle :app:assembleRelease --stacktrace
       - name: Step 1.2.4 - Sign and verify APK
         env:
-          KEYSTORE_PASSWORD: ${{ secrets.SOPHIE_KEYSTORE_PASSWORD }}
+          KEYSTORE_PASSWORD: ${{ secrets.PHONE_APP_KEYSTORE_PASSWORD }}
         run: |
           set -euo pipefail
           signer="$ANDROID_HOME/build-tools/35.0.0/apksigner"
