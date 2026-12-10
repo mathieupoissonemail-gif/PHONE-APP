@@ -11,8 +11,8 @@ Goal: one reliable Android AI assistant (Sophie) with a pleasant natural voice. 
 
 Use stable step IDs in filenames where practical, code comments, commit messages and test records. Keep modules small, names descriptive and comments in plain English. Each commit should address one logical substep. Record file paths, commit SHA, date, app version, device, expected and actual results, errors and next action. Never erase failed test history. Tag known working releases; retain rollback source. Never commit secrets or private signing keys. Preserve the old Sophie repository unchanged.
 
-## 1 — Minimal self-updating app (all pending)
-- [ ] 1.1 Minimal Android screen: version, update status, check/update button.
+## 1 — Minimal self-updating app
+- [ ] 1.1 IMPLEMENTED — Minimal Android screen: version, update status, check/update button. Build and phone verification pending.
 - [ ] 1.2 Permanent application ID and securely backed-up signing key.
 - [ ] 1.3 Increasing versionCode and readable versionName.
 - [ ] 1.4 GitHub Actions build and signed GitHub Releases APK.
@@ -80,5 +80,6 @@ Previous project reportedly implemented voice libraries, Alba, streaming, fallba
 
 ## Test log / handover
 2026-12-11: New repository established. No app code or phone tests yet.
-Next: 1.1, minimal Android screen. Decide app identity and signing configuration before distributing first APK.
+2026-12-11 | 1.1 | 0.1 | 0193f5b9445dd6fe59b324aedd8f5f5026e890d8 | app/src/main/java/nz/phoneapp/MainActivity.java, app/build.gradle.kts, AndroidManifest.xml, root Gradle files | device not tested | expected: launch minimal screen with version and disabled update button | actual: source committed; build not run | IMPLEMENTED | next: 1.2 permanent signing, then build and phone test.
+Next: 1.2. Application ID provisionally nz.phoneapp; confirm before first distribution.
 For each test append: step ID | date | version | commit | files | device | expected | actual | status | error | next action.
