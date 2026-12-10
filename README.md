@@ -13,6 +13,12 @@ Use stable step IDs in filenames where practical, code comments, commit messages
 
 ## 1 — Minimal self-updating app
 - [ ] 1.1 IMPLEMENTED — Minimal Android screen: version, update status, check/update button. Build and phone verification pending.
+  - [ ] 1.1.1 Build debug APK successfully and retain artifact.
+  - [ ] 1.1.2 Install APK on phone.
+  - [ ] 1.1.3 Open app without crashing.
+  - [ ] 1.1.4 Confirm installed version 0.1 is visible.
+  - [ ] 1.1.5 Confirm update button is visible (disabled is expected).
+  - [ ] 1.1.6 Record phone test results and mark 1.1 verified only if all pass.
 - [ ] 1.2 Permanent application ID and securely backed-up signing key.
 - [ ] 1.3 Increasing versionCode and readable versionName.
 - [ ] 1.4 GitHub Actions build and signed GitHub Releases APK.
@@ -81,5 +87,5 @@ Previous project reportedly implemented voice libraries, Alba, streaming, fallba
 ## Test log / handover
 2026-12-11: New repository established. No app code or phone tests yet.
 2026-12-11 | 1.1 | 0.1 | 0193f5b9445dd6fe59b324aedd8f5f5026e890d8 | app/src/main/java/nz/phoneapp/MainActivity.java, app/build.gradle.kts, AndroidManifest.xml, root Gradle files | device not tested | expected: launch minimal screen with version and disabled update button | actual: source committed; build not run | IMPLEMENTED | next: 1.2 permanent signing, then build and phone test.
-Next: 1.2. Application ID provisionally nz.phoneapp; confirm before first distribution.
+Next: 1.1.1 debug build, then phone tests. Debug APK is temporary; permanent signing in 1.2 may require uninstalling this test build. Application ID provisionally nz.phoneapp.
 For each test append: step ID | date | version | commit | files | device | expected | actual | status | error | next action.
