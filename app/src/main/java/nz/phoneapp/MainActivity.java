@@ -25,6 +25,16 @@ public class MainActivity extends Activity {
   TextView status = new TextView(this);
   status.setText("Ready to check for updates.");
   screen.addView(status);
+  android.widget.ProgressBar progress = new android.widget.ProgressBar(this,null,android.R.attr.progressBarStyleHorizontal);
+  progress.setMax(100);
+  progress.setVisibility(android.view.View.GONE);
+  screen.addView(progress);
+  try {
+   int current=getPackageManager().getPackageInfo(getPackageName(),0).versionCode;
+   int previous=getPreferences(MODE_PRIVATE).getInt("seenVersion",0);
+   if(previous>0 && current>previous)status.setText("Update installed successfully.");
+   getPreferences(MODE_PRIVATE).edit().putInt("seenVersion",current).apply();
+  }catch(Exception ignored){}
   Button update = new Button(this);
   update.setText("Check for updates");
   update.setOnClickListener(v -> {
@@ -35,6 +45,7 @@ public class MainActivity extends Activity {
    }
    update.setEnabled(false);
    status.setText("Checking GitHub...");
+   progress.setVisibility(android.view.View.VISIBLE);progress.setIndeterminate(true);
    new Thread(() -> {
     try {
      java.net.HttpURLConnection c = (java.net.HttpURLConnection)new java.net.URL("https://api.github.com/repos/mathieupoissonemail-gif/PHONE-APP/releases/latest").openConnection();
@@ -48,7 +59,7 @@ public class MainActivity extends Activity {
      org.json.JSONObject release = new org.json.JSONObject(json);
      int next = Integer.parseInt(release.getString("tag_name").replace("build-", ""));
      int current = getPackageManager().getPackageInfo(getPackageName(),0).versionCode;
-     if (next <= current) { runOnUiThread(() -> {status.setText("Already up to date."); update.setEnabled(true);}); return; }
+     if (next <= current) { runOnUiThread(() -> {status.setText("Already up to date."); progress.setVisibility(android.view.View.GONE); update.setEnabled(true);}); return; }
      org.json.JSONArray assets = release.getJSONArray("assets");
      String url = null;
      for(int i=0;i<assets.length();i++){org.json.JSONObject a=assets.getJSONObject(i);if(a.getString("name").equals("phone-app.apk")) url=a.getString("browser_download_url");}
@@ -57,7 +68,8 @@ public class MainActivity extends Activity {
      java.io.File apk = new java.io.File(getCacheDir(),"update.apk");
      java.net.HttpURLConnection d=(java.net.HttpURLConnection)new java.net.URL(url).openConnection();
      d.setConnectTimeout(15000);d.setReadTimeout(30000);
-     try(java.io.InputStream in=d.getInputStream();java.io.FileOutputStream out=new java.io.FileOutputStream(apk)){byte[] b=new byte[8192];int n;long total=0;while((n=in.read(b))!=-1){total+=n;if(total>200L*1024*1024)throw new java.io.IOException("Update too large");out.write(b,0,n);}}finally{d.disconnect();}
+     try(java.io.InputStream in=d.getInputStream();java.io.FileOutputStream out=new java.io.FileOutputStream(apk)){byte[] b=new byte[8192];int n;long total=0;int last=-1;long size=d.getContentLengthLong();while((n=in.read(b))!=-1){total+=n;if(total>200L*1024*1024)throw new java.io.IOException("Update too large");out.write(b,0,n);if(size>0){int percent=(int)Math.min(100,total*100/size);if(percent!=last){last=percent;runOnUiThread(()->{progress.setIndeterminate(false);progress.setProgress(percent);status.setText("Downloading update: "+percent+"%");});}}}}finally{d.disconnect();}
+     runOnUiThread(()->{progress.setIndeterminate(true);status.setText("Verifying signed update...");});
      android.content.pm.PackageInfo candidate=getPackageManager().getPackageArchiveInfo(apk.getPath(),android.content.pm.PackageManager.GET_SIGNATURES);
      android.content.pm.PackageInfo installed=getPackageManager().getPackageInfo(getPackageName(),android.content.pm.PackageManager.GET_SIGNATURES);
      if(candidate==null || !getPackageName().equals(candidate.packageName) || candidate.versionCode!=next || !java.util.Arrays.equals(candidate.signatures,installed.signatures))throw new java.io.IOException("Update identity or signature mismatch");
@@ -71,8 +83,8 @@ public class MainActivity extends Activity {
       android.app.PendingIntent pending=android.app.PendingIntent.getBroadcast(this,sessionId,callback,android.app.PendingIntent.FLAG_UPDATE_CURRENT|android.app.PendingIntent.FLAG_MUTABLE);
       session.commit(pending.getIntentSender());
      }catch(Exception e){installer.abandonSession(sessionId);throw e;}
-     runOnUiThread(() -> {status.setText("Follow Android's installation prompt.");update.setEnabled(true);});
-    }catch(Exception e){runOnUiThread(() -> {status.setText("Update failed: "+e.getMessage());update.setEnabled(true);});}
+     runOnUiThread(() -> {status.setText("Confirm installation, then tap Open or reopen Phone App.");progress.setVisibility(android.view.View.GONE);update.setEnabled(true);});
+    }catch(Exception e){runOnUiThread(() -> {status.setText("Update failed: "+e.getMessage());progress.setVisibility(android.view.View.GONE);update.setEnabled(true);});}
    }).start();
   });
   screen.addView(update);
