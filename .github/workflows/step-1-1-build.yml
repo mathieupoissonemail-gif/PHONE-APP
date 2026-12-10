@@ -4,7 +4,7 @@ on:
     branches: [main]
   workflow_dispatch:
 permissions:
-  contents: read
+  contents: write
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -41,13 +41,27 @@ jobs:
           set -euo pipefail
           signer="$ANDROID_HOME/build-tools/35.0.0/apksigner"
           "$ANDROID_HOME/build-tools/35.0.0/zipalign" -f -p 4 app/build/outputs/apk/release/app-release-unsigned.apk "$RUNNER_TEMP/aligned.apk"
-          "$signer" sign --ks "$RUNNER_TEMP/phone.p12" --ks-type PKCS12 --ks-key-alias phone --ks-pass env:KEYSTORE_PASSWORD --key-pass env:KEYSTORE_PASSWORD --out phone-app-0.2.apk "$RUNNER_TEMP/aligned.apk"
-          "$signer" verify --verbose --print-certs phone-app-0.2.apk
+          "$signer" sign --ks "$RUNNER_TEMP/phone.p12" --ks-type PKCS12 --ks-key-alias phone --ks-pass env:KEYSTORE_PASSWORD --key-pass env:KEYSTORE_PASSWORD --out phone-app.apk "$RUNNER_TEMP/aligned.apk"
+          "$signer" verify --verbose --print-certs phone-app.apk
       - name: Remove temporary keystore
         if: always()
         run: rm -f "$RUNNER_TEMP/phone.p12"
       - uses: actions/upload-artifact@v4
         with:
-          name: phone-app-0.2-signed
-          path: phone-app-0.2.apk
+          name: phone-app-signed
+          path: phone-app.apk
           if-no-files-found: error
+      - name: Publish verified update
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          code=$(sed -n 's/.*versionCode = \([0-9]*\).*/\1/p' app/build.gradle.kts)
+          test -n "$code"
+          tag="build-$code"
+          if gh release view "$tag" >/dev/null 2>&1; then
+            echo "Version already published; increment versionCode for a new update."
+          else
+            gh release create "$tag" phone-app.apk --target "$GITHUB_SHA" --title "Phone App build $code" --notes "Verified signed Android update" --latest
+          fi
