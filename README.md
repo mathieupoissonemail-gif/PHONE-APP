@@ -1,0 +1,84 @@
+# PHONE-APP — Master development checklist
+
+Goal: one reliable Android AI assistant (Sophie) with a pleasant natural voice. First prove that a minimal app can update itself. Do not add AI until that gate passes.
+
+## Status and development rules
+- [ ] PENDING — not started
+- [ ] IN PROGRESS — being developed
+- [ ] IMPLEMENTED — code exists, verification pending
+- [ ] FAILED / BLOCKED — record error and next action
+- [x] VERIFIED — acceptance test passed; record evidence
+
+Use stable step IDs in filenames where practical, code comments, commit messages and test records. Keep modules small, names descriptive and comments in plain English. Each commit should address one logical substep. Record file paths, commit SHA, date, app version, device, expected and actual results, errors and next action. Never erase failed test history. Tag known working releases; retain rollback source. Never commit secrets or private signing keys. Preserve the old Sophie repository unchanged.
+
+## 1 — Minimal self-updating app (all pending)
+- [ ] 1.1 Minimal Android screen: version, update status, check/update button.
+- [ ] 1.2 Permanent application ID and securely backed-up signing key.
+- [ ] 1.3 Increasing versionCode and readable versionName.
+- [ ] 1.4 GitHub Actions build and signed GitHub Releases APK.
+- [ ] 1.5 Check release metadata automatically and manually.
+- [ ] 1.6 Download APK, show progress, verify integrity and signing identity.
+- [ ] 1.7 Request Android installation permission and user confirmation; install in place.
+- [ ] 1.8 Preserve a test setting and data across updates.
+- [ ] 1.9 Handle offline, interrupted download, wrong signature and failed install safely.
+- [ ] 1.10 Test two consecutive updates on phone without uninstalling; record evidence.
+Gate: no AI features until 1.10 passes.
+
+## 2 — Core stability
+- [ ] 2.1 Lifecycle and permission handling.
+- [ ] 2.2 Crash logging and recovery; reproducible diagnostics.
+- [ ] 2.3 Verify clean launch, background/resume and repeated use.
+
+## 3 — AI brain
+- [ ] 3.1 Typed conversation and reliable response delivery.
+- [ ] 3.2 One-time offline GGUF model download, progress, storage and integrity checks.
+- [ ] 3.3 Offline inference, cancellation and error handling.
+- [ ] 3.4 Optional cloud AI and web search with secure configuration.
+
+## 4 — Speech recognition
+- [ ] 4.1 Microphone permission and audio input.
+- [ ] 4.2 Offline Vosk model installation/import and transcription.
+- [ ] 4.3 Handle recognition errors and repeated listening.
+
+## 5 — Natural voice
+- [ ] 5.1 Sherpa-ONNX and Piper pronunciation data.
+- [ ] 5.2 Alba model and token mapping; verify license.
+- [ ] 5.3 Offline audio generation and playback.
+- [ ] 5.4 Streaming speech and Android fallback voice.
+- [ ] 5.5 Verify every completed AI response is spoken or produces a clear error.
+
+## 6 — Hands-free conversation
+- [ ] 6.1 Hey Sophie activation and stop listening.
+- [ ] 6.2 Resume listening after speech.
+- [ ] 6.3 Barge-in, echo handling and cancel playback.
+- [ ] 6.4 Repeated listening/thinking/speaking tests.
+
+## 7 — Memory and backup
+- [ ] 7.1 Conversation history and persistent memory.
+- [ ] 7.2 Export and restore history and settings; validate before replacement.
+- [ ] 7.3 Verify data preservation and recovery across updates.
+
+## 8 — Waveform dashboard
+- [ ] 8.1 Select existing licensed waveform library; retain attribution.
+- [ ] 8.2 Integrate and position dashboard waveform.
+- [ ] 8.3 Microphone, Alba and fallback audio signals.
+- [ ] 8.4 Idle, listening, thinking, speaking and warning states.
+- [ ] 8.5 Offline operation, performance and phone testing.
+
+## 9 — Vehicle and navigation
+- [ ] 9.1 Bluetooth audio and compatible vehicle sensor interface.
+- [ ] 9.2 Vehicle readings and warnings.
+- [ ] 9.3 GPS and navigation commands.
+
+## 10 — Final release
+- [ ] 10.1 Regression tests and crash checks.
+- [ ] 10.2 Signed APK and update verification.
+- [ ] 10.3 Full phone acceptance test and handover.
+
+## Legacy project record
+Previous project reportedly implemented voice libraries, Alba, streaming, fallback, Vosk, wake phrase, model downloader, conversation backup, signing and partial waveform. Speech interruption and several waveform signals were incomplete. User reports crashes and no spoken reply after thinking. None of those legacy implementations count as verified in this new project. Signing previously reportedly passed, but new app identity and update continuity must be verified independently.
+
+## Test log / handover
+2026-12-11: New repository established. No app code or phone tests yet.
+Next: 1.1, minimal Android screen. Decide app identity and signing configuration before distributing first APK.
+For each test append: step ID | date | version | commit | files | device | expected | actual | status | error | next action.
