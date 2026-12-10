@@ -86,6 +86,13 @@ Gate: no AI features until 1.10 passes.
 - [ ] 8A.5 Keep layout compact, visually consistent and easy to use on Samsung Galaxy A05; test tab navigation, voice, memory and update compatibility.
 - [ ] 8A.6 Keep v1.0 changes separate until v0.9.1 is verified; record acceptance tests before release.
 
+## 8B — Development History tab (v1.0)
+- [ ] 8B.1 Add a separate Development History tab, distinct from conversation logs.
+- [ ] 8B.2 Display the complete master checklist, including historical versions, steps, substeps and stable IDs, with expandable sections.
+- [ ] 8B.3 Show recorded status, dates, commit references, test evidence, failures and next actions; distinguish verified, implemented, pending and blocked. Never infer a passed test from a commit.
+- [ ] 8B.4 Bundle a read-only offline snapshot of the checklist and test history with each build; preserve earlier records and explicitly label missing evidence.
+- [ ] 8B.5 Verify completeness against repository records and test navigation on Samsung Galaxy A05.
+
 ## 9 — Vehicle and navigation
 - [ ] 9.1 Bluetooth audio and compatible vehicle sensor interface.
 - [ ] 9.2 Vehicle readings and warnings.
