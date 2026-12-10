@@ -101,6 +101,7 @@ public class MainActivity extends Activity {
   brain=new Brain(this,screen);
   setContentView(screen);
  }
+ @Override protected void onDestroy(){if(brain!=null)brain.close();super.onDestroy();}
  public static class InstallReceiver extends android.content.BroadcastReceiver {
   @Override public void onReceive(android.content.Context context,android.content.Intent intent){
    int status=intent.getIntExtra(android.content.pm.PackageInstaller.EXTRA_STATUS,-999);
