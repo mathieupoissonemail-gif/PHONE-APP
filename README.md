@@ -64,6 +64,7 @@ Gate: no AI features until 1.10 passes.
 - [ ] 6.2 Resume listening after speech.
 - [ ] 6.3 Barge-in, echo handling and cancel playback.
 - [ ] 6.4 Repeated listening/thinking/speaking tests.
+- [ ] 6.5 v1.0 — Automatically submit the final non-empty Vosk transcript to the brain after end-of-speech (short silence), without pressing Send. Reuse the manual send path; prevent duplicate submissions and empty requests; preserve manual Send. Test natural pauses and repeated hands-free turns on Samsung Galaxy A05.
 
 ## 7 — Memory and backup
 - [ ] 7.1 Conversation history and persistent memory.
@@ -103,3 +104,5 @@ Previous project reportedly implemented voice libraries, Alba, streaming, fallba
 2026-12-11 | 1.1 | 0.1 | 0193f5b9445dd6fe59b324aedd8f5f5026e890d8 | app/src/main/java/nz/phoneapp/MainActivity.java, app/build.gradle.kts, AndroidManifest.xml, root Gradle files | device not tested | expected: launch minimal screen with version and disabled update button | actual: source committed; build not run | IMPLEMENTED | next: 1.2 permanent signing, then build and phone test.
 2026-12-11: User requested permanent signing before first installation. Debug build is compile-only; do not install it. Next: 1.2.1–1.2.4, then 1.1 phone tests; 1.2.5 requires a second signed build.
 For each test append: step ID | date | version | commit | files | device | expected | actual | status | error | next action.
+
+2026-12-11 | v0.9.1 | Samsung Galaxy A05 | User reports speech recognition works; automatic submission does not trigger and manual Send is required. Next: implement and verify 6.5 in v1.0.
