@@ -8,6 +8,9 @@ import android.widget.TextView;
 
 // Step 1.1: Minimal screen. No AI or network activity yet.
 public class MainActivity extends Activity {
+ private Brain brain;
+ @Override protected void onActivityResult(int request,int result,android.content.Intent data){super.onActivityResult(request,result,data);if(request==601 && result==RESULT_OK && brain!=null)brain.selected(data);}
+
  @Override public void onCreate(Bundle savedState) {
   super.onCreate(savedState);
   LinearLayout screen = new LinearLayout(this);
@@ -95,6 +98,7 @@ public class MainActivity extends Activity {
   LinearLayout.LayoutParams avatarParams = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f);
   avatarParams.gravity = android.view.Gravity.CENTER;
   screen.addView(avatar, 2, avatarParams);
+  brain=new Brain(this,screen);
   setContentView(screen);
  }
  public static class InstallReceiver extends android.content.BroadcastReceiver {

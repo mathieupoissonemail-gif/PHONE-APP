@@ -1,0 +1,24 @@
+package nz.phoneapp;
+import android.app.Activity;
+import android.content.Intent;
+import android.widget.*;
+import java.io.*;
+import java.nio.charset.StandardCharsets;
+public class Brain {
+ static native byte[] generate(String path,byte[] question);
+ static final java.util.concurrent.ExecutorService worker=java.util.concurrent.Executors.newSingleThreadExecutor();
+ final Activity a; final TextView status,answer; final Button pick,send; final EditText question;
+ String path;
+ Brain(Activity a,LinearLayout screen){
+ this.a=a; path=a.getPreferences(0).getString("brainPath","");
+ pick=new Button(a);pick.setText("Brain");screen.addView(pick);
+ status=new TextView(a);status.setText(path.isEmpty()?"Select Qwen GGUF":"Brain selected");screen.addView(status);
+ question=new EditText(a);question.setHint("Ask a question");question.setSingleLine(true);screen.addView(question);
+ send=new Button(a);send.setText("Send");screen.addView(send);
+ answer=new TextView(a);answer.setMaxLines(6);answer.setMovementMethod(new android.text.method.ScrollingMovementMethod());screen.addView(answer);
+ pick.setOnClickListener(v->{Intent i=new Intent(Intent.ACTION_OPEN_DOCUMENT);i.setType("*/*");i.addCategory(Intent.CATEGORY_OPENABLE);a.startActivityForResult(i,601);});
+ send.setOnClickListener(v->{String q=question.getText().toString().trim();if(q.isEmpty()||path.isEmpty()){status.setText("Select a brain and enter a question");return;}busy(true);status.setText("Thinking offline...");worker.execute(()->{try{System.loadLibrary("phonebrain");String reply=new String(generate(path,q.getBytes(StandardCharsets.UTF_8)),StandardCharsets.UTF_8);a.runOnUiThread(()->{answer.setText(reply);status.setText("Offline answer");busy(false);});}catch(Throwable ex){a.runOnUiThread(()->{status.setText("Brain error: "+ex.getMessage());busy(false);});}});});
+ }
+ void busy(boolean b){pick.setEnabled(!b);send.setEnabled(!b);}
+ void selected(Intent data){if(data==null||data.getData()==null)return;busy(true);status.setText("Importing brain...");worker.execute(()->{File f=null;try{f=File.createTempFile("brain-",".gguf",a.getFilesDir());try(InputStream in=a.getContentResolver().openInputStream(data.getData());OutputStream out=new FileOutputStream(f)){byte[] magic=new byte[4];new DataInputStream(in).readFully(magic);if(!java.util.Arrays.equals(magic,new byte[]{71,71,85,70}))throw new IOException("Not a GGUF file");out.write(magic);byte[] b=new byte[65536];int n;while((n=in.read(b))!=-1)out.write(b,0,n);}String next=f.getAbsolutePath();a.runOnUiThread(()->{String old=path;path=next;a.getPreferences(0).edit().putString("brainPath",path).apply();if(!old.isEmpty())new File(old).delete();status.setText("Brain selected");busy(false);});}catch(Exception ex){if(f!=null)f.delete();a.runOnUiThread(()->{status.setText("Import failed: "+ex.getMessage());busy(false);});}});}
+}
