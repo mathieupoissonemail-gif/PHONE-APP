@@ -9,6 +9,7 @@ import android.widget.TextView;
 // Step 1.1: Minimal screen. No AI or network activity yet.
 public class MainActivity extends Activity {
  private Brain brain;
+ @Override public void onRequestPermissionsResult(int request,String[] permissions,int[] results){super.onRequestPermissionsResult(request,permissions,results);if(request==602&&brain!=null){if(results.length>0&&results[0]==android.content.pm.PackageManager.PERMISSION_GRANTED)brain.listen();else brain.status.setText("Microphone permission denied");}}
  @Override protected void onActivityResult(int request,int result,android.content.Intent data){super.onActivityResult(request,result,data);if(request==601 && result==RESULT_OK && brain!=null)brain.selected(data);}
 
  @Override public void onCreate(Bundle savedState) {
