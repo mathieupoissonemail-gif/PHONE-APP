@@ -76,6 +76,13 @@ public class MainActivity extends Activity {
    }).start();
   });
   screen.addView(update);
+  android.widget.ImageView avatar = new android.widget.ImageView(this);
+  avatar.setImageResource(R.drawable.anime_avatar);
+  avatar.setContentDescription("Anime-style girl");
+  avatar.setScaleType(android.widget.ImageView.ScaleType.FIT_CENTER);
+  LinearLayout.LayoutParams avatarParams = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f);
+  avatarParams.gravity = android.view.Gravity.CENTER;
+  screen.addView(avatar, 2, avatarParams);
   setContentView(screen);
  }
  public static class InstallReceiver extends android.content.BroadcastReceiver {
