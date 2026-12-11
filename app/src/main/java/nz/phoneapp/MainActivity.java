@@ -128,8 +128,11 @@ public class MainActivity extends Activity {
   });
   screen.addView(update);
   WaveformView waveform=new WaveformView(this);
+  LinearLayout information=new LinearLayout(this);information.setOrientation(1);
+  android.widget.ScrollView informationScroll=new android.widget.ScrollView(this);informationScroll.setFillViewport(true);informationScroll.addView(information);
+  home.addView(informationScroll,new LinearLayout.LayoutParams(-1,0,2f));
   home.addView(waveform,new LinearLayout.LayoutParams(-1,0,1f));
-  brain=new Brain(this,screen,home,logs);
+  brain=new Brain(this,screen,information,logs);
   brain.diagnosticView=diagnosticStatus; diagnosticStatus.setText("No measurements yet. Ask Sophie a question.");
   DevelopmentHistory.populate(this,history);
   title.setTextColor(ICE_BLUE); diagnosticTitle.setTextColor(ICE_BLUE);
