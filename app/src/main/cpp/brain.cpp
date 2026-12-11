@@ -24,7 +24,7 @@ extern "C" JNIEXPORT jbyteArray JNICALL Java_nz_phoneapp_Brain_generate(JNIEnv *
  if(!model)return fail("Cannot load GGUF model");
  auto contextStart=clock();
  std::string q(e->GetArrayLength(input),' ');e->GetByteArrayRegion(input,0,q.size(),reinterpret_cast<jbyte*>(q.data()));
- std::string prompt="<|im_start|>system\nYou are Sophie, a helpful conversational assistant. Answer briefly and directly, usually in one or two sentences.<|im_end|>\n<|im_start|>user\n"+q+"<|im_end|>\n<|im_start|>assistant\n";
+ std::string prompt="<|im_start|>system\nYou are Sophie, an AI assistant. The human is a separate person. In human messages, I and my refer to the human, not Sophie. Never invent personal facts. If unknown, say you do not know. Answer briefly.<|im_end|>\n<|im_start|>user\n"+q+"<|im_end|>\n<|im_start|>assistant\n";
  auto vocab=llama_model_get_vocab(model);std::vector<llama_token> tokens(1536);
  int n=llama_tokenize(vocab,prompt.data(),prompt.size(),tokens.data(),tokens.size(),false,true);
  if(n<=0)return fail("Question too long or tokenization failed");
