@@ -127,3 +127,9 @@ For each test append: step ID | date | version | commit | files | device | expec
 - [ ] 3.1–3.6 IMPLEMENTED — Black and ice-blue dashboard, compact icons, animated waveform, 2:1 layout, consistent tabs.
 - [ ] 4.1–4.4 IMPLEMENTED — Text entry, partial user captions, streamed AI captions, state-based waveform. Commits 1a57af0, e815fbc, 45e5ac7.
 - [ ] 5.2–5.4 PENDING — Compile, verify signing, publish and test in-place update.
+
+## v1.0.3 — Performance follow-up
+- [ ] IMPLEMENTED — Limit active prompt to one recent turn (120 question and 180 answer characters); preserve existing saved history.
+- [ ] PENDING — Persistent KV context reuse; requires compatibility and memory tests.
+- [ ] IMPLEMENTED — Skip superseded requests, check cancellation every 32 prompt tokens, limit generated responses to 96 tokens.
+- [ ] PENDING — Signed build and repeat phone diagnostics; no measured speed improvement yet.
