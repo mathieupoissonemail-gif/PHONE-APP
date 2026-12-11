@@ -32,11 +32,12 @@ final class AndroidSophieVoice implements SophieVoice {
  public void onError(String id){Runnable r=starts.remove(id);if(r!=null)r.run();Progress p=progressMap.remove(id);if(p!=null)p.callback.accept(p.length);}
  });
  ready=best!=null && tts.setVoice(best)==TextToSpeech.SUCCESS;
+ if(ready){tts.setSpeechRate(0.94f);tts.setPitch(1.04f);}
   });
  }
  private int score(Voice v){
   String name=v.getName().toLowerCase(Locale.ROOT);
-  return (name.contains("female")?1000:0)+(v.getLocale().equals(Locale.getDefault())?100:0)+v.getQuality()/100;
+  return (name.contains("female")?300:0)+(v.getLocale().equals(Locale.getDefault())?60:0)+v.getQuality()*2-v.getLatency()/4;
  }
  public void speak(String text,boolean interrupt){
   speak(text,interrupt,null);
