@@ -49,8 +49,15 @@ public class MainActivity extends Activity {
   Button exportLogs=new Button(this);exportLogs.setText("Export diagnostic logs");diagnostics.addView(exportLogs);exportLogs.setOnClickListener(v->exportDiagnostics());speedTest.setOnClickListener(v->{if(brain!=null)brain.speedTest(speedTest);});
   TextView diagnosticStatus=new TextView(this); diagnosticStatus.setText("Performance measurements are not connected yet."); diagnostics.addView(diagnosticStatus);
   android.widget.ScrollView diagnosticScroll=new android.widget.ScrollView(this); diagnosticScroll.addView(diagnostics);
-  android.view.View[] views={home,settingsScroll,historyScroll,diagnosticScroll};
-  String[] names={"Home","Sophie","Conversations","Diagnostics"};
+  LinearLayout themes=new LinearLayout(this);themes.setOrientation(1);themes.setPadding(dp,dp,dp,dp);
+  TextView themeTitle=new TextView(this);themeTitle.setText("Themes");themeTitle.setTextSize(28);themes.addView(themeTitle);
+  TextView activeTheme=new TextView(this);activeTheme.setText("Current theme: Original Sophie");themes.addView(activeTheme);
+  TextView themeInfo=new TextView(this);themeInfo.setText("Themes change artwork and appearance only. Installed artwork remains available offline. Voice, AI and conversation memory are kept separate.");themes.addView(themeInfo);
+  Button downloadTheme=new Button(this);downloadTheme.setText("Download new theme");downloadTheme.setEnabled(false);themes.addView(downloadTheme);
+  TextView themeStatus=new TextView(this);themeStatus.setText("Online theme library not connected yet.");themes.addView(themeStatus);
+  android.widget.ScrollView themeScroll=new android.widget.ScrollView(this);themeScroll.addView(themes);
+  android.view.View[] views={home,settingsScroll,historyScroll,diagnosticScroll,themeScroll};
+  String[] names={"Home","Sophie","Conversations","Diagnostics","Themes"};
   String[] glyphs={"⌂","⚙","≡","◷","⌁"};
   for(int i=0;i<views.length;i++){final int index=i; Button tab=new NeonTab(this,i<2?i:i+1);tab.setText("");tab.setContentDescription(names[i]);tab.setTooltipText(names[i]);tab.setAllCaps(false);tab.setTextSize(19);tab.setMinWidth(0);tab.setMinimumWidth(0);tab.setPadding(0,0,0,0);LinearLayout.LayoutParams tp=new LinearLayout.LayoutParams(0,(int)(54*getResources().getDisplayMetrics().density),1);tp.setMargins(5,5,5,5);tabs.addView(tab,tp);pages.addView(views[i],new android.widget.FrameLayout.LayoutParams(-1,-1));views[i].setVisibility(i==0?android.view.View.VISIBLE:android.view.View.GONE);tab.setSelected(i==0);tab.setOnClickListener(v->{for(int j=0;j<views.length;j++){views[j].setVisibility(j==index?android.view.View.VISIBLE:android.view.View.GONE);tabs.getChildAt(j).setSelected(j==index);}applyAccents(tabs);});}
 
@@ -219,6 +226,7 @@ public class MainActivity extends Activity {
  case 1:c.drawCircle(12,12,7,p);c.drawCircle(12,12,3,p);for(int i=0;i<8;i++){double t=i*Math.PI/4;c.drawLine(12+7*(float)Math.cos(t),12+7*(float)Math.sin(t),12+10*(float)Math.cos(t),12+10*(float)Math.sin(t),p);}break;
  case 2:for(int i=0;i<3;i++){c.drawCircle(4,6+i*6,1,p);c.drawLine(8,6+i*6,21,6+i*6,p);}break;
  case 3:c.drawCircle(12,12,9,p);c.drawLine(12,6,12,12,p);c.drawLine(12,12,17,15,p);break;
+ case 5:c.drawOval(2,3,22,21,p);c.drawCircle(7,9,1.4f,p);c.drawCircle(12,6.5f,1.4f,p);c.drawCircle(17,9,1.4f,p);c.drawCircle(7,15,1.4f,p);break;
  default:a.moveTo(1,13);a.lineTo(6,13);a.lineTo(9,5);a.lineTo(13,20);a.lineTo(17,10);a.lineTo(20,13);a.lineTo(23,13);c.drawPath(a,p);}
  p.clearShadowLayer();c.restore();}
  }
