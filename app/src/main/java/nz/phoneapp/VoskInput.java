@@ -16,7 +16,7 @@ final class VoskInput {
  android.media.AudioRecord recorder;
  android.media.audiofx.AcousticEchoCanceler echo;
  android.media.audiofx.NoiseSuppressor noise;
- boolean closed;
+ boolean closed; int session;
  VoskInput(Activity a){this.a=a;}
  File root(){return new File(a.getFilesDir(),"vosk-en");}
  boolean ready(){return new File(root(),"am/final.mdl").isFile() && new File(root(),"conf/model.conf").isFile();}
@@ -52,9 +52,10 @@ final class VoskInput {
  }
  interface Callback {void result(String text,String error);}
  void start(Callback cb) throws Exception {start(cb,()->{});}
- void start(Callback cb,Runnable speechDetected) throws Exception {
+ void start(Callback cb,Runnable speechDetected) throws Exception {start(cb,speechDetected,t->{});}
+ void start(Callback cb,Runnable speechDetected,java.util.function.Consumer<String> preview) throws Exception {
   if(closed)throw new IOException("Recognition closed");
-  stop();
+  stop(); final int active=session;
   if(model==null)model=new Model(root().getAbsolutePath());
   rec=new Recognizer(model,16000f);
   int size=Math.max(6400,android.media.AudioRecord.getMinBufferSize(16000,android.media.AudioFormat.CHANNEL_IN_MONO,android.media.AudioFormat.ENCODING_PCM_16BIT));
@@ -67,19 +68,19 @@ final class VoskInput {
   android.os.Handler handler=new android.os.Handler(android.os.Looper.getMainLooper());
   StringBuilder segments=new StringBuilder();
   String[] partial={""};
-  Runnable submit=()->{if(done.compareAndSet(false,true)&&!closed){String t=(segments.toString()+" "+partial[0]).trim();stop();cb.result(t,t.isEmpty()?"No speech recognized":null);}};
+  Runnable submit=()->{if(done.compareAndSet(false,true)&&!closed&&session==active){String t=(segments.toString()+" "+partial[0]).trim();stop();cb.result(t,t.isEmpty()?"No speech recognized":null);}};
   boolean started=service.startListening(new RecognitionListener(){
    void schedule(){handler.removeCallbacks(submit);String words=(segments.toString()+" "+partial[0]).trim().toLowerCase(java.util.Locale.ROOT); boolean unfinished=words.matches(".*\\b(and|or|but|because|if|the|a|to|of|um|uh)$"); handler.postDelayed(submit,unfinished?2000:1000);}
-   void finish(String error){handler.removeCallbacks(submit);if(done.compareAndSet(false,true)&&!closed){stop();cb.result(null,error);}}
-   public void onPartialResult(String s){if(done.get())return;try{String t=new org.json.JSONObject(s).optString("partial").trim();if(!t.isEmpty()&&!t.equals(partial[0])){partial[0]=t;speechDetected.run();schedule();}}catch(Exception e){finish(e.getMessage());}}
-   public void onResult(String s){if(done.get())return;try{String t=new org.json.JSONObject(s).optString("text").trim();partial[0]="";if(!t.isEmpty()){if(segments.length()>0)segments.append(' ');segments.append(t);speechDetected.run();schedule();}}catch(Exception e){finish(e.getMessage());}}
-   public void onFinalResult(String s){if(done.get())return;onResult(s);handler.removeCallbacks(submit);submit.run();}
+   void finish(String error){handler.removeCallbacks(submit);if(done.compareAndSet(false,true)&&!closed&&session==active){stop();cb.result(null,error);}}
+   public void onPartialResult(String s){if(done.get()||session!=active)return;try{String t=new org.json.JSONObject(s).optString("partial").trim();if(!t.isEmpty()&&!t.equals(partial[0])){partial[0]=t;speechDetected.run();preview.accept((segments.toString()+" "+partial[0]).trim());schedule();}}catch(Exception e){finish(e.getMessage());}}
+   public void onResult(String s){if(done.get()||session!=active)return;try{String t=new org.json.JSONObject(s).optString("text").trim();partial[0]="";if(!t.isEmpty()){if(segments.length()>0)segments.append(' ');segments.append(t);speechDetected.run();preview.accept((segments.toString()+" "+partial[0]).trim());schedule();}}catch(Exception e){finish(e.getMessage());}}
+   public void onFinalResult(String s){if(done.get()||session!=active)return;onResult(s);handler.removeCallbacks(submit);submit.run();}
    public void onError(Exception e){finish(e.getMessage());}
    public void onTimeout(){handler.removeCallbacks(submit);submit.run();}
   },60000);
   if(!started){stop();throw new IOException("Microphone could not start");}
  }
- void stop(){if(service!=null){service.stop();if(echo!=null){echo.release();echo=null;}if(noise!=null){noise.release();noise=null;}service.shutdown();service=null;recorder=null;}if(recorder!=null){recorder.release();recorder=null;}if(rec!=null){rec.close();rec=null;}}
+ void stop(){session++;if(service!=null){service.stop();if(echo!=null){echo.release();echo=null;}if(noise!=null){noise.release();noise=null;}service.shutdown();service=null;recorder=null;}if(recorder!=null){recorder.release();recorder=null;}if(rec!=null){rec.close();rec=null;}}
  void reset(){stop();if(model!=null){model.close();model=null;}}
  void close(){closed=true;reset();}
 }
