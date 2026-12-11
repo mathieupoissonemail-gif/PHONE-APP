@@ -50,6 +50,29 @@ public class MainActivity extends Activity {
    final String status=message;final boolean installed=success;runOnUiThread(()->{if(isFinishing()||isDestroyed())return;onlineThemeButton.setEnabled(true);importThemeButton.setEnabled(true);onlineThemeButton.setEnabled(true);themeStatusView.setText(status);refreshThemeName();if(installed){refreshThemeArtwork.run();applyThemeVisuals();playThemeSound();}});},"theme-download").start();
   }).show();
  }
+ private void addGalleryCard(LinearLayout parent,String name,boolean test){
+  LinearLayout card=new LinearLayout(this);card.setOrientation(1);int pad=(int)(12*getResources().getDisplayMetrics().density);card.setPadding(pad,pad,pad,pad);
+  android.widget.ImageView preview=new android.widget.ImageView(this);preview.setScaleType(android.widget.ImageView.ScaleType.CENTER_CROP);
+  try{if(test){java.io.File f=new java.io.File(getFilesDir(),"gallery-v2-preview");if(f.isFile())preview.setImageDrawable(android.graphics.drawable.Drawable.createFromPath(f.getPath()));}else try(java.io.InputStream in=getAssets().open("sophie-scene-1.jpg")){preview.setImageDrawable(android.graphics.drawable.Drawable.createFromStream(in,null));}}catch(Exception ignored){}
+  card.addView(preview,new LinearLayout.LayoutParams(-1,pad*10));TextView label=new TextView(this);label.setText(name);label.setTextSize(20);card.addView(label);
+  TextView hint=new TextView(this);hint.setText(test?(new java.io.File(getFilesDir(),"gallery-v2.zip").isFile()?"Tap to apply offline":"Tap to download and apply"):"Tap to restore original");card.addView(hint);
+  card.setBackgroundColor(0xFF102B45);card.setFocusable(true);card.setContentDescription(name+". "+hint.getText());card.setOnClickListener(v->{if(!onlineThemeButton.isEnabled()||!importThemeButton.isEnabled())return;if(test)applyGalleryV2();else recoverTheme(true);});parent.addView(card,new LinearLayout.LayoutParams(-1,-2));
+ }
+ private void applyGalleryV2(){
+  onlineThemeButton.setEnabled(false);importThemeButton.setEnabled(false);themeStatusView.setText("Preparing V2...");
+  new Thread(()->{String error=null;java.io.File cache=new java.io.File(getFilesDir(),"gallery-v2.zip"),temp=null;java.net.HttpURLConnection conn=null;
+   try{java.io.File source=cache;if(!cache.isFile()){
+    temp=java.io.File.createTempFile("gallery-v2-", ".zip",getFilesDir());source=temp;
+    conn=(java.net.HttpURLConnection)new java.net.URL("https://drive.google.com/uc?export=download&id=1RVO06Lnf-qawDqUZJkTboOBFq88473yY").openConnection();conn.setConnectTimeout(15000);conn.setReadTimeout(30000);
+    try(java.io.InputStream in=conn.getInputStream();java.io.OutputStream out=new java.io.FileOutputStream(temp)){byte[] b=new byte[32768];long size=0;int n;while((n=in.read(b))!=-1){if((size+=n)>110L*1024*1024)throw new java.io.IOException("ZIP too large");out.write(b,0,n);}}
+   }
+   ThemeStore store=new ThemeStore(this);try(java.io.InputStream in=new java.io.FileInputStream(source)){store.install(in);}
+   if(temp!=null)java.nio.file.Files.move(temp.toPath(),cache.toPath(),java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+   java.io.File art=store.asset("background.1");if(art!=null)java.nio.file.Files.copy(art.toPath(),new java.io.File(getFilesDir(),"gallery-v2-preview").toPath(),java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+   }catch(Exception e){error=e.getMessage();}finally{if(conn!=null)conn.disconnect();if(temp!=null)temp.delete();}
+   final String failure=error;runOnUiThread(()->{if(isFinishing()||isDestroyed())return;onlineThemeButton.setEnabled(true);importThemeButton.setEnabled(true);if(failure==null)recreate();else themeStatusView.setText("V2 installation failed: "+failure);});
+  },"gallery-v2").start();
+ }
  private TextView themeStatusView,activeThemeView;
  private Button importThemeButton;
  private Runnable refreshThemeArtwork=()->{};
@@ -91,6 +114,7 @@ public class MainActivity extends Activity {
   TextView themeTitle=new TextView(this);themeTitle.setText("Themes");themeTitle.setTextSize(28);themes.addView(themeTitle);
   TextView activeTheme=new TextView(this);activeTheme.setText("Current theme: Original Sophie");themes.addView(activeTheme);activeThemeView=activeTheme;refreshThemeName();
   TextView themeInfo=new TextView(this);themeInfo.setText("Themes change artwork and appearance only. Installed artwork remains available offline. Voice, AI and conversation memory are kept separate.");themes.addView(themeInfo);
+  addGalleryCard(themes,"Classic Sophie (V1)",false);addGalleryCard(themes,"Sophie Test (V2)",true);
   Button downloadTheme=new Button(this);downloadTheme.setText("Download new theme");onlineThemeButton=downloadTheme;themes.addView(downloadTheme);downloadTheme.setOnClickListener(v->downloadTheme());
   TextView themeStatus=new TextView(this);themeStatus.setText("Install a local ZIP or enter a direct HTTPS theme link.");themes.addView(themeStatus);themeStatusView=themeStatus;importThemeButton=new Button(this);importThemeButton.setText("Install theme ZIP");themes.addView(importThemeButton);Button previousTheme=new Button(this);previousTheme.setText("Restore previous theme");themes.addView(previousTheme);previousTheme.setOnClickListener(v->recoverTheme(false));Button resetTheme=new Button(this);resetTheme.setText("Restore original Sophie");themes.addView(resetTheme);resetTheme.setOnClickListener(v->recoverTheme(true));importThemeButton.setOnClickListener(v->{android.content.Intent i=new android.content.Intent(android.content.Intent.ACTION_OPEN_DOCUMENT);i.addCategory(android.content.Intent.CATEGORY_OPENABLE);i.setType("*/*");startActivityForResult(i,607);});
   Button waveChoice=new Button(this);waveChoice.setText("Voice waveform style");themes.addView(waveChoice);android.widget.Switch sounds=new android.widget.Switch(this);sounds.setText("Theme notification sounds");sounds.setChecked(getSharedPreferences("theme_visuals",MODE_PRIVATE).getBoolean("sounds",false));sounds.setOnCheckedChangeListener((b,on)->{getSharedPreferences("theme_visuals",MODE_PRIVATE).edit().putBoolean("sounds",on).apply();if(on)playThemeSound();else if(themeSound!=null){themeSound.release();themeSound=null;}});themes.addView(sounds);waveChoice.setOnClickListener(v->chooseWave());
