@@ -24,9 +24,14 @@ public class MainActivity extends Activity {
   android.widget.ScrollView settingsScroll=new android.widget.ScrollView(this); settingsScroll.addView(screen);
   android.widget.ScrollView logScroll=new android.widget.ScrollView(this); logScroll.addView(logs);
   android.widget.ScrollView historyScroll=new android.widget.ScrollView(this); historyScroll.addView(history);
-  android.view.View[] views={home,settingsScroll,logScroll,historyScroll};
-  String[] names={"Home","Sophie","Logs","History"};
-  for(int i=0;i<4;i++){final int index=i; Button tab=new Button(this);tab.setText(names[i]);tab.setAllCaps(false);tab.setTextSize(12);tabs.addView(tab,new LinearLayout.LayoutParams(0,-2,1));pages.addView(views[i],new android.widget.FrameLayout.LayoutParams(-1,-1));views[i].setVisibility(i==0?android.view.View.VISIBLE:android.view.View.GONE);tab.setOnClickListener(v->{for(int j=0;j<4;j++)views[j].setVisibility(j==index?android.view.View.VISIBLE:android.view.View.GONE);if(index==2&&brain!=null)brain.refreshHistory();});}
+  LinearLayout diagnostics=new LinearLayout(this); diagnostics.setOrientation(1);
+  int dp=(int)(16*getResources().getDisplayMetrics().density); diagnostics.setPadding(dp,dp,dp,dp);
+  TextView diagnosticTitle=new TextView(this); diagnosticTitle.setText("Diagnostics"); diagnosticTitle.setTextSize(24); diagnostics.addView(diagnosticTitle);
+  TextView diagnosticStatus=new TextView(this); diagnosticStatus.setText("Performance measurements are not connected yet."); diagnostics.addView(diagnosticStatus);
+  android.widget.ScrollView diagnosticScroll=new android.widget.ScrollView(this); diagnosticScroll.addView(diagnostics);
+  android.view.View[] views={home,settingsScroll,logScroll,historyScroll,diagnosticScroll};
+  String[] names={"Home","Sophie","Logs","History","Diagnostics"};
+  for(int i=0;i<views.length;i++){final int index=i; Button tab=new Button(this);tab.setText(names[i]);tab.setAllCaps(false);tab.setTextSize(12);tabs.addView(tab,new LinearLayout.LayoutParams(0,-2,1));pages.addView(views[i],new android.widget.FrameLayout.LayoutParams(-1,-1));views[i].setVisibility(i==0?android.view.View.VISIBLE:android.view.View.GONE);tab.setOnClickListener(v->{for(int j=0;j<views.length;j++)views[j].setVisibility(j==index?android.view.View.VISIBLE:android.view.View.GONE);if(index==2&&brain!=null)brain.refreshHistory();});}
 
   screen.setOrientation(LinearLayout.VERTICAL);
   int padding = (int)(24 * getResources().getDisplayMetrics().density);
