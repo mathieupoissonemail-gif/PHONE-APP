@@ -1,7 +1,7 @@
 name: Step 1.2 - Verify permanent signing and build APK
 on:
   push:
-    branches: [main, v0.9.1-vosk, draft-v1.0.15, draft-v1.0.16]
+    branches: [main, v0.9.1-vosk, draft-v1.0.15, draft-v1.0.16, draft-v1.0.17]
   workflow_dispatch:
 permissions:
   contents: write
@@ -21,7 +21,7 @@ jobs:
         with:
           gradle-version: '8.9'
       - name: Verify anonymous artwork download
-        if: github.ref == 'refs/heads/draft-v1.0.16'
+        if: github.ref == 'refs/heads/draft-v1.0.16' || github.ref == 'refs/heads/draft-v1.0.17' || github.ref == 'refs/heads/main'
         run: |
           set -euo pipefail
           curl --fail --location --retry 2 --max-time 120 'https://drive.google.com/uc?export=download&id=1RVO06Lnf-qawDqUZJkTboOBFq88473yY' -o "$RUNNER_TEMP/artwork.zip"
