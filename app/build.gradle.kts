@@ -7,8 +7,8 @@ android {
   applicationId = "nz.phoneapp"
   minSdk = 26
   targetSdk = 34
-  versionCode = 20
-  versionName = "1.0.9"
+  versionCode = 21
+  versionName = "1.0.10"
   ndk { abiFilters += "arm64-v8a" }
  }
  externalNativeBuild { cmake { path = file("src/main/cpp/CMakeLists.txt"); version = "3.22.1" } }
