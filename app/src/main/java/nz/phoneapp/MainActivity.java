@@ -16,8 +16,12 @@ public class MainActivity extends Activity {
  @Override protected void onActivityResult(int request,int result,android.content.Intent data){super.onActivityResult(request,result,data);if(request==604){if(result==RESULT_OK)saveDiagnostics(data);pendingDiagnosticExport=null;return;}if(request==601 && result==RESULT_OK && brain!=null)brain.selected(data);if(request==603 && result==RESULT_OK && brain!=null)brain.importSpeech(data);}
 
  @Override public void onCreate(Bundle savedState) {
+  setTheme(android.R.style.Theme_Material_NoActionBar);
   super.onCreate(savedState);
-  LinearLayout root = new LinearLayout(this); root.setOrientation(LinearLayout.VERTICAL);
+  getWindow().setStatusBarColor(android.graphics.Color.BLACK);
+  getWindow().setNavigationBarColor(android.graphics.Color.BLACK);
+  getWindow().getDecorView().setSystemUiVisibility(0);
+  LinearLayout root = new LinearLayout(this); root.setOrientation(LinearLayout.VERTICAL); root.setBackgroundColor(android.graphics.Color.BLACK);
   LinearLayout tabs = new LinearLayout(this); root.addView(tabs);
   android.widget.FrameLayout pages = new android.widget.FrameLayout(this); root.addView(pages,new LinearLayout.LayoutParams(-1,0,1));
   LinearLayout screen = new LinearLayout(this);
