@@ -11,7 +11,8 @@ public class MainActivity extends Activity {
  private Brain brain;
  private static final int ICE_BLUE=0xFF9DDEFF;
  private void applyAccents(android.view.View view){
-  if(view instanceof Button){Button b=(Button)view;b.setTextColor(ICE_BLUE);b.setBackgroundTintList(android.content.res.ColorStateList.valueOf(0xFF14232D));}
+  if(view instanceof Button){Button b=(Button)view;b.setTextColor(ICE_BLUE);b.setAllCaps(false);b.setBackgroundTintList(android.content.res.ColorStateList.valueOf(b.isSelected()?0xFF294859:0xFF14232D));}
+  if(view instanceof TextView && !(view instanceof Button) && !(view instanceof android.widget.EditText)){TextView t=(TextView)view;if(t.getCurrentTextColor()!=ICE_BLUE)t.setTextColor(0xFFE1EAF0);}
   if(view instanceof android.widget.EditText){android.widget.EditText e=(android.widget.EditText)view;e.setBackgroundTintList(android.content.res.ColorStateList.valueOf(ICE_BLUE));e.setHintTextColor(0xFF8CA7B5);}
   if(view instanceof android.widget.ProgressBar)((android.widget.ProgressBar)view).setProgressTintList(android.content.res.ColorStateList.valueOf(ICE_BLUE));
   if(view instanceof android.view.ViewGroup){android.view.ViewGroup group=(android.view.ViewGroup)view;for(int i=0;i<group.getChildCount();i++)applyAccents(group.getChildAt(i));}
@@ -48,9 +49,11 @@ public class MainActivity extends Activity {
   android.view.View[] views={home,settingsScroll,logScroll,historyScroll,diagnosticScroll};
   String[] names={"Home","Sophie","Logs","History","Diagnostics"};
   String[] glyphs={"⌂","⚙","≡","◷","⌁"};
-  for(int i=0;i<views.length;i++){final int index=i; Button tab=new Button(this);tab.setText(glyphs[i]);tab.setContentDescription(names[i]);tab.setTooltipText(names[i]);tab.setAllCaps(false);tab.setTextSize(19);tab.setMinWidth(0);tab.setMinimumWidth(0);tab.setPadding(0,0,0,0);tabs.addView(tab,new LinearLayout.LayoutParams(0,-2,1));pages.addView(views[i],new android.widget.FrameLayout.LayoutParams(-1,-1));views[i].setVisibility(i==0?android.view.View.VISIBLE:android.view.View.GONE);tab.setOnClickListener(v->{for(int j=0;j<views.length;j++)views[j].setVisibility(j==index?android.view.View.VISIBLE:android.view.View.GONE);if(index==2&&brain!=null)brain.refreshHistory();});}
+  for(int i=0;i<views.length;i++){final int index=i; Button tab=new Button(this);tab.setText(glyphs[i]);tab.setContentDescription(names[i]);tab.setTooltipText(names[i]);tab.setAllCaps(false);tab.setTextSize(19);tab.setMinWidth(0);tab.setMinimumWidth(0);tab.setPadding(0,0,0,0);tabs.addView(tab,new LinearLayout.LayoutParams(0,-2,1));pages.addView(views[i],new android.widget.FrameLayout.LayoutParams(-1,-1));views[i].setVisibility(i==0?android.view.View.VISIBLE:android.view.View.GONE);tab.setSelected(i==0);tab.setOnClickListener(v->{for(int j=0;j<views.length;j++){views[j].setVisibility(j==index?android.view.View.VISIBLE:android.view.View.GONE);tabs.getChildAt(j).setSelected(j==index);}applyAccents(tabs);if(index==2&&brain!=null)brain.refreshHistory();});}
 
   screen.setOrientation(LinearLayout.VERTICAL);
+  int inset=(int)(16*getResources().getDisplayMetrics().density);
+  logs.setPadding(inset,inset,inset,inset);history.setPadding(inset,inset,inset,inset);
   int padding = (int)(24 * getResources().getDisplayMetrics().density);
   screen.setPadding(padding, padding, padding, padding);
   TextView title = new TextView(this);
@@ -128,7 +131,7 @@ public class MainActivity extends Activity {
   });
   screen.addView(update);
   WaveformView waveform=new WaveformView(this);
-  LinearLayout information=new LinearLayout(this);information.setOrientation(1);
+  LinearLayout information=new LinearLayout(this);information.setOrientation(1);information.setPadding(inset,inset,inset,inset);
   android.widget.ScrollView informationScroll=new android.widget.ScrollView(this);informationScroll.setFillViewport(true);informationScroll.addView(information);
   home.addView(informationScroll,new LinearLayout.LayoutParams(-1,0,2f));
   home.addView(waveform,new LinearLayout.LayoutParams(-1,0,1f));
