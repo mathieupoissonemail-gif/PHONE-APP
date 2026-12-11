@@ -51,7 +51,8 @@ final class VoskInput {
   }finally{erase(tmp);}
  }
  interface Callback {void result(String text,String error);}
- void start(Callback cb) throws Exception {
+ void start(Callback cb) throws Exception {start(cb,()->{});}
+ void start(Callback cb,Runnable speechDetected) throws Exception {
   if(closed)throw new IOException("Recognition closed");
   stop();
   if(model==null)model=new Model(root().getAbsolutePath());
@@ -70,8 +71,8 @@ final class VoskInput {
   boolean started=service.startListening(new RecognitionListener(){
    void schedule(){handler.removeCallbacks(submit);String words=(segments.toString()+" "+partial[0]).trim().toLowerCase(java.util.Locale.ROOT); boolean unfinished=words.matches(".*\\b(and|or|but|because|if|the|a|to|of|um|uh)$"); handler.postDelayed(submit,unfinished?2000:1000);}
    void finish(String error){handler.removeCallbacks(submit);if(done.compareAndSet(false,true)&&!closed){stop();cb.result(null,error);}}
-   public void onPartialResult(String s){if(done.get())return;try{String t=new org.json.JSONObject(s).optString("partial").trim();if(!t.isEmpty()&&!t.equals(partial[0])){partial[0]=t;schedule();}}catch(Exception e){finish(e.getMessage());}}
-   public void onResult(String s){if(done.get())return;try{String t=new org.json.JSONObject(s).optString("text").trim();partial[0]="";if(!t.isEmpty()){if(segments.length()>0)segments.append(' ');segments.append(t);schedule();}}catch(Exception e){finish(e.getMessage());}}
+   public void onPartialResult(String s){if(done.get())return;try{String t=new org.json.JSONObject(s).optString("partial").trim();if(!t.isEmpty()&&!t.equals(partial[0])){partial[0]=t;speechDetected.run();schedule();}}catch(Exception e){finish(e.getMessage());}}
+   public void onResult(String s){if(done.get())return;try{String t=new org.json.JSONObject(s).optString("text").trim();partial[0]="";if(!t.isEmpty()){if(segments.length()>0)segments.append(' ');segments.append(t);speechDetected.run();schedule();}}catch(Exception e){finish(e.getMessage());}}
    public void onFinalResult(String s){if(done.get())return;onResult(s);handler.removeCallbacks(submit);submit.run();}
    public void onError(Exception e){finish(e.getMessage());}
    public void onTimeout(){handler.removeCallbacks(submit);submit.run();}
