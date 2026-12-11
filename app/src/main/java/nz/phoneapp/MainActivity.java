@@ -27,6 +27,7 @@ public class MainActivity extends Activity {
   LinearLayout diagnostics=new LinearLayout(this); diagnostics.setOrientation(1);
   int dp=(int)(16*getResources().getDisplayMetrics().density); diagnostics.setPadding(dp,dp,dp,dp);
   TextView diagnosticTitle=new TextView(this); diagnosticTitle.setText("Diagnostics"); diagnosticTitle.setTextSize(24); diagnostics.addView(diagnosticTitle);
+  Button speedTest=new Button(this);speedTest.setText("Run AI speed test");diagnostics.addView(speedTest);speedTest.setOnClickListener(v->{if(brain!=null)brain.speedTest(speedTest);});
   TextView diagnosticStatus=new TextView(this); diagnosticStatus.setText("Performance measurements are not connected yet."); diagnostics.addView(diagnosticStatus);
   android.widget.ScrollView diagnosticScroll=new android.widget.ScrollView(this); diagnosticScroll.addView(diagnostics);
   android.view.View[] views={home,settingsScroll,logScroll,historyScroll,diagnosticScroll};
