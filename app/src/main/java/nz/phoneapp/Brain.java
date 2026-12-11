@@ -62,12 +62,14 @@ public class Brain {
  if(c=='\n'||((c=='.'||c=='!'||c=='?')&&i+1<live.length()&&Character.isWhitespace(live.charAt(i+1)))){end=i+1;break;}
  }
  if(end<0 && done)end=live.length();
- if(end<0 && live.length()-start>240){int space=live.lastIndexOf(' ',start+240);if(space>start)end=space+1;}
+ int threshold=start==0?80:180;
+ if(end<0 && live.length()-start>threshold){int space=live.lastIndexOf(' ',start+threshold);if(space>start)end=space+1;}
  if(end<0)return;
  String sentence=live.substring(start,end), visible=live.substring(0,end);
  queued[0]=end;
+ final long speechQueued=now();
  if(start==0)metric("Turn "+current+": first speech segment queued");
- a.runOnUiThread(()->{if(!closed&&turn==current)voice.speak(sentence,false,()->a.runOnUiThread(()->{if(!closed&&turn==current&&answer.length()<=visible.length())answer.setText(visible);}));});
+ a.runOnUiThread(()->{if(!closed&&turn==current)voice.speak(sentence,false,()->a.runOnUiThread(()->{if(!closed&&turn==current){if(start==0)metric("Turn "+current+": first speech callback delay "+(now()-speechQueued)+" ms");if(answer.length()<=visible.length())answer.setText(visible);}}));});
  }
  }
  volatile String previewText="", previewReply=null; volatile int previewId; final android.os.Handler previewHandler=new android.os.Handler(android.os.Looper.getMainLooper());
