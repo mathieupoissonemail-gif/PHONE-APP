@@ -3,11 +3,13 @@ import android.content.Context;
 import android.speech.tts.TextToSpeech;
 import android.speech.tts.Voice;
 import java.util.Locale;
-interface SophieVoice { void speak(String text, boolean interrupt); void speak(String text, boolean interrupt, Runnable started); boolean isSpeaking(); boolean available(); void stop(); void close(); }
+interface SophieVoice { void speak(String text, boolean interrupt); void speak(String text, boolean interrupt, Runnable started); void speakProgress(String text, java.util.function.IntConsumer progress); boolean isSpeaking(); boolean available(); void stop(); void close(); }
 final class AndroidSophieVoice implements SophieVoice {
  private TextToSpeech tts;
  private volatile boolean ready, closed;
  private final java.util.concurrent.ConcurrentHashMap<String,Runnable> starts=new java.util.concurrent.ConcurrentHashMap<>();
+ private final java.util.concurrent.ConcurrentHashMap<String,Progress> progressMap=new java.util.concurrent.ConcurrentHashMap<>();
+ private static final class Progress { final int length; final java.util.function.IntConsumer callback; Progress(int n,java.util.function.IntConsumer c){length=n;callback=c;} }
  AndroidSophieVoice(Context context){
   tts=new TextToSpeech(context.getApplicationContext(), status -> {
    if(closed || status!=TextToSpeech.SUCCESS || tts==null)return;
@@ -20,8 +22,10 @@ final class AndroidSophieVoice implements SophieVoice {
    }
    tts.setOnUtteranceProgressListener(new android.speech.tts.UtteranceProgressListener(){
  public void onStart(String id){Runnable r=starts.remove(id);if(r!=null)r.run();}
- public void onDone(String id){Runnable r=starts.remove(id);if(r!=null)r.run();}
- public void onError(String id){Runnable r=starts.remove(id);if(r!=null)r.run();}
+ public void onDone(String id){Runnable r=starts.remove(id);if(r!=null)r.run();Progress p=progressMap.remove(id);if(p!=null)p.callback.accept(p.length);}
+ public void onRangeStart(String id,int start,int end,int frame){Progress p=progressMap.get(id);if(p!=null)p.callback.accept(Math.min(p.length,end));}
+ public void onStop(String id,boolean interrupted){starts.remove(id);progressMap.remove(id);}
+ public void onError(String id){Runnable r=starts.remove(id);if(r!=null)r.run();Progress p=progressMap.remove(id);if(p!=null)p.callback.accept(p.length);}
  });
  ready=best!=null && tts.setVoice(best)==TextToSpeech.SUCCESS;
   });
@@ -35,7 +39,7 @@ final class AndroidSophieVoice implements SophieVoice {
  }
  public void speak(String text,boolean interrupt,Runnable started){
  if(!ready || closed || text==null || text.trim().isEmpty()){if(started!=null)started.run();return;}
- if(interrupt)starts.clear();
+ if(interrupt){starts.clear();progressMap.clear();}
   int limit=TextToSpeech.getMaxSpeechInputLength();
   for(int start=0;start<text.length();){
    int end=Math.min(text.length(),start+limit);
@@ -46,8 +50,14 @@ final class AndroidSophieVoice implements SophieVoice {
    start=end;
   }
  }
+ public void speakProgress(String text,java.util.function.IntConsumer progress){
+ if(!ready||closed||text.trim().isEmpty()){progress.accept(text.length());return;}
+ String id="sophie-progress-"+System.nanoTime();
+ progressMap.put(id,new Progress(text.length(),progress));
+ if(tts.speak(text,TextToSpeech.QUEUE_ADD,null,id)==TextToSpeech.ERROR){progressMap.remove(id);progress.accept(text.length());}
+ }
  public boolean available(){return ready&&!closed;}
  public boolean isSpeaking(){return ready&&!closed&&tts!=null&&tts.isSpeaking();}
- public void stop(){starts.clear();if(tts!=null)tts.stop();}
- public void close(){closed=true;ready=false;if(tts!=null){tts.stop();tts.shutdown();}}
+ public void stop(){starts.clear();progressMap.clear();if(tts!=null)tts.stop();}
+ public void close(){progressMap.clear();starts.clear();closed=true;ready=false;if(tts!=null){tts.stop();tts.shutdown();}}
 }
