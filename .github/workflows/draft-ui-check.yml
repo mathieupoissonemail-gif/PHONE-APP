@@ -18,3 +18,8 @@ jobs:
         with:
           gradle-version: '8.9'
       - run: gradle :app:compileReleaseJavaWithJavac --stacktrace
+      - run: gradle :app:assembleDebug --stacktrace
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Sophie-v1.0.13-draft-test
+          path: app/build/outputs/apk/debug/*.apk
