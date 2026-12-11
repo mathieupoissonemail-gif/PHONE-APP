@@ -15,7 +15,17 @@ final class VoskInput {
  android.media.AudioRecord recorder;
  android.media.audiofx.AcousticEchoCanceler echo;
  android.media.audiofx.NoiseSuppressor noise;
- boolean closed; int session;
+ volatile boolean closed; volatile int session;
+ volatile String cloudKey="";
+ static String transcribe(byte[] pcm,String key) throws Exception {
+ String boundary="SophieAudioBoundary"+System.nanoTime();java.net.HttpURLConnection conn=(java.net.HttpURLConnection)new java.net.URL("https://api.groq.com/openai/v1/audio/transcriptions").openConnection();
+ try{conn.setConnectTimeout(5000);conn.setReadTimeout(15000);conn.setInstanceFollowRedirects(false);conn.setRequestMethod("POST");conn.setDoOutput(true);conn.setRequestProperty("Authorization","Bearer "+key);conn.setRequestProperty("Content-Type","multipart/form-data; boundary="+boundary);
+ java.nio.ByteBuffer h=java.nio.ByteBuffer.allocate(44).order(java.nio.ByteOrder.LITTLE_ENDIAN);h.put("RIFF".getBytes("US-ASCII")).putInt(36+pcm.length).put("WAVEfmt ".getBytes("US-ASCII")).putInt(16).putShort((short)1).putShort((short)1).putInt(16000).putInt(32000).putShort((short)2).putShort((short)16).put("data".getBytes("US-ASCII")).putInt(pcm.length);
+ try(OutputStream out=conn.getOutputStream()){out.write(("--"+boundary+"\r\nContent-Disposition: form-data; name=\"model\"\r\n\r\nwhisper-large-v3-turbo\r\n--"+boundary+"\r\nContent-Disposition: form-data; name=\"language\"\r\n\r\nen\r\n--"+boundary+"\r\nContent-Disposition: form-data; name=\"file\"; filename=\"speech.wav\"\r\nContent-Type: audio/wav\r\n\r\n").getBytes("UTF-8"));out.write(h.array());out.write(pcm);out.write(("\r\n--"+boundary+"--\r\n").getBytes("UTF-8"));}
+ if(conn.getResponseCode()!=200)throw new IOException("Transcription unavailable");ByteArrayOutputStream data=new ByteArrayOutputStream();try(InputStream in=conn.getInputStream()){byte[] b=new byte[4096];int n;while((n=in.read(b))!=-1){data.write(b,0,n);if(data.size()>65536)throw new IOException("Response too large");}}return new org.json.JSONObject(data.toString("UTF-8")).optString("text").trim();
+ }finally{conn.disconnect();}
+ }
+
  VoskInput(Activity a){this.a=a;}
  File root(){return new File(a.getFilesDir(),"vosk-en");}
  boolean ready(){return new File(root(),"am/final.mdl").isFile() && new File(root(),"conf/model.conf").isFile();}
@@ -66,7 +76,8 @@ final class VoskInput {
   android.os.Handler handler=new android.os.Handler(android.os.Looper.getMainLooper());
   StringBuilder segments=new StringBuilder();
   String[] partial={""};
-  Runnable submit=()->{if(done.compareAndSet(false,true)&&!closed&&session==active){String t=(segments.toString()+" "+partial[0]).trim();stop();cb.result(t,t.isEmpty()?"No speech recognized":null);}};
+ final String key=cloudKey; final ByteArrayOutputStream audio=new ByteArrayOutputStream();
+  Runnable submit=()->{if(done.compareAndSet(false,true)&&!closed&&session==active){String t=(segments.toString()+" "+partial[0]).trim();stop();final int pending=session;if(key.isEmpty()||t.isEmpty()){cb.result(t,t.isEmpty()?"No speech recognized":null);return;}byte[] pcm=audio.toByteArray();new Thread(()->{String result=t;try{String better=transcribe(pcm,key);if(!better.isEmpty())result=better;}catch(Exception ignored){}final String finalText=result;handler.post(()->{if(!closed&&session==pending)cb.result(finalText,null);});},"Sophie-Whisper").start();}};
   RecognitionListener listener=new RecognitionListener(){
    void schedule(){handler.removeCallbacks(submit);String words=(segments.toString()+" "+partial[0]).trim().toLowerCase(java.util.Locale.ROOT); boolean unfinished=words.matches(".*\\b(and|or|but|because|if|the|a|to|of|um|uh)$"); handler.postDelayed(submit,unfinished?2000:1000);}
    void finish(String error){handler.removeCallbacks(submit);if(done.compareAndSet(false,true)&&!closed&&session==active){stop();cb.result(null,error);}}
@@ -86,6 +97,7 @@ final class VoskInput {
     int n=input.read(buffer,0,buffer.length);
     if(n<0)throw new IOException("Microphone read failed: "+n);
     if(n==0)continue;
+    if(!key.isEmpty()){byte[] bytes=new byte[n*2];for(int i=0;i<n;i++){bytes[2*i]=(byte)buffer[i];bytes[2*i+1]=(byte)(buffer[i]>>8);}audio.write(bytes,0,bytes.length);}
     boolean complete=recognizer.acceptWaveForm(buffer,n);
     String result=complete?recognizer.getResult():recognizer.getPartialResult();
     handler.post(()->{if(session==active&&!done.get()){if(complete)listener.onResult(result);else listener.onPartialResult(result);}});
