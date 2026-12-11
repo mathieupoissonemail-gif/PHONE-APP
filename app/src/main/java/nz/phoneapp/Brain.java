@@ -18,7 +18,7 @@ public class Brain {
  void close(){closed=true;vosk.close();voice.close();}
  Brain(Activity a,LinearLayout screen,LinearLayout home,LinearLayout logs){
  this.a=a; memory=new ConversationMemory(a); vosk=new VoskInput(a); voice=new AndroidSophieVoice(a); path=a.getPreferences(0).getString("brainPath","");
- clearMemory=new Button(a);clearMemory.setText("Clear memory");screen.addView(clearMemory);clearMemory.setOnClickListener(v->new android.app.AlertDialog.Builder(a).setMessage("Clear saved conversations?").setNegativeButton("Cancel",null).setPositiveButton("Clear",(d,w)->{memory.clear();answer.setText("");refreshHistory();}).show());
+ clearMemory=new Button(a);clearMemory.setText("Clear memory");screen.addView(clearMemory);
  pick=new Button(a);pick.setText("Brain");screen.addView(pick);
  status=new TextView(a);status.setText(path.isEmpty()?"Select Qwen GGUF":"Brain selected");home.addView(status);
  question=new EditText(a);question.setHint("Ask a question");question.setSingleLine(true);home.addView(question);
@@ -26,6 +26,7 @@ public class Brain {
  mic=new Button(a);mic.setText("Talk to Sophie");home.addView(mic);mic.setOnClickListener(v->listen());
  importSpeech=new Button(a);importSpeech.setText(vosk.ready()?"English speech installed":"Import English speech ZIP");screen.addView(importSpeech);importSpeech.setOnClickListener(v->{Intent i=new Intent(Intent.ACTION_OPEN_DOCUMENT);i.setType("*/*");i.addCategory(Intent.CATEGORY_OPENABLE);a.startActivityForResult(i,603);});
  answer=new TextView(a);answer.setMaxLines(6);answer.setMovementMethod(new android.text.method.ScrollingMovementMethod());logs.addView(answer); historyView=new TextView(a);logs.addView(historyView);refreshHistory();
+ clearMemory.setOnClickListener(v->new android.app.AlertDialog.Builder(a).setMessage("Clear saved conversations?").setNegativeButton("Cancel",null).setPositiveButton("Clear",(d,w)->{memory.clear();answer.setText("");refreshHistory();}).show());
  pick.setOnClickListener(v->{Intent i=new Intent(Intent.ACTION_OPEN_DOCUMENT);i.setType("*/*");i.addCategory(Intent.CATEGORY_OPENABLE);a.startActivityForResult(i,601);});
  send.setOnClickListener(v->{String q=question.getText().toString().trim();if(q.isEmpty()||path.isEmpty()){status.setText("Select a brain and enter a question");return;}busy(true);final int current=++turn;answer.setText("");status.setText("Sophie: Let me think.");voice.speak("Let me think.",true);worker.execute(()->{try{System.loadLibrary("phonebrain");ByteArrayOutputStream partial=new ByteArrayOutputStream(); int[] queued={0}; String reply=new String(generate(path,memory.prompt(q).getBytes(StandardCharsets.UTF_8),chunk->{partial.write(chunk,0,chunk.length);String live=new String(partial.toByteArray(),StandardCharsets.UTF_8);if(live.endsWith("\uFFFD"))live=live.substring(0,live.length()-1);queueSpeech(live,queued,false,current);}),StandardCharsets.UTF_8);memory.add(q,reply);queueSpeech(reply,queued,true,current);a.runOnUiThread(()->{status.setText("Ready");refreshHistory();busy(false);});}catch(Throwable ex){a.runOnUiThread(()->{status.setText("Brain error: "+ex.getMessage());busy(false);});}});});
  }
