@@ -13,8 +13,9 @@ final class AlbaModelStore {
  private final File root;
  AlbaModelStore(Context c){context=c.getApplicationContext();root=new File(context.getFilesDir(),"alba-voice");}
  File model(){return new File(new File(root,"active"),MODEL);}
+ File tokens(){return new File(new File(root,"active"),"tokens.txt");}
  File config(){return new File(new File(root,"active"),CONFIG);}
- synchronized boolean installed(){try{validate(model(),config());return true;}catch(Exception e){return false;}}
+ synchronized boolean installed(){try{validate(model(),config());return tokens().isFile()&&tokens().length()>0;}catch(Exception e){return false;}}
  // Call on a worker thread with two explicitly selected document URIs.
  synchronized void importFiles(Uri modelUri,Uri configUri) throws Exception {
   if(!root.isDirectory()&&!root.mkdirs())throw new IOException("Cannot create voice storage");
@@ -24,6 +25,7 @@ final class AlbaModelStore {
    copy(modelUri,new File(stage,MODEL),150L*1024*1024);
    copy(configUri,new File(stage,CONFIG),1024*1024);
    validate(new File(stage,MODEL),new File(stage,CONFIG));
+   AlbaTokens.prepare(new File(stage,CONFIG),new File(stage,"tokens.txt"));
    if(backup.exists()&&!active.exists())Files.move(backup.toPath(),active.toPath());
    clear(backup);
    if(active.exists())Files.move(active.toPath(),backup.toPath());
