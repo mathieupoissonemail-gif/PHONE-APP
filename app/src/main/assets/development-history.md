@@ -119,3 +119,11 @@ For each test append: step ID | date | version | commit | files | device | expec
 
 2026-12-11 | v1.0 | PR #2 merged into main (2132e1deec2dd57398014cebc00dd641780ed56d). CI run 48680211663 FAILED: Brain.java line 21, final answer variable referenced before initialization; signing and publishing did not run.
 2026-12-11 | v1.0 | 408534dd920f17895102f1cbf0033cc84036df61 | Brain.java | Moved clear-memory listener registration after answer/history initialization. CI run 48681161593 VERIFIED: compile, signing verification, artifact upload and publish verified update all passed. Samsung Galaxy A05 installation, automatic send, spoken replies, persistent memory and four-tab navigation remain pending. Next: update in place and record phone acceptance results. Earlier evidence gaps remain unverified.
+
+## v1.0.2 — Diagnostics, performance and interface
+- [ ] 1.1–1.4 IMPLEMENTED — Diagnostics tab, phase timings, offline benchmark and text export.
+- [ ] 2.1–2.3 IMPLEMENTED — Native phase instrumentation, disable competing speculative generation, shorter speech chunks.
+- [ ] 2.4 PENDING — Measure response speed and barge-in on phone.
+- [ ] 3.1–3.6 IMPLEMENTED — Black and ice-blue dashboard, compact icons, animated waveform, 2:1 layout, consistent tabs.
+- [ ] 4.1–4.4 IMPLEMENTED — Text entry, partial user captions, streamed AI captions, state-based waveform. Commits 1a57af0, e815fbc, 45e5ac7.
+- [ ] 5.2–5.4 PENDING — Compile, verify signing, publish and test in-place update.
