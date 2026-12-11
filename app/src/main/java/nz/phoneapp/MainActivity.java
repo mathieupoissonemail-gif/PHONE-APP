@@ -136,6 +136,7 @@ public class MainActivity extends Activity {
   home.addView(informationScroll,new LinearLayout.LayoutParams(-1,0,2f));
   home.addView(waveform,new LinearLayout.LayoutParams(-1,0,1f));
   brain=new Brain(this,screen,information,logs);
+  waveform.state=()->brain.waveformState();
   brain.diagnosticView=diagnosticStatus; diagnosticStatus.setText("No measurements yet. Ask Sophie a question.");
   DevelopmentHistory.populate(this,history);
   title.setTextColor(ICE_BLUE); diagnosticTitle.setTextColor(ICE_BLUE);
@@ -144,6 +145,7 @@ public class MainActivity extends Activity {
  }
  @Override protected void onDestroy(){if(brain!=null)brain.close();super.onDestroy();}
  private static final class WaveformView extends android.view.View {
+  java.util.function.IntSupplier state=()->0;
   private final android.graphics.Paint paint=new android.graphics.Paint(3);
   private final android.graphics.Path wave=new android.graphics.Path();
   WaveformView(android.content.Context context){super(context);setContentDescription("Animated Sophie waveform");}
@@ -151,9 +153,10 @@ public class MainActivity extends Activity {
    super.onDraw(canvas);
    float w=getWidth(),h=getHeight(),mid=h/2f;
    if(w<=0||h<=0)return;
-   double t=android.os.SystemClock.uptimeMillis()/650.0;
+   int mode=state.getAsInt();float amplitude=mode==3?1f:mode==1?.65f:mode==2?.4f:.12f;
+   double t=android.os.SystemClock.uptimeMillis()/(mode==2?1100.0:650.0);
    wave.reset();
-   for(int i=0;i<=120;i++){float u=i/120f;float x=w*(0.08f+0.84f*u);double envelope=Math.pow(Math.sin(Math.PI*u),2);float y=mid+(float)(Math.min(h*.22,w*.12)*envelope*(Math.sin(u*35-t)+.35*Math.sin(u*63+t*1.4)));if(i==0)wave.moveTo(x,y);else wave.lineTo(x,y);}
+   for(int i=0;i<=120;i++){float u=i/120f;float x=w*(0.08f+0.84f*u);double envelope=Math.pow(Math.sin(Math.PI*u),2);float y=mid+(float)(Math.min(h*.22,w*.12)*amplitude*envelope*(Math.sin(u*35-t)+.35*Math.sin(u*63+t*1.4)));if(i==0)wave.moveTo(x,y);else wave.lineTo(x,y);}
    paint.setStyle(android.graphics.Paint.Style.STROKE);paint.setStrokeCap(android.graphics.Paint.Cap.ROUND);
    float d=getResources().getDisplayMetrics().density;
    paint.setColor(0x183CBFFF);paint.setStrokeWidth(13*d);canvas.drawPath(wave,paint);
