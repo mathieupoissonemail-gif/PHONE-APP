@@ -21,10 +21,19 @@ public class MainActivity extends Activity {
  private void exportDiagnostics(){if(brain==null)return;pendingDiagnosticExport="Sophie diagnostics\n"+brain.metrics.toString();android.content.Intent i=new android.content.Intent(android.content.Intent.ACTION_CREATE_DOCUMENT);i.addCategory(android.content.Intent.CATEGORY_OPENABLE);i.setType("text/plain");i.putExtra(android.content.Intent.EXTRA_TITLE,"sophie-diagnostics.txt");startActivityForResult(i,604);}
  private void saveDiagnostics(android.content.Intent data){if(data==null||data.getData()==null||pendingDiagnosticExport==null)return;try(java.io.OutputStream out=getContentResolver().openOutputStream(data.getData(),"wt")){if(out==null)throw new java.io.IOException("Cannot open destination");out.write(pendingDiagnosticExport.getBytes(java.nio.charset.StandardCharsets.UTF_8));android.widget.Toast.makeText(this,"Diagnostics exported",android.widget.Toast.LENGTH_SHORT).show();}catch(Exception e){if(brain!=null)brain.metric("Export error: "+e.getClass().getSimpleName());android.widget.Toast.makeText(this,"Export failed",android.widget.Toast.LENGTH_SHORT).show();}finally{pendingDiagnosticExport=null;}}
  @Override public void onRequestPermissionsResult(int request,String[] permissions,int[] results){super.onRequestPermissionsResult(request,permissions,results);if(request==602&&brain!=null){if(results.length>0&&results[0]==android.content.pm.PackageManager.PERMISSION_GRANTED)brain.listen();else brain.status.setText("Microphone permission denied");}}
+ private TextView themeStatusView,activeThemeView;
+ private Button importThemeButton;
+ private Runnable refreshThemeArtwork=()->{};
+ private void refreshThemeName(){try{activeThemeView.setText("Current theme: "+new ThemeStore(this).manifest().getString("name"));}catch(Exception e){activeThemeView.setText("Current theme: Original Sophie");}}
+ private void importTheme(android.content.Intent data){
+  if(data==null||data.getData()==null)return;
+  android.net.Uri uri=data.getData();importThemeButton.setEnabled(false);themeStatusView.setText("Validating theme...");
+  new Thread(()->{String message;boolean success=false;try(java.io.InputStream in=getContentResolver().openInputStream(uri)){if(in==null)throw new java.io.IOException("Cannot open ZIP");new ThemeStore(this).install(in);message="Theme installed. Available offline.";success=true;}catch(Exception e){message="Theme installation failed: "+e.getMessage();}final String status=message;final boolean installed=success;runOnUiThread(()->{if(isFinishing()||isDestroyed())return;importThemeButton.setEnabled(true);themeStatusView.setText(status);refreshThemeName();if(installed)refreshThemeArtwork.run();});},"theme-install").start();
+ }
  private android.net.Uri albaModelUri;
  private void pickAlba(int request){android.content.Intent i=new android.content.Intent(android.content.Intent.ACTION_OPEN_DOCUMENT);i.addCategory(android.content.Intent.CATEGORY_OPENABLE);i.setType("*/*");startActivityForResult(i,request);}
  private void albaSelected(int request,int result,android.content.Intent data){if(result!=RESULT_OK||data==null||data.getData()==null){albaModelUri=null;return;}if(request==605){albaModelUri=data.getData();android.widget.Toast.makeText(this,"Now select the Alba .onnx.json configuration",android.widget.Toast.LENGTH_LONG).show();pickAlba(606);return;}android.net.Uri model=albaModelUri,config=data.getData();albaModelUri=null;if(model==null)return;new Thread(()->{String message;try{new AlbaModelStore(this).importFiles(model,config);message="Alba files imported; Sophie will use Alba for new speech (restart if needed)";}catch(Exception e){message="Alba import failed: "+e.getMessage();}final String status=message;runOnUiThread(()->{if(!isFinishing()&&!isDestroyed())android.widget.Toast.makeText(this,status,android.widget.Toast.LENGTH_LONG).show();});},"alba-import").start();}
- @Override protected void onActivityResult(int request,int result,android.content.Intent data){super.onActivityResult(request,result,data);if(request==605||request==606){albaSelected(request,result,data);return;}if(request==604){if(result==RESULT_OK)saveDiagnostics(data);pendingDiagnosticExport=null;return;}if(request==601 && result==RESULT_OK && brain!=null)brain.selected(data);if(request==603 && result==RESULT_OK && brain!=null)brain.importSpeech(data);}
+ @Override protected void onActivityResult(int request,int result,android.content.Intent data){super.onActivityResult(request,result,data);if(request==607){if(result==RESULT_OK)importTheme(data);return;}if(request==605||request==606){albaSelected(request,result,data);return;}if(request==604){if(result==RESULT_OK)saveDiagnostics(data);pendingDiagnosticExport=null;return;}if(request==601 && result==RESULT_OK && brain!=null)brain.selected(data);if(request==603 && result==RESULT_OK && brain!=null)brain.importSpeech(data);}
 
  @Override public void onCreate(Bundle savedState) {
   setTheme(android.R.style.Theme_Material_NoActionBar);
@@ -51,10 +60,10 @@ public class MainActivity extends Activity {
   android.widget.ScrollView diagnosticScroll=new android.widget.ScrollView(this); diagnosticScroll.addView(diagnostics);
   LinearLayout themes=new LinearLayout(this);themes.setOrientation(1);themes.setPadding(dp,dp,dp,dp);
   TextView themeTitle=new TextView(this);themeTitle.setText("Themes");themeTitle.setTextSize(28);themes.addView(themeTitle);
-  TextView activeTheme=new TextView(this);activeTheme.setText("Current theme: Original Sophie");themes.addView(activeTheme);
+  TextView activeTheme=new TextView(this);activeTheme.setText("Current theme: Original Sophie");themes.addView(activeTheme);activeThemeView=activeTheme;refreshThemeName();
   TextView themeInfo=new TextView(this);themeInfo.setText("Themes change artwork and appearance only. Installed artwork remains available offline. Voice, AI and conversation memory are kept separate.");themes.addView(themeInfo);
   Button downloadTheme=new Button(this);downloadTheme.setText("Download new theme");downloadTheme.setEnabled(false);themes.addView(downloadTheme);
-  TextView themeStatus=new TextView(this);themeStatus.setText("Online theme library not connected yet.");themes.addView(themeStatus);
+  TextView themeStatus=new TextView(this);themeStatus.setText("Online theme library not connected yet.");themes.addView(themeStatus);themeStatusView=themeStatus;importThemeButton=new Button(this);importThemeButton.setText("Install theme ZIP");themes.addView(importThemeButton);importThemeButton.setOnClickListener(v->{android.content.Intent i=new android.content.Intent(android.content.Intent.ACTION_OPEN_DOCUMENT);i.addCategory(android.content.Intent.CATEGORY_OPENABLE);i.setType("*/*");startActivityForResult(i,607);});
   android.widget.ScrollView themeScroll=new android.widget.ScrollView(this);themeScroll.addView(themes);
   android.view.View[] views={home,settingsScroll,historyScroll,diagnosticScroll,themeScroll};
   String[] names={"Home","Sophie","Conversations","Diagnostics","Themes"};
@@ -170,7 +179,7 @@ public class MainActivity extends Activity {
   Runnable reload=()->{try(java.io.InputStream in=openArtwork("sophie-title.jpg")){logo.setImageDrawable(android.graphics.drawable.Drawable.createFromStream(in,null));}catch(Exception ignored){}
   try(java.io.InputStream in=openArtwork("sophie-scene-1.jpg")){artwork.setImageDrawable(android.graphics.drawable.Drawable.createFromStream(in,null));}catch(Exception ignored){}
   for(String mood:new String[]{"calm","happy","playful","thoughtful","listening","mechanic","concerned","surprised","serious","confident","tired","caring"}){try(java.io.InputStream in=openArtwork("sophie-face-"+mood+".jpg")){faces.put(mood,android.graphics.drawable.Drawable.createFromStream(in,null));}catch(Exception ignored){}}
-  if(faces.containsKey("calm"))portrait.setImageDrawable(faces.get("calm"));scenes.clear();for(int i=1;i<=8;i++){String n="sophie-scene-"+i+".jpg";try(java.io.InputStream in=openArtwork(n)){scenes.add(n);}catch(Exception ignored){}}};
+  if(faces.containsKey("calm"))portrait.setImageDrawable(faces.get("calm"));scenes.clear();for(int i=1;i<=20;i++){String n="sophie-scene-"+i+".jpg";try(java.io.InputStream in=openArtwork(n)){scenes.add(n);}catch(Exception ignored){}}};refreshThemeArtwork=reload;
   reload.run();retryArt.setOnClickListener(v->downloadArtwork(artStatus,retryArt,reload));if(!new java.io.File(getFilesDir(),"artwork-v2/manifest.json").isFile())downloadArtwork(artStatus,retryArt,reload);else artStatus.setText("Artwork available offline");
   brain.diagnosticView=diagnosticStatus; diagnosticStatus.setText("No measurements yet. Ask Sophie a question.");
   DevelopmentHistory.populate(this,history);
@@ -178,7 +187,7 @@ public class MainActivity extends Activity {
   applyAccents(root);brain.userCaption.setTextColor(ICE_BLUE);brain.answer.setTextColor(0xFFE2B4FF);
   setContentView(root);
  }
- private java.io.InputStream openArtwork(String name)throws java.io.IOException{java.io.File f=new java.io.File(getFilesDir(),"artwork-v2/"+name);return f.isFile()?new java.io.FileInputStream(f):getAssets().open(name);}
+ private java.io.InputStream openArtwork(String name)throws java.io.IOException{String key=name.equals("sophie-title.jpg")?"title":name.equals("sophie-v15-portrait.jpg")?"avatar.calm":name.startsWith("sophie-face-")?"avatar."+name.substring(12,name.length()-4):name.startsWith("sophie-scene-")?"background."+name.substring(13,name.length()-4):name;java.io.File themed=new ThemeStore(this).asset(key);if(themed!=null)return new java.io.FileInputStream(themed);java.io.File f=new java.io.File(getFilesDir(),"artwork-v2/"+name);return f.isFile()?new java.io.FileInputStream(f):getAssets().open(name);}
  private void downloadArtwork(TextView status,Button button,Runnable reload){
  button.setEnabled(false);status.setText("Downloading artwork...");
  new Thread(()->{java.io.File temp=null;try{
