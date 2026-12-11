@@ -9,10 +9,14 @@ import org.json.*;
 
 final class ThemeStore {
  private final File root;
+ private static final Object LOCK=new Object();
  private static final long MAX=100L*1024*1024, ENTRY=12L*1024*1024;
  ThemeStore(Context c){root=new File(c.getFilesDir(),"themes");}
  private File active(){return new File(root,"active");}
- synchronized JSONObject manifest() throws Exception {return read(new File(active(),"manifest.json"));}
+ JSONObject manifest() throws Exception {synchronized(LOCK){recover();return read(new File(active(),"manifest.json"));}}
+ private void recover() throws IOException {File old=new File(root,"previous");if(!active().exists()&&old.exists())Files.move(old.toPath(),active().toPath());}
+ void reset() throws IOException {synchronized(LOCK){clear(new File(root,"previous"));clear(active());}}
+ void rollback() throws IOException {synchronized(LOCK){File old=new File(root,"previous");if(!old.isDirectory())throw new IOException("No previous theme");File discard=new File(root,"discard");clear(discard);if(active().exists())Files.move(active().toPath(),discard.toPath());try{Files.move(old.toPath(),active().toPath());}catch(IOException e){if(discard.exists())Files.move(discard.toPath(),active().toPath());throw e;}clear(discard);}}
  private static JSONObject read(File f)throws Exception{
   if(!f.isFile()||f.length()>65536)throw new IOException("Invalid theme manifest");
   return new JSONObject(new String(Files.readAllBytes(f.toPath()),java.nio.charset.StandardCharsets.UTF_8));
@@ -24,7 +28,7 @@ final class ThemeStore {
   if(!name.matches("[A-Za-z0-9_./-]{1,180}")||name.startsWith("/")||Arrays.asList(name.split("/")).contains(".."))throw new IOException("Invalid asset path");
   File f=new File(base,name);if(!f.getCanonicalPath().startsWith(base.getCanonicalPath()+File.separator))throw new IOException("Unsafe asset path");return f;
  }
- synchronized void install(InputStream input)throws Exception{
+ void install(InputStream input)throws Exception{synchronized(LOCK){recover();
   if(!root.isDirectory()&&!root.mkdirs())throw new IOException("Cannot create theme storage");
   File stage=Files.createTempDirectory(root.toPath(),"stage-").toFile();
   File old=new File(root,"previous");long total=0;int count=0;Set<String> seen=new HashSet<>();
@@ -43,12 +47,12 @@ final class ThemeStore {
    }
    JSONObject m=read(new File(stage,"manifest.json"));if(m.getInt("schema")!=1||m.getString("name").trim().isEmpty())throw new IOException("Unsupported theme schema");
    JSONObject assets=m.getJSONObject("assets");int backgrounds=0,avatars=0;
-   Iterator<String> keys=assets.keys();while(keys.hasNext()){String k=keys.next();if(k.startsWith("background."))backgrounds++;if(k.startsWith("avatar."))avatars++;File f=resolve(stage,assets.getString(k));if(!f.isFile()||f.length()==0)throw new IOException("Missing asset: "+k);}
+   Iterator<String> keys=assets.keys();while(keys.hasNext()){String k=keys.next();if(k.startsWith("background."))backgrounds++;if(k.startsWith("avatar."))avatars++;File f=resolve(stage,assets.getString(k));if(!f.isFile()||f.length()==0)throw new IOException("Missing asset: "+k);if(k.startsWith("background.")||k.startsWith("avatar.")||k.startsWith("icon.")||k.equals("title")||k.equals("startup")){android.graphics.BitmapFactory.Options o=new android.graphics.BitmapFactory.Options();o.inJustDecodeBounds=true;android.graphics.BitmapFactory.decodeFile(f.getPath(),o);if(o.outWidth<1||o.outHeight<1||o.outWidth>4096||o.outHeight>4096||(long)o.outWidth*o.outHeight>12000000)throw new IOException("Invalid image: "+k); }}
    if(backgrounds>20||avatars>20)throw new IOException("Too many artwork slots");
    if(old.exists()&&!active().exists())Files.move(old.toPath(),active().toPath());
    clear(old);if(active().exists())Files.move(active().toPath(),old.toPath());
    try{Files.move(stage.toPath(),active().toPath(),StandardCopyOption.ATOMIC_MOVE);}catch(Exception e){if(old.exists()&&!active().exists())Files.move(old.toPath(),active().toPath());throw e;}
   }finally{clear(stage);}
- }
+ }}
  private static void clear(File f)throws IOException{if(f.isDirectory()){File[] children=f.listFiles();if(children==null)throw new IOException("Cannot list theme files");for(File c:children)clear(c);}if(f.exists()&&!f.delete())throw new IOException("Cannot remove theme file");}
 }
