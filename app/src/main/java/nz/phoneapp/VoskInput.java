@@ -55,14 +55,19 @@ final class VoskInput {
   rec=new Recognizer(model,16000f);
   service=new SpeechService(rec,16000f);
   java.util.concurrent.atomic.AtomicBoolean done=new java.util.concurrent.atomic.AtomicBoolean();
+  android.os.Handler handler=new android.os.Handler(android.os.Looper.getMainLooper());
+  StringBuilder segments=new StringBuilder();
+  String[] partial={""};
+  Runnable submit=()->{if(done.compareAndSet(false,true)&&!closed){String t=(segments.toString()+" "+partial[0]).trim();stop();cb.result(t,t.isEmpty()?"No speech recognized":null);}};
   boolean started=service.startListening(new RecognitionListener(){
-   void finish(String text,String error){if(done.compareAndSet(false,true))a.runOnUiThread(()->{if(!closed){stop();cb.result(text,error);}});}
-   public void onPartialResult(String s){}
-   public void onResult(String s){try{String t=new org.json.JSONObject(s).optString("text").trim();if(!t.isEmpty())finish(t,null);}catch(Exception e){finish(null,e.getMessage());}}
-   public void onFinalResult(String s){onResult(s);finish(null,"No speech recognized");}
-   public void onError(Exception e){finish(null,e.getMessage());}
-   public void onTimeout(){finish(null,"No speech recognized");}
-  },20000);
+   void schedule(){handler.removeCallbacks(submit);handler.postDelayed(submit,2000);}
+   void finish(String error){handler.removeCallbacks(submit);if(done.compareAndSet(false,true)&&!closed){stop();cb.result(null,error);}}
+   public void onPartialResult(String s){if(done.get())return;try{String t=new org.json.JSONObject(s).optString("partial").trim();if(!t.isEmpty()&&!t.equals(partial[0])){partial[0]=t;schedule();}}catch(Exception e){finish(e.getMessage());}}
+   public void onResult(String s){if(done.get())return;try{String t=new org.json.JSONObject(s).optString("text").trim();partial[0]="";if(!t.isEmpty()){if(segments.length()>0)segments.append(' ');segments.append(t);schedule();}}catch(Exception e){finish(e.getMessage());}}
+   public void onFinalResult(String s){if(done.get())return;onResult(s);handler.removeCallbacks(submit);submit.run();}
+   public void onError(Exception e){finish(e.getMessage());}
+   public void onTimeout(){handler.removeCallbacks(submit);submit.run();}
+  },60000);
   if(!started){stop();throw new IOException("Microphone could not start");}
  }
  void stop(){if(service!=null){service.stop();service.shutdown();service=null;}if(rec!=null){rec.close();rec=null;}}
