@@ -26,9 +26,10 @@ public class MainActivity extends Activity {
  private int waveStyle=0; private WaveformView liveWave;
  private void selectWave(int style){waveStyle=style;getSharedPreferences("theme_visuals",MODE_PRIVATE).edit().putInt("waveStyle",style).apply();if(liveWave!=null){liveWave.style=style;liveWave.invalidate();}}
  private void chooseWave(){new android.app.AlertDialog.Builder(this).setTitle("Voice waveform").setSingleChoiceItems(WAVE_STYLES,waveStyle,(dialog,which)->{selectWave(which);dialog.dismiss();}).setNegativeButton("Cancel",null).show();}
- private LinearLayout themeRoot;
+ private LinearLayout themeRoot,themeTabs;
+ private void refreshThemeIcons(){if(themeTabs==null)return;String[] keys={"home","settings","chat","diagnostics","themes"};for(int i=0;i<themeTabs.getChildCount()&&i<keys.length;i++){android.view.View child=themeTabs.getChildAt(i);if(child instanceof NeonTab){NeonTab tab=(NeonTab)child;tab.art=null;java.io.File f=new ThemeStore(this).asset("icon."+keys[i]);if(f!=null)try{android.graphics.BitmapFactory.Options bounds=new android.graphics.BitmapFactory.Options();bounds.inJustDecodeBounds=true;android.graphics.BitmapFactory.decodeFile(f.getPath(),bounds);if(bounds.outWidth>0&&bounds.outHeight>0&&bounds.outWidth<=1024&&bounds.outHeight<=1024)tab.art=android.graphics.BitmapFactory.decodeFile(f.getPath());}catch(Exception ignored){}tab.invalidate();}}}
  private int themeAccent=ICE_BLUE,themeText=0xFFE1EAF0; private android.graphics.Typeface themeFont; private int themeMic=0;
- private void applyThemeVisuals(){try{org.json.JSONObject m=new ThemeStore(this).manifest();org.json.JSONObject v=m.optJSONObject("visuals");if(v==null)return;themeAccent=themeColor(v,"accent",ICE_BLUE);themeMic=Math.max(0,Math.min(3,v.optInt("microphone",0)));themeFont=null;java.io.File font=new ThemeStore(this).asset("font");if(font!=null)try{themeFont=android.graphics.Typeface.createFromFile(font);}catch(Exception ignored){}themeText=themeColor(v,"text",0xFFE1EAF0);if(themeRoot!=null){themeRoot.setBackgroundColor(themeColor(v,"background",0xFF071225));applyAccents(themeRoot);}if(v.has("waveform"))selectWave(Math.max(0,Math.min(4,v.optInt("waveform",0))));if(liveWave!=null){liveWave.accent=themeAccent;liveWave.micStyle=themeMic;liveWave.invalidate();}}catch(Exception ignored){}}
+ private void applyThemeVisuals(){refreshThemeIcons();try{org.json.JSONObject m=new ThemeStore(this).manifest();org.json.JSONObject v=m.optJSONObject("visuals");if(v==null)return;themeAccent=themeColor(v,"accent",ICE_BLUE);themeMic=Math.max(0,Math.min(3,v.optInt("microphone",0)));themeFont=null;java.io.File font=new ThemeStore(this).asset("font");if(font!=null)try{themeFont=android.graphics.Typeface.createFromFile(font);}catch(Exception ignored){}themeText=themeColor(v,"text",0xFFE1EAF0);if(themeRoot!=null){themeRoot.setBackgroundColor(themeColor(v,"background",0xFF071225));applyAccents(themeRoot);}if(v.has("waveform"))selectWave(Math.max(0,Math.min(4,v.optInt("waveform",0))));if(liveWave!=null){liveWave.accent=themeAccent;liveWave.micStyle=themeMic;liveWave.invalidate();}}catch(Exception ignored){}}
  private int themeColor(org.json.JSONObject v,String key,int fallback){try{return android.graphics.Color.parseColor(v.getString(key));}catch(Exception e){return fallback;}}
  private Button onlineThemeButton;
  private void downloadTheme(){
@@ -66,7 +67,7 @@ public class MainActivity extends Activity {
   getWindow().setNavigationBarColor(android.graphics.Color.BLACK);
   getWindow().getDecorView().setSystemUiVisibility(0);
   LinearLayout root = new LinearLayout(this);themeRoot=root; root.setOrientation(LinearLayout.VERTICAL); root.setBackground(new android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM,new int[]{0xFF020711,0xFF071225,0xFF03040D}));
-  LinearLayout tabs = new LinearLayout(this); root.addView(tabs);
+  LinearLayout tabs = new LinearLayout(this);themeTabs=tabs; root.addView(tabs);
   android.widget.FrameLayout pages = new android.widget.FrameLayout(this); root.addView(pages,new LinearLayout.LayoutParams(-1,0,1));
   LinearLayout screen = new LinearLayout(this);
   LinearLayout home = new LinearLayout(this); home.setOrientation(1);home.setPadding(4,0,4,4);getWindow().setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
@@ -253,9 +254,9 @@ public class MainActivity extends Activity {
  }
  @Override protected void onDestroy(){if(brain!=null)brain.close();super.onDestroy();}
  private static final class NeonTab extends Button {
- final int index; final android.graphics.Paint p=new android.graphics.Paint(3);
+ android.graphics.Bitmap art; final int index; final android.graphics.Paint p=new android.graphics.Paint(3);
  NeonTab(android.content.Context c,int i){super(c);index=i;setLayerType(LAYER_TYPE_SOFTWARE,null);}
- @Override protected void onDraw(android.graphics.Canvas c){super.onDraw(c);c.save();float s=Math.min(getWidth(),getHeight())/48f;c.translate(getWidth()/2f-12*s,getHeight()/2f-12*s);c.scale(s,s);p.setColor(0xFF9DEAFF);p.setStyle(android.graphics.Paint.Style.STROKE);p.setStrokeWidth(1.7f);p.setStrokeJoin(android.graphics.Paint.Join.ROUND);p.setStrokeCap(android.graphics.Paint.Cap.ROUND);p.setShadowLayer(isSelected()?4:2,0,0,0xFF36CFFF);android.graphics.Path a=new android.graphics.Path();
+ @Override protected void onDraw(android.graphics.Canvas c){super.onDraw(c);if(art!=null){float side=Math.min(getWidth(),getHeight())*.65f;float scale=side/Math.max(art.getWidth(),art.getHeight());float w=art.getWidth()*scale,h=art.getHeight()*scale;p.setShadowLayer(0,0,0,0);p.setFilterBitmap(true);c.drawBitmap(art,null,new android.graphics.RectF((getWidth()-w)/2,(getHeight()-h)/2,(getWidth()+w)/2,(getHeight()+h)/2),p);return;}c.save();float s=Math.min(getWidth(),getHeight())/48f;c.translate(getWidth()/2f-12*s,getHeight()/2f-12*s);c.scale(s,s);p.setColor(0xFF9DEAFF);p.setStyle(android.graphics.Paint.Style.STROKE);p.setStrokeWidth(1.7f);p.setStrokeJoin(android.graphics.Paint.Join.ROUND);p.setStrokeCap(android.graphics.Paint.Cap.ROUND);p.setShadowLayer(isSelected()?4:2,0,0,0xFF36CFFF);android.graphics.Path a=new android.graphics.Path();
  switch(index){case 0:a.moveTo(2,11);a.lineTo(12,2);a.lineTo(22,11);a.moveTo(5,10);a.lineTo(5,22);a.lineTo(10,22);a.lineTo(10,15);a.lineTo(15,15);a.lineTo(15,22);a.lineTo(19,22);a.lineTo(19,10);c.drawPath(a,p);break;
  case 1:c.drawCircle(12,12,7,p);c.drawCircle(12,12,3,p);for(int i=0;i<8;i++){double t=i*Math.PI/4;c.drawLine(12+7*(float)Math.cos(t),12+7*(float)Math.sin(t),12+10*(float)Math.cos(t),12+10*(float)Math.sin(t),p);}break;
  case 2:for(int i=0;i<3;i++){c.drawCircle(4,6+i*6,1,p);c.drawLine(8,6+i*6,21,6+i*6,p);}break;
