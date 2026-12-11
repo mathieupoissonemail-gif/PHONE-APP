@@ -18,8 +18,7 @@ public class Brain {
  String online(String q,String key,int current) throws Exception {
  java.net.HttpURLConnection conn=(java.net.HttpURLConnection)new java.net.URL("https://api.groq.com/openai/v1/chat/completions").openConnection();
  try{conn.setConnectTimeout(5000);conn.setReadTimeout(15000);conn.setRequestMethod("POST");conn.setDoOutput(true);conn.setInstanceFollowRedirects(false);conn.setRequestProperty("Authorization","Bearer "+key);conn.setRequestProperty("Content-Type","application/json");
- org.json.JSONArray messages=new org.json.JSONArray().put(new org.json.JSONObject().put("role","system").put("content","You are Sophie, a friendly AI assistant. Answer naturally and concisely. Never invent personal facts. The user is a separate person."));
- messages.put(new org.json.JSONObject().put("role","user").put("content",memory.prompt(q)));
+ org.json.JSONArray messages=memory.onlineMessages(q);
  byte[] body=new org.json.JSONObject().put("model","openai/gpt-oss-120b").put("messages",messages).put("max_completion_tokens",512).toString().getBytes(StandardCharsets.UTF_8);
  try(OutputStream out=conn.getOutputStream()){out.write(body);}int code=conn.getResponseCode();if(code!=200)throw new IOException("Groq HTTP "+code);
  ByteArrayOutputStream data=new ByteArrayOutputStream();try(InputStream in=conn.getInputStream()){byte[] buf=new byte[4096];int n;while((n=in.read(buf))!=-1){if(closed||turn!=current)throw new IOException("Cancelled");data.write(buf,0,n);if(data.size()>262144)throw new IOException("Response too large");}}
