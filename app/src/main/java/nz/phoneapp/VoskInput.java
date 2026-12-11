@@ -60,7 +60,7 @@ final class VoskInput {
   String[] partial={""};
   Runnable submit=()->{if(done.compareAndSet(false,true)&&!closed){String t=(segments.toString()+" "+partial[0]).trim();stop();cb.result(t,t.isEmpty()?"No speech recognized":null);}};
   boolean started=service.startListening(new RecognitionListener(){
-   void schedule(){handler.removeCallbacks(submit);handler.postDelayed(submit,2000);}
+   void schedule(){handler.removeCallbacks(submit);String words=(segments.toString()+" "+partial[0]).trim().toLowerCase(java.util.Locale.ROOT); boolean unfinished=words.matches(".*\\b(and|or|but|because|if|the|a|to|of|um|uh)$"); handler.postDelayed(submit,unfinished?2000:1000);}
    void finish(String error){handler.removeCallbacks(submit);if(done.compareAndSet(false,true)&&!closed){stop();cb.result(null,error);}}
    public void onPartialResult(String s){if(done.get())return;try{String t=new org.json.JSONObject(s).optString("partial").trim();if(!t.isEmpty()&&!t.equals(partial[0])){partial[0]=t;schedule();}}catch(Exception e){finish(e.getMessage());}}
    public void onResult(String s){if(done.get())return;try{String t=new org.json.JSONObject(s).optString("text").trim();partial[0]="";if(!t.isEmpty()){if(segments.length()>0)segments.append(' ');segments.append(t);schedule();}}catch(Exception e){finish(e.getMessage());}}
