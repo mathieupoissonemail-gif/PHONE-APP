@@ -9,8 +9,11 @@ import android.widget.TextView;
 // Step 1.1: Minimal screen. No AI or network activity yet.
 public class MainActivity extends Activity {
  private Brain brain;
+ private String pendingDiagnosticExport;
+ private void exportDiagnostics(){if(brain==null)return;pendingDiagnosticExport="Sophie diagnostics\n"+brain.metrics.toString();android.content.Intent i=new android.content.Intent(android.content.Intent.ACTION_CREATE_DOCUMENT);i.addCategory(android.content.Intent.CATEGORY_OPENABLE);i.setType("text/plain");i.putExtra(android.content.Intent.EXTRA_TITLE,"sophie-diagnostics.txt");startActivityForResult(i,604);}
+ private void saveDiagnostics(android.content.Intent data){if(data==null||data.getData()==null||pendingDiagnosticExport==null)return;try(java.io.OutputStream out=getContentResolver().openOutputStream(data.getData(),"wt")){if(out==null)throw new java.io.IOException("Cannot open destination");out.write(pendingDiagnosticExport.getBytes(java.nio.charset.StandardCharsets.UTF_8));android.widget.Toast.makeText(this,"Diagnostics exported",android.widget.Toast.LENGTH_SHORT).show();}catch(Exception e){if(brain!=null)brain.metric("Export error: "+e.getClass().getSimpleName());android.widget.Toast.makeText(this,"Export failed",android.widget.Toast.LENGTH_SHORT).show();}finally{pendingDiagnosticExport=null;}}
  @Override public void onRequestPermissionsResult(int request,String[] permissions,int[] results){super.onRequestPermissionsResult(request,permissions,results);if(request==602&&brain!=null){if(results.length>0&&results[0]==android.content.pm.PackageManager.PERMISSION_GRANTED)brain.listen();else brain.status.setText("Microphone permission denied");}}
- @Override protected void onActivityResult(int request,int result,android.content.Intent data){super.onActivityResult(request,result,data);if(request==601 && result==RESULT_OK && brain!=null)brain.selected(data);if(request==603 && result==RESULT_OK && brain!=null)brain.importSpeech(data);}
+ @Override protected void onActivityResult(int request,int result,android.content.Intent data){super.onActivityResult(request,result,data);if(request==604){if(result==RESULT_OK)saveDiagnostics(data);pendingDiagnosticExport=null;return;}if(request==601 && result==RESULT_OK && brain!=null)brain.selected(data);if(request==603 && result==RESULT_OK && brain!=null)brain.importSpeech(data);}
 
  @Override public void onCreate(Bundle savedState) {
   super.onCreate(savedState);
@@ -27,7 +30,8 @@ public class MainActivity extends Activity {
   LinearLayout diagnostics=new LinearLayout(this); diagnostics.setOrientation(1);
   int dp=(int)(16*getResources().getDisplayMetrics().density); diagnostics.setPadding(dp,dp,dp,dp);
   TextView diagnosticTitle=new TextView(this); diagnosticTitle.setText("Diagnostics"); diagnosticTitle.setTextSize(24); diagnostics.addView(diagnosticTitle);
-  Button speedTest=new Button(this);speedTest.setText("Run AI speed test");diagnostics.addView(speedTest);speedTest.setOnClickListener(v->{if(brain!=null)brain.speedTest(speedTest);});
+  Button speedTest=new Button(this);speedTest.setText("Run AI speed test");diagnostics.addView(speedTest);
+  Button exportLogs=new Button(this);exportLogs.setText("Export diagnostic logs");diagnostics.addView(exportLogs);exportLogs.setOnClickListener(v->exportDiagnostics());speedTest.setOnClickListener(v->{if(brain!=null)brain.speedTest(speedTest);});
   TextView diagnosticStatus=new TextView(this); diagnosticStatus.setText("Performance measurements are not connected yet."); diagnostics.addView(diagnosticStatus);
   android.widget.ScrollView diagnosticScroll=new android.widget.ScrollView(this); diagnosticScroll.addView(diagnostics);
   android.view.View[] views={home,settingsScroll,logScroll,historyScroll,diagnosticScroll};
