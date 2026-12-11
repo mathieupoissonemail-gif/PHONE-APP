@@ -22,14 +22,14 @@ android {
 dependencies { implementation("com.alphacephei:vosk-android:0.3.47"); implementation("net.java.dev.jna:jna:5.13.0@aar") }
 
 // Pinned upstream Android runtime; fetched by the build, not committed as a binary.
-val sherpaAar = layout.buildDirectory.file("voice-runtime/sherpa-onnx-2.0.1.aar")
+val sherpaAar = layout.buildDirectory.file("voice-runtime/sherpa-onnx-1.12.20.aar")
 val fetchSherpaRuntime = tasks.register("fetchSherpaRuntime") {
  outputs.file(sherpaAar)
  doLast {
   val target = sherpaAar.get().asFile
   target.parentFile.mkdirs()
   val temp = File(target.parentFile, target.name + ".tmp")
-  val connection = URI("https://github.com/k2-fsa/sherpa-onnx/releases/download/v2.0.1/sherpa-onnx-2.0.1.aar").toURL().openConnection()
+  val connection = URI("https://github.com/k2-fsa/sherpa-onnx/releases/download/v1.12.20/sherpa-onnx-1.12.20.aar").toURL().openConnection()
   connection.connectTimeout = 30000
   connection.readTimeout = 120000
   connection.getInputStream().use { input -> temp.outputStream().use { input.copyTo(it) } }
