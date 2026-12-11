@@ -34,6 +34,25 @@ public class Brain {
  pick.setOnClickListener(v->{Intent i=new Intent(Intent.ACTION_OPEN_DOCUMENT);i.setType("*/*");i.addCategory(Intent.CATEGORY_OPENABLE);a.startActivityForResult(i,601);});
  send.setOnClickListener(v->{String q=question.getText().toString().trim();final String cached=q.equals(previewText)?previewReply:null;++previewId;previewText="";previewReply=null;if(q.isEmpty()||path.isEmpty()){status.setText("Select a brain and enter a question");return;}busy(true);final int current=++turn;final long submitted=now();metric("Turn "+current+": submitted; preview cache="+(cached!=null));answer.setText("");status.setText("Sophie: Let me think.");voice.speak("Let me think.",true);monitorSpeech();worker.execute(()->{try{final long started=now();metric("Turn "+current+": worker queue "+(started-submitted)+" ms");System.loadLibrary("phonebrain");final long inference=now();metric("Native library ready in "+(inference-started)+" ms");final long[] first={0};final int[] chunks={0};ByteArrayOutputStream partial=new ByteArrayOutputStream(); int[] queued={0}; String reply=cached!=null?cached:new String(generate(path,memory.prompt(q).getBytes(StandardCharsets.UTF_8),new ChunkCallback(){public boolean cancelled(){return closed||turn!=current;} public void onChunk(byte[] chunk){chunks[0]++;if(first[0]==0){first[0]=now();metric("Turn "+current+": first token output "+(first[0]-inference)+" ms");}partial.write(chunk,0,chunk.length);String live=new String(partial.toByteArray(),StandardCharsets.UTF_8);if(live.endsWith("\uFFFD"))live=live.substring(0,live.length()-1);queueSpeech(live,queued,false,current);}}),StandardCharsets.UTF_8);if(closed||turn!=current){metric("Turn "+current+": cancelled");return;}long finished=now();metric("Turn "+current+": inference "+(finished-inference)+" ms; total to text "+(finished-submitted)+" ms; output chunks="+chunks[0]);if(chunks[0]>1&&finished>first[0])metric("Output chunks/sec: "+String.format(java.util.Locale.ROOT,"%.1f",(chunks[0]-1)*1000.0/(finished-first[0])));memory.add(q,reply);queueSpeech(reply,queued,true,current);a.runOnUiThread(()->{if(!closed&&turn==current){status.setText("Ready");refreshHistory();busy(false);}});}catch(Throwable ex){metric("Inference error: "+ex.getClass().getSimpleName());a.runOnUiThread(()->{if(!closed&&turn==current){status.setText("Brain error: "+ex.getMessage());busy(false);}});}});});
  }
+ void speedTest(Button button){
+ if(path.isEmpty()){metric("Speed test: select a GGUF model first");return;}
+ if(!send.isEnabled()||listening){metric("Speed test: wait until conversation is idle");return;}
+ button.setEnabled(false);busy(true);final int current=++turn;final String modelPath=path;final long requested=now();
+ metric("Speed test started: fixed offline prompt");
+ worker.execute(()->{try{
+ long started=now();System.loadLibrary("phonebrain");long inference=now();
+ long[] first={0};int[] count={0};
+ generate(modelPath,"Explain why the sky is blue in three short sentences.".getBytes(StandardCharsets.UTF_8),new ChunkCallback(){
+ public boolean cancelled(){return closed||turn!=current;}
+ public void onChunk(byte[] chunk){if(first[0]==0)first[0]=now();count[0]++;}
+ });
+ long end=now();
+ if(closed||turn!=current){metric("Speed test cancelled");return;}
+ metric("Speed test: queue "+(started-requested)+" ms; library "+(inference-started)+" ms; first output "+(first[0]==0?"unavailable":(first[0]-inference)+" ms")+"; total "+(end-requested)+" ms; chunks "+count[0]);
+ if(count[0]>1&&end>first[0])metric("Speed test chunks/sec: "+String.format(java.util.Locale.ROOT,"%.1f",(count[0]-1)*1000.0/(end-first[0])));
+ }catch(Throwable e){metric("Speed test error: "+e.getClass().getSimpleName());}
+ finally{a.runOnUiThread(()->{if(!closed){button.setEnabled(true);if(turn==current)busy(false);}});}});
+ }
  void refreshHistory(){historyView.setText(memory.history());}
  void queueSpeech(String live,int[] queued,boolean done,int current){
  while(queued[0]<live.length()){
