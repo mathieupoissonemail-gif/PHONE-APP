@@ -23,8 +23,8 @@ final class ConversationMemory {
  String focused=lastFact();
  if(lower.matches(".*\\b(daughter|daughters|daughter's)\\b.*")&&lower.contains("name")){focused="daughter's name";focus(focused);}
  if(!focused.isEmpty()&&!s.contains("?")){
- m=java.util.regex.Pattern.compile("(?i)^(?:(?:no|actually|sorry|that's wrong|that is wrong)[,.! ]+)*(?:(?:her|his|the|my daughter's|my dog's) name is|it is|it's|correct name is|change it to|correct it to|update it to)\\s+(.+)$").matcher(s);
- if(m.matches()){String v=m.group(1).replaceFirst("(?i)[, ]+(?:just like|like|not|spelled|please remember)\\b.*$","").trim();return mutate(focused,v);}
+ m=java.util.regex.Pattern.compile("(?i)^(?:(?:no|actually|sorry|that's wrong|that is wrong)[,.! ]+)*(?:(?:her|his|the|my daughter's|my dog's) name is|correct name is|change it to|correct it to|update it to)\\s+(.+)$").matcher(s);
+ if(m.matches()){if(lower.contains("her name is")&&!focused.equals("daughter\'s name")&&!focused.contains("name"))return "Whose name should I update?";String v=m.group(1).replaceFirst("(?i)[, ]+(?:just like|like|not|spelled|please remember)\\b.*$","").trim();return mutate(focused,v);}
  if(lower.matches("^(?:no[, ]+)?(?:that's|that is|it is|it's) (?:wrong|incorrect|not right)[.!]?$"))return "What is the correct "+focused+"?";
  }
  m=java.util.regex.Pattern.compile("(?i)^(?:please\\s+)?(?:forget|delete|remove)\\s+(?:the memory of\\s+|that\\s+)?(?:my\\s+)?(.+?)[.!]?$").matcher(s);if(m.matches()){String k=canonical(m.group(1));if(!facts().containsKey(k))return "I couldn't find that saved memory. Which fact should I remove?";return mutate(k,null);}
