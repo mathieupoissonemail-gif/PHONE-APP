@@ -14,12 +14,25 @@ public class MainActivity extends Activity {
 
  @Override public void onCreate(Bundle savedState) {
   super.onCreate(savedState);
+  LinearLayout root = new LinearLayout(this); root.setOrientation(LinearLayout.VERTICAL);
+  LinearLayout tabs = new LinearLayout(this); root.addView(tabs);
+  android.widget.FrameLayout pages = new android.widget.FrameLayout(this); root.addView(pages,new LinearLayout.LayoutParams(-1,0,1));
   LinearLayout screen = new LinearLayout(this);
+  LinearLayout home = new LinearLayout(this); home.setOrientation(1);
+  LinearLayout logs = new LinearLayout(this); logs.setOrientation(1);
+  LinearLayout history = new LinearLayout(this); history.setOrientation(1);
+  android.widget.ScrollView settingsScroll=new android.widget.ScrollView(this); settingsScroll.addView(screen);
+  android.widget.ScrollView logScroll=new android.widget.ScrollView(this); logScroll.addView(logs);
+  android.widget.ScrollView historyScroll=new android.widget.ScrollView(this); historyScroll.addView(history);
+  android.view.View[] views={home,settingsScroll,logScroll,historyScroll};
+  String[] names={"Home","Sophie","Logs","History"};
+  for(int i=0;i<4;i++){final int index=i; Button tab=new Button(this);tab.setText(names[i]);tab.setAllCaps(false);tab.setTextSize(12);tabs.addView(tab,new LinearLayout.LayoutParams(0,-2,1));pages.addView(views[i],new android.widget.FrameLayout.LayoutParams(-1,-1));views[i].setVisibility(i==0?android.view.View.VISIBLE:android.view.View.GONE);tab.setOnClickListener(v->{for(int j=0;j<4;j++)views[j].setVisibility(j==index?android.view.View.VISIBLE:android.view.View.GONE);if(index==2&&brain!=null)brain.refreshHistory();});}
+
   screen.setOrientation(LinearLayout.VERTICAL);
   int padding = (int)(24 * getResources().getDisplayMetrics().density);
   screen.setPadding(padding, padding, padding, padding);
   TextView title = new TextView(this);
-  title.setText("Welcome to Phone App!");
+  title.setText("Sophie settings");
   title.setTextSize(28);
   screen.addView(title);
   TextView version = new TextView(this);
@@ -98,9 +111,10 @@ public class MainActivity extends Activity {
   avatar.setScaleType(android.widget.ImageView.ScaleType.FIT_CENTER);
   LinearLayout.LayoutParams avatarParams = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f);
   avatarParams.gravity = android.view.Gravity.CENTER;
-  screen.addView(avatar, 2, avatarParams);
-  brain=new Brain(this,screen);
-  setContentView(screen);
+  home.addView(avatar, avatarParams);
+  brain=new Brain(this,screen,home,logs);
+  DevelopmentHistory.populate(this,history);
+  setContentView(root);
  }
  @Override protected void onDestroy(){if(brain!=null)brain.close();super.onDestroy();}
  public static class InstallReceiver extends android.content.BroadcastReceiver {
