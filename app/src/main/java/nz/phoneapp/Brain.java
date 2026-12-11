@@ -37,7 +37,8 @@ public class Brain {
  }
  void speedTest(Button button){
  if(path.isEmpty()){metric("Speed test: select a GGUF model first");return;}
- if(!send.isEnabled()||listening){metric("Speed test: wait until conversation is idle");return;}
+ if(!send.isEnabled()||voice.isSpeaking()){metric("Speed test: wait until conversation is idle");return;}
+ if(listening){vosk.stop();listening=false;}
  button.setEnabled(false);busy(true);final int current=++turn;final String modelPath=path;final long requested=now();
  metric("Speed test started: fixed offline prompt");
  worker.execute(()->{try{
