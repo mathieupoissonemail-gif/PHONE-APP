@@ -20,6 +20,13 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
+      - name: Verify anonymous artwork download
+        if: github.ref == 'refs/heads/draft-v1.0.15'
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 2 --max-time 120 'https://drive.google.com/uc?export=download&id=1L99ck23b2uER2U-AZQi3k_cecyU03xb4' -o "$RUNNER_TEMP/artwork.zip"
+          echo "4afc2088cdd78a60523547c943016ea5da7c1b25c7f09785a6c4e05d5ee504bc  $RUNNER_TEMP/artwork.zip" | sha256sum -c -
+          unzip -t "$RUNNER_TEMP/artwork.zip"
       - name: Step 1.2.3 - Validate signing credentials
         env:
           KEYSTORE_BASE64: ${{ secrets.PHONE_KEY }}
