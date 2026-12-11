@@ -39,7 +39,7 @@ public class Brain {
  final VoskInput vosk; final Button importSpeech;
  void close(){closed=true;++previewId;previewHandler.removeCallbacksAndMessages(null);vosk.close();voice.close();}
  Brain(Activity a,LinearLayout screen,LinearLayout home,LinearLayout logs){
- this.a=a; memory=new ConversationMemory(a); vosk=new VoskInput(a); voice=new AndroidSophieVoice(a); path=a.getPreferences(0).getString("brainPath","");
+ this.a=a; memory=new ConversationMemory(a); vosk=new VoskInput(a); voice=new AlbaSophieVoice(a); path=a.getPreferences(0).getString("brainPath","");
  groqKey=loadGroq();Button onlineSetup=new Button(a);onlineSetup.setText("Online brain (Groq)");screen.addView(onlineSetup);onlineSetup.setOnClickListener(v->{EditText key=new EditText(a);key.setSingleLine(true);key.setInputType(129);key.setHint(groqKey.isEmpty()?"Groq API key":"Enter replacement key");new android.app.AlertDialog.Builder(a).setTitle("Online brain").setMessage("When enabled, your microphone audio, messages and relevant saved memory are sent to Groq. Offline Qwen remains the fallback.").setView(key).setNegativeButton("Cancel",null).setNeutralButton("Disable",(d,w)->{groqKey="";a.getPreferences(0).edit().remove("groqKey").remove("groqEncrypted").apply();}).setPositiveButton("Save",(d,w)->{String k=key.getText().toString().trim();if(!k.isEmpty()){try{saveGroq(k);}catch(Exception e){Toast.makeText(a,"Could not securely save key",Toast.LENGTH_LONG).show();}}}).show();});
  clearMemory=new Button(a);clearMemory.setText("Clear memory");screen.addView(clearMemory);
  pick=new Button(a);pick.setText("Brain");screen.addView(pick);
