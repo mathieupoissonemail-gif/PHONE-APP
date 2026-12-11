@@ -45,7 +45,7 @@ final class AlbaModelStore {
  private static void validate(File model,File config) throws Exception {
   if(!model.isFile()||model.length()<1024*1024||model.length()>150L*1024*1024||!config.isFile()||config.length()>1024*1024)throw new IOException("Incomplete voice files");
   JSONObject json=new JSONObject(new String(Files.readAllBytes(config.toPath()),java.nio.charset.StandardCharsets.UTF_8));
-  if(!"espeak".equals(json.optString("phoneme_type"))||!"en-gb".equalsIgnoreCase(json.getJSONObject("espeak").getString("voice"))||json.getJSONObject("audio").getInt("sample_rate")!=22050||json.getJSONObject("phoneme_id_map").length()==0)throw new IOException("Unsupported Alba configuration");
+  if(!"espeak".equals(json.optString("phoneme_type"))||!("en-gb".equalsIgnoreCase(json.getJSONObject("espeak").getString("voice"))||"en-gb-x-rp".equalsIgnoreCase(json.getJSONObject("espeak").getString("voice")))||json.getJSONObject("audio").getInt("sample_rate")!=22050||json.getJSONObject("phoneme_id_map").length()==0)throw new IOException("Unsupported Alba configuration");
  }
  private static void clear(File f){if(f.isDirectory()){File[] children=f.listFiles();if(children!=null)for(File child:children)clear(child);}if(f.exists())f.delete();}
 }
