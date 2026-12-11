@@ -118,6 +118,7 @@ public class MainActivity extends Activity {
   avatarParams.gravity = android.view.Gravity.CENTER;
   home.addView(avatar, avatarParams);
   brain=new Brain(this,screen,home,logs);
+  brain.diagnosticView=diagnosticStatus; diagnosticStatus.setText("No measurements yet. Ask Sophie a question.");
   DevelopmentHistory.populate(this,history);
   setContentView(root);
  }
