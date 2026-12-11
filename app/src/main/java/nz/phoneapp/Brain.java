@@ -68,6 +68,7 @@ public class Brain {
  String sentence=live.substring(start,end), visible=live.substring(0,end);
  queued[0]=end;
  final long speechQueued=now();
+ final long speechQueued=now();
  if(start==0)metric("Turn "+current+": first speech segment queued");
  a.runOnUiThread(()->{if(!closed&&turn==current)voice.speak(sentence,false,()->a.runOnUiThread(()->{if(!closed&&turn==current){if(start==0)metric("Turn "+current+": first speech callback delay "+(now()-speechQueued)+" ms");if(answer.length()<=visible.length())answer.setText(visible);}}));});
  }
