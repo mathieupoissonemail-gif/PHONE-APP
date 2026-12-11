@@ -3,7 +3,7 @@ import android.content.Context;
 import android.speech.tts.TextToSpeech;
 import android.speech.tts.Voice;
 import java.util.Locale;
-interface SophieVoice { void speak(String text, boolean interrupt); void speak(String text, boolean interrupt, Runnable started); void close(); }
+interface SophieVoice { void speak(String text, boolean interrupt); void speak(String text, boolean interrupt, Runnable started); void stop(); void close(); }
 final class AndroidSophieVoice implements SophieVoice {
  private TextToSpeech tts;
  private volatile boolean ready, closed;
@@ -46,5 +46,6 @@ final class AndroidSophieVoice implements SophieVoice {
    start=end;
   }
  }
+ public void stop(){starts.clear();if(tts!=null)tts.stop();}
  public void close(){closed=true;ready=false;if(tts!=null){tts.stop();tts.shutdown();}}
 }
