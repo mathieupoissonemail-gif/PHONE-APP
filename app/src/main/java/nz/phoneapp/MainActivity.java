@@ -56,7 +56,7 @@ public class MainActivity extends Activity {
   try{if(test){java.io.File f=new java.io.File(getFilesDir(),"gallery-v2-preview");if(f.isFile())preview.setImageDrawable(android.graphics.drawable.Drawable.createFromPath(f.getPath()));}else try(java.io.InputStream in=getAssets().open("sophie-scene-1.jpg")){preview.setImageDrawable(android.graphics.drawable.Drawable.createFromStream(in,null));}}catch(Exception ignored){}
   card.addView(preview,new LinearLayout.LayoutParams(-1,pad*10));TextView label=new TextView(this);label.setText(name);label.setTextSize(20);card.addView(label);
   TextView hint=new TextView(this);hint.setText(test?(new java.io.File(getFilesDir(),"gallery-v2.zip").isFile()?"Tap to apply offline":"Tap to download and apply"):"Tap to restore original");card.addView(hint);
-  card.setBackgroundColor(0xFF102B45);card.setFocusable(true);card.setContentDescription(name+". "+hint.getText());card.setOnClickListener(v->{if(!onlineThemeButton.isEnabled()||!importThemeButton.isEnabled())return;if(test)applyGalleryV2();else recoverTheme(true);});parent.addView(card,new LinearLayout.LayoutParams(-1,-2));
+  card.setBackgroundColor(0xFF102B45);card.setFocusable(true);card.setContentDescription(name+". "+hint.getText());card.setOnClickListener(v->{if(!onlineThemeButton.isEnabled()||!importThemeButton.isEnabled())return;if(test)applyGalleryV2();else try{new ThemeStore(this).reset();getSharedPreferences("theme_visuals",MODE_PRIVATE).edit().remove("waveStyle").apply();recreate();}catch(Exception e){themeStatusView.setText(e.getMessage());}});parent.addView(card,new LinearLayout.LayoutParams(-1,-2));
  }
  private void applyGalleryV2(){
   onlineThemeButton.setEnabled(false);importThemeButton.setEnabled(false);themeStatusView.setText("Preparing V2...");
@@ -70,7 +70,7 @@ public class MainActivity extends Activity {
    if(temp!=null)java.nio.file.Files.move(temp.toPath(),cache.toPath(),java.nio.file.StandardCopyOption.REPLACE_EXISTING);
    java.io.File art=store.asset("background.1");if(art!=null)java.nio.file.Files.copy(art.toPath(),new java.io.File(getFilesDir(),"gallery-v2-preview").toPath(),java.nio.file.StandardCopyOption.REPLACE_EXISTING);
    }catch(Exception e){error=e.getMessage();}finally{if(conn!=null)conn.disconnect();if(temp!=null)temp.delete();}
-   final String failure=error;runOnUiThread(()->{if(isFinishing()||isDestroyed())return;onlineThemeButton.setEnabled(true);importThemeButton.setEnabled(true);if(failure==null)recreate();else themeStatusView.setText("V2 installation failed: "+failure);});
+   final String failure=error;runOnUiThread(()->{if(isFinishing()||isDestroyed())return;onlineThemeButton.setEnabled(true);importThemeButton.setEnabled(true);if(failure==null){getSharedPreferences("theme_visuals",MODE_PRIVATE).edit().remove("waveStyle").apply();recreate();}else themeStatusView.setText("V2 installation failed: "+failure);});
   },"gallery-v2").start();
  }
  private TextView themeStatusView,activeThemeView;
@@ -234,14 +234,14 @@ public class MainActivity extends Activity {
   try(java.io.InputStream in=openArtwork("sophie-scene-1.jpg")){artwork.setImageDrawable(android.graphics.drawable.Drawable.createFromStream(in,null));}catch(Exception ignored){}
   for(String mood:new String[]{"calm","happy","playful","thoughtful","listening","mechanic","concerned","surprised","serious","confident","tired","caring"}){try(java.io.InputStream in=openArtwork("sophie-face-"+mood+".jpg")){faces.put(mood,android.graphics.drawable.Drawable.createFromStream(in,null));}catch(Exception ignored){}}
   if(faces.containsKey("calm"))portrait.setImageDrawable(faces.get("calm"));scenes.clear();for(int i=1;i<=20;i++){String n="sophie-scene-"+i+".jpg";try(java.io.InputStream in=openArtwork(n)){scenes.add(n);}catch(Exception ignored){}}};refreshThemeArtwork=reload;applyThemeVisuals();
-  reload.run();retryArt.setOnClickListener(v->downloadArtwork(artStatus,retryArt,reload));if(!new java.io.File(getFilesDir(),"artwork-v2/manifest.json").isFile())downloadArtwork(artStatus,retryArt,reload);else artStatus.setText("Artwork available offline");
+  reload.run();retryArt.setOnClickListener(v->downloadArtwork(artStatus,retryArt,reload));artStatus.setText("Choose artwork in Themes.");
   brain.diagnosticView=diagnosticStatus; diagnosticStatus.setText("No measurements yet. Ask Sophie a question.");
   DevelopmentHistory.populate(this,history);
   title.setTextColor(ICE_BLUE); diagnosticTitle.setTextColor(ICE_BLUE);
   applyAccents(root);brain.userCaption.setTextColor(ICE_BLUE);brain.answer.setTextColor(0xFFE2B4FF);
   setContentView(root);if(savedState==null)showThemeStartup();
  }
- private java.io.InputStream openArtwork(String name)throws java.io.IOException{String key=name.equals("sophie-title.jpg")?"title":name.equals("sophie-v15-portrait.jpg")?"avatar.calm":name.startsWith("sophie-face-")?"avatar."+name.substring(12,name.length()-4):name.startsWith("sophie-scene-")?"background."+name.substring(13,name.length()-4):name;java.io.File themed=new ThemeStore(this).asset(key);if(themed!=null)return new java.io.FileInputStream(themed);java.io.File f=new java.io.File(getFilesDir(),"artwork-v2/"+name);return f.isFile()?new java.io.FileInputStream(f):getAssets().open(name);}
+ private java.io.InputStream openArtwork(String name)throws java.io.IOException{String key=name.equals("sophie-title.jpg")?"title":name.equals("sophie-v15-portrait.jpg")?"avatar.calm":name.startsWith("sophie-face-")?"avatar."+name.substring(12,name.length()-4):name.startsWith("sophie-scene-")?"background."+name.substring(13,name.length()-4):name;java.io.File themed=new ThemeStore(this).asset(key);if(themed!=null)return new java.io.FileInputStream(themed);return getAssets().open(name);}
  private void downloadArtwork(TextView status,Button button,Runnable reload){
  button.setEnabled(false);status.setText("Downloading artwork...");
  new Thread(()->{java.io.File temp=null;try{
