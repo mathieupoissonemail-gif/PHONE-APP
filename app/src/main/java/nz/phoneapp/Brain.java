@@ -71,7 +71,8 @@ public class Brain {
  }
  }
  volatile String previewText="", previewReply=null; volatile int previewId; final android.os.Handler previewHandler=new android.os.Handler(android.os.Looper.getMainLooper());
- void preview(String text){if(path.isEmpty()||text.equals(previewText))return;previewText=text;previewReply=null;final int id=++previewId;final String modelPath=path;previewHandler.removeCallbacksAndMessages(null);if(text.split("\\s+").length<3)return;previewHandler.postDelayed(()->worker.execute(()->{if(closed||id!=previewId)return;try{System.loadLibrary("phonebrain");String reply=new String(generate(modelPath,memory.prompt(text).getBytes(StandardCharsets.UTF_8),new ChunkCallback(){public void timing(String phase,long ms){metric(phase+": "+ms+" ms");}public boolean cancelled(){return closed||id!=previewId;}public void onChunk(byte[] chunk){} }),StandardCharsets.UTF_8);if(id==previewId&&!closed)previewReply=reply;}catch(Throwable ignored){} }),350);}
+ void preview(String text){ /* Avoid speculative inference competing with submitted requests. */ }
+
  boolean listening;
  void listen(){
  if(closed)return;if(listening){vosk.stop();listening=false;}
