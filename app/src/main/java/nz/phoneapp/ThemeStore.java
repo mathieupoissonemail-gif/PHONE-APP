@@ -45,9 +45,24 @@ final class ThemeStore {
      zip.closeEntry();
     }
    }
-   JSONObject m=read(new File(stage,"manifest.json"));if(m.getInt("schema")!=1||m.getString("name").trim().isEmpty())throw new IOException("Unsupported theme schema");
+   JSONObject m=read(new File(stage,"manifest.json"));
+   if(!m.has("assets")) {
+    JSONObject detected=new JSONObject();
+    File[] files=stage.listFiles();
+    if(files!=null)for(File f:files){
+     String n=f.getName();if(!f.isFile())continue;
+     if(n.matches("sophie-scene-[0-9]+\\.(jpg|png|webp|jpeg)"))detected.put("background."+n.substring(13,n.lastIndexOf('.')),n);
+     else if(n.matches("sophie-face-[a-zA-Z0-9_-]+\\.(jpg|png|webp|jpeg)"))detected.put("avatar."+n.substring(12,n.lastIndexOf('.')),n);
+     else if(n.matches("sophie-title\\.(jpg|png|webp|jpeg)"))detected.put("title",n);
+    }
+    m.put("assets",detected);m.put("schema",1);
+    if(m.optString("name").trim().isEmpty())m.put("name","Sophie V2");
+    Files.write(new File(stage,"manifest.json").toPath(),m.toString().getBytes(java.nio.charset.StandardCharsets.UTF_8));
+   }
+   if(m.getInt("schema")!=1||m.getString("name").trim().isEmpty())throw new IOException("Unsupported theme schema");
    JSONObject assets=m.getJSONObject("assets");int backgrounds=0,avatars=0;
    Iterator<String> keys=assets.keys();while(keys.hasNext()){String k=keys.next();if(k.startsWith("background."))backgrounds++;if(k.startsWith("avatar."))avatars++;File f=resolve(stage,assets.getString(k));if(!f.isFile()||f.length()==0)throw new IOException("Missing asset: "+k);if(k.startsWith("background.")||k.startsWith("avatar.")||k.startsWith("icon.")||k.equals("title")||k.equals("startup")){android.graphics.BitmapFactory.Options o=new android.graphics.BitmapFactory.Options();o.inJustDecodeBounds=true;android.graphics.BitmapFactory.decodeFile(f.getPath(),o);if(o.outWidth<1||o.outHeight<1||o.outWidth>4096||o.outHeight>4096||(long)o.outWidth*o.outHeight>12000000)throw new IOException("Invalid image: "+k); }}
+   if(backgrounds<1||avatars<1)throw new IOException("Theme needs at least one background and avatar");
    if(backgrounds>20||avatars>20)throw new IOException("Too many artwork slots");
    if(old.exists()&&!active().exists())Files.move(old.toPath(),active().toPath());
    clear(old);if(active().exists())Files.move(active().toPath(),old.toPath());
