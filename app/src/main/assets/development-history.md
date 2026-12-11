@@ -14,7 +14,7 @@ Use stable step IDs in filenames where practical, code comments, commit messages
 ## 1 — Minimal self-updating app
 **Mandatory order: complete signing preflight 1.2.1–1.2.4 before distributing or installing any APK.**
 - [ ] 1.1 IMPLEMENTED — Minimal Android screen: version, update status, check/update button. Build and phone verification pending.
-  - [ ] 1.1.1 Build permanently signed APK successfully and retain artifact; debug builds are not for installation.
+  - [x] 1.1.1 VERIFIED (build only) — Signed release APK compiled and artifact uploaded; run 48681161593.
   - [ ] 1.1.2 Install APK on phone.
   - [ ] 1.1.3 Open app without crashing.
   - [ ] 1.1.4 Confirm installed version 0.1 is visible.
@@ -23,11 +23,11 @@ Use stable step IDs in filenames where practical, code comments, commit messages
 - [ ] 1.2 Permanent application ID and securely backed-up signing key (priority before 1.1 phone tests).
   - [ ] 1.2.1 Confirm permanent application ID nz.phoneapp and select backed-up signing key.
   - [ ] 1.2.2 Configure repository-specific signing secrets securely.
-  - [ ] 1.2.3 Validate keystore credentials and record public certificate SHA-256 fingerprint.
+  - [ ] 1.2.3 Signing credentials validated in CI; certificate fingerprint record still to be confirmed.
   - [ ] 1.2.4 Build signed APK and verify its certificate matches the recorded fingerprint before installation.
-  - [ ] 1.2.5 Verify next signed APK has same identity and certificate and installs over first version.
+  - [ ] 1.2.5 Signing and APK verification passed in CI; in-place installation on phone pending.
 - [ ] 1.3 Increasing versionCode and readable versionName.
-- [ ] 1.4 GitHub Actions build and signed GitHub Releases APK.
+- [x] 1.4 VERIFIED (CI) — Signed APK build, artifact upload and publication passed in run 48681161593.
 - [ ] 1.5 Check release metadata automatically and manually.
 - [ ] 1.6 Download APK, show progress, verify integrity and signing identity.
 - [ ] 1.7 Request Android installation permission and user confirmation; install in place.
@@ -116,3 +116,6 @@ For each test append: step ID | date | version | commit | files | device | expec
 2026-12-11 | v0.9.1 | Samsung Galaxy A05 | User reports speech recognition works; automatic submission does not trigger and manual Send is required. Next: implement and verify 6.5 in v1.0.
 
 2026-12-11 | v1.0 | Vosk port and automatic submission committed (230d066185d7a898927096bd3b295a5e91eb82d3); activity wiring and version configuration committed; compilation and phone tests pending.
+
+2026-12-11 | v1.0 | PR #2 merged into main (2132e1deec2dd57398014cebc00dd641780ed56d). CI run 48680211663 FAILED: Brain.java line 21, final answer variable referenced before initialization; signing and publishing did not run.
+2026-12-11 | v1.0 | 408534dd920f17895102f1cbf0033cc84036df61 | Brain.java | Moved clear-memory listener registration after answer/history initialization. CI run 48681161593 VERIFIED: compile, signing verification, artifact upload and publish verified update all passed. Samsung Galaxy A05 installation, automatic send, spoken replies, persistent memory and four-tab navigation remain pending. Next: update in place and record phone acceptance results. Earlier evidence gaps remain unverified.
