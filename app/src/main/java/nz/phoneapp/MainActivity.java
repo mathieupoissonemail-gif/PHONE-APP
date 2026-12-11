@@ -47,7 +47,8 @@ public class MainActivity extends Activity {
   android.widget.ScrollView diagnosticScroll=new android.widget.ScrollView(this); diagnosticScroll.addView(diagnostics);
   android.view.View[] views={home,settingsScroll,logScroll,historyScroll,diagnosticScroll};
   String[] names={"Home","Sophie","Logs","History","Diagnostics"};
-  for(int i=0;i<views.length;i++){final int index=i; Button tab=new Button(this);tab.setText(names[i]);tab.setAllCaps(false);tab.setTextSize(12);tabs.addView(tab,new LinearLayout.LayoutParams(0,-2,1));pages.addView(views[i],new android.widget.FrameLayout.LayoutParams(-1,-1));views[i].setVisibility(i==0?android.view.View.VISIBLE:android.view.View.GONE);tab.setOnClickListener(v->{for(int j=0;j<views.length;j++)views[j].setVisibility(j==index?android.view.View.VISIBLE:android.view.View.GONE);if(index==2&&brain!=null)brain.refreshHistory();});}
+  String[] glyphs={"⌂","⚙","≡","◷","⌁"};
+  for(int i=0;i<views.length;i++){final int index=i; Button tab=new Button(this);tab.setText(glyphs[i]);tab.setContentDescription(names[i]);tab.setTooltipText(names[i]);tab.setAllCaps(false);tab.setTextSize(19);tab.setMinWidth(0);tab.setMinimumWidth(0);tab.setPadding(0,0,0,0);tabs.addView(tab,new LinearLayout.LayoutParams(0,-2,1));pages.addView(views[i],new android.widget.FrameLayout.LayoutParams(-1,-1));views[i].setVisibility(i==0?android.view.View.VISIBLE:android.view.View.GONE);tab.setOnClickListener(v->{for(int j=0;j<views.length;j++)views[j].setVisibility(j==index?android.view.View.VISIBLE:android.view.View.GONE);if(index==2&&brain!=null)brain.refreshHistory();});}
 
   screen.setOrientation(LinearLayout.VERTICAL);
   int padding = (int)(24 * getResources().getDisplayMetrics().density);
