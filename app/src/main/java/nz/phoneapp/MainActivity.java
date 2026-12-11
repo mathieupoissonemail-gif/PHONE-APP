@@ -9,6 +9,13 @@ import android.widget.TextView;
 // Step 1.1: Minimal screen. No AI or network activity yet.
 public class MainActivity extends Activity {
  private Brain brain;
+ private static final int ICE_BLUE=0xFF9DDEFF;
+ private void applyAccents(android.view.View view){
+  if(view instanceof Button){Button b=(Button)view;b.setTextColor(ICE_BLUE);b.setBackgroundTintList(android.content.res.ColorStateList.valueOf(0xFF14232D));}
+  if(view instanceof android.widget.EditText){android.widget.EditText e=(android.widget.EditText)view;e.setBackgroundTintList(android.content.res.ColorStateList.valueOf(ICE_BLUE));e.setHintTextColor(0xFF8CA7B5);}
+  if(view instanceof android.widget.ProgressBar)((android.widget.ProgressBar)view).setProgressTintList(android.content.res.ColorStateList.valueOf(ICE_BLUE));
+  if(view instanceof android.view.ViewGroup){android.view.ViewGroup group=(android.view.ViewGroup)view;for(int i=0;i<group.getChildCount();i++)applyAccents(group.getChildAt(i));}
+ }
  private String pendingDiagnosticExport;
  private void exportDiagnostics(){if(brain==null)return;pendingDiagnosticExport="Sophie diagnostics\n"+brain.metrics.toString();android.content.Intent i=new android.content.Intent(android.content.Intent.ACTION_CREATE_DOCUMENT);i.addCategory(android.content.Intent.CATEGORY_OPENABLE);i.setType("text/plain");i.putExtra(android.content.Intent.EXTRA_TITLE,"sophie-diagnostics.txt");startActivityForResult(i,604);}
  private void saveDiagnostics(android.content.Intent data){if(data==null||data.getData()==null||pendingDiagnosticExport==null)return;try(java.io.OutputStream out=getContentResolver().openOutputStream(data.getData(),"wt")){if(out==null)throw new java.io.IOException("Cannot open destination");out.write(pendingDiagnosticExport.getBytes(java.nio.charset.StandardCharsets.UTF_8));android.widget.Toast.makeText(this,"Diagnostics exported",android.widget.Toast.LENGTH_SHORT).show();}catch(Exception e){if(brain!=null)brain.metric("Export error: "+e.getClass().getSimpleName());android.widget.Toast.makeText(this,"Export failed",android.widget.Toast.LENGTH_SHORT).show();}finally{pendingDiagnosticExport=null;}}
@@ -129,6 +136,8 @@ public class MainActivity extends Activity {
   brain=new Brain(this,screen,home,logs);
   brain.diagnosticView=diagnosticStatus; diagnosticStatus.setText("No measurements yet. Ask Sophie a question.");
   DevelopmentHistory.populate(this,history);
+  title.setTextColor(ICE_BLUE); diagnosticTitle.setTextColor(ICE_BLUE);
+  applyAccents(root);
   setContentView(root);
  }
  @Override protected void onDestroy(){if(brain!=null)brain.close();super.onDestroy();}
