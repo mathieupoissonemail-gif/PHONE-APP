@@ -146,11 +146,24 @@ public class MainActivity extends Activity {
   LinearLayout composer=new LinearLayout(this);composer.addView(brain.question,new LinearLayout.LayoutParams(0,-2,1));brain.send.setText("➤");brain.send.setContentDescription("Send message");brain.send.setMinWidth(0);brain.send.setMinimumWidth(0);composer.addView(brain.send,new LinearLayout.LayoutParams(inset*3,inset*2));conversation.addView(composer);
   chat.setOnClickListener(v->{conversation.setVisibility(android.view.View.VISIBLE);chat.setVisibility(android.view.View.GONE);});close.setOnClickListener(v->{conversation.setVisibility(android.view.View.GONE);chat.setVisibility(android.view.View.VISIBLE);((android.view.inputmethod.InputMethodManager)getSystemService(INPUT_METHOD_SERVICE)).hideSoftInputFromWindow(brain.question.getWindowToken(),0);});
   waveform.state=()->brain.waveformState();waveform.audio=()->brain.voice.amplitude();waveform.setOnClickListener(v->brain.toggleListening());waveform.setContentDescription("Toggle Sophie microphone");
+  java.util.Map<String,android.graphics.drawable.Drawable> faces=new java.util.HashMap<>();
+  for(String mood:new String[]{"neutral","happy","amused","thoughtful","attentive","focused","concerned","surprised","serious"}){try(java.io.InputStream in=getAssets().open("sophie-face-"+mood+".jpg")){faces.put(mood,android.graphics.drawable.Drawable.createFromStream(in,null));}catch(java.io.IOException ignored){}}
+  android.graphics.drawable.Drawable fallback=portrait.getDrawable();
+  portrait.post(new Runnable(){String previous="";public void run(){if(isFinishing()||isDestroyed())return;int mode=brain.waveformState();String message=brain.answer.getText().toString().toLowerCase(java.util.Locale.ROOT);String mood=mode==1?"attentive":mode==2?"thoughtful":mode==3?expressionFor(message):"neutral";if(!mood.equals(previous)){android.graphics.drawable.Drawable face=faces.get(mood);if(face==null)face=faces.get("neutral");portrait.setImageDrawable(face==null?fallback:face);previous=mood;}portrait.postDelayed(this,350);}});
   brain.diagnosticView=diagnosticStatus; diagnosticStatus.setText("No measurements yet. Ask Sophie a question.");
   DevelopmentHistory.populate(this,history);
   title.setTextColor(ICE_BLUE); diagnosticTitle.setTextColor(ICE_BLUE);
   applyAccents(root);brain.userCaption.setTextColor(ICE_BLUE);brain.answer.setTextColor(0xFFE2B4FF);
   setContentView(root);
+ }
+ private static String expressionFor(String s){
+ if(s.matches("(?s).*(stop driving|pull over|do not drive|fire risk|dangerous|safety warning).*"))return "serious";
+ if(s.matches("(?s).*(overheat|fault|problem|leak|low oil|warning|sorry).*"))return "concerned";
+ if(s.matches("(?s).*(joke|haha|hilarious|funny).*"))return "amused";
+ if(s.matches("(?s).*(surprising|unexpected|wow).*"))return "surprised";
+ if(s.matches("(?s).*(engine|turbo|brake|coolant|mechanic|battery|gearbox).*"))return "focused";
+ if(s.matches("(?s).*(great|excellent|happy|glad|well done|thank you).*"))return "happy";
+ return "neutral";
  }
  @Override protected void onDestroy(){if(brain!=null)brain.close();super.onDestroy();}
  private static final class NeonTab extends Button {
