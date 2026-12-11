@@ -162,6 +162,7 @@ public class MainActivity extends Activity {
    paint.setColor(0x183CBFFF);paint.setStrokeWidth(13*d);canvas.drawPath(wave,paint);
    paint.setColor(0x503CBFFF);paint.setStrokeWidth(6*d);canvas.drawPath(wave,paint);
    paint.setColor(ICE_BLUE);paint.setStrokeWidth(1.6f*d);canvas.drawPath(wave,paint);
+   paint.setStyle(android.graphics.Paint.Style.FILL);paint.setTextAlign(android.graphics.Paint.Align.CENTER);paint.setTextSize(13*d);paint.setColor(ICE_BLUE);canvas.drawText(mode==3?"SPEAKING":mode==2?"THINKING":mode==1?"LISTENING":"READY",w/2,h*.85f,paint);
    if(isShown())postInvalidateDelayed(33);
   }
   @Override protected void onWindowVisibilityChanged(int visibility){super.onWindowVisibilityChanged(visibility);if(visibility==VISIBLE)invalidate();}
