@@ -133,10 +133,10 @@ public class MainActivity extends Activity {
   WaveformView waveform=new WaveformView(this);
   LinearLayout information=new LinearLayout(this);information.setOrientation(1);information.setPadding(inset,inset,inset,inset);
   android.widget.ScrollView informationScroll=new android.widget.ScrollView(this);informationScroll.setFillViewport(true);informationScroll.addView(information);
-  home.addView(informationScroll,new LinearLayout.LayoutParams(-1,0,2f));
-  home.addView(waveform,new LinearLayout.LayoutParams(-1,0,1f));
+  home.addView(waveform,new LinearLayout.LayoutParams(-1,0,2f));
+  home.addView(informationScroll,new LinearLayout.LayoutParams(-1,0,1f));
   brain=new Brain(this,screen,information,logs);
-  waveform.state=()->brain.waveformState();
+  waveform.state=()->brain.waveformState();waveform.setOnClickListener(v->brain.toggleListening());waveform.setContentDescription("Toggle Sophie microphone");android.widget.ImageButton chat=new android.widget.ImageButton(this);chat.setImageResource(android.R.drawable.ic_dialog_email);chat.setColorFilter(ICE_BLUE);chat.setBackgroundColor(0xFF14232D);chat.setContentDescription("Text chat");LinearLayout.LayoutParams chatParams=new LinearLayout.LayoutParams((int)(48*getResources().getDisplayMetrics().density),(int)(48*getResources().getDisplayMetrics().density));chatParams.gravity=android.view.Gravity.END;home.addView(chat,chatParams);chat.setOnClickListener(v->brain.openChat());
   brain.diagnosticView=diagnosticStatus; diagnosticStatus.setText("No measurements yet. Ask Sophie a question.");
   DevelopmentHistory.populate(this,history);
   title.setTextColor(ICE_BLUE); diagnosticTitle.setTextColor(ICE_BLUE);
@@ -153,10 +153,12 @@ public class MainActivity extends Activity {
    super.onDraw(canvas);
    float w=getWidth(),h=getHeight(),mid=h/2f;
    if(w<=0||h<=0)return;
-   int mode=state.getAsInt();float amplitude=mode==3?1f:mode==1?.65f:mode==2?.18f:0f;
+   int mode=state.getAsInt();float density=getResources().getDisplayMetrics().density;
+   if(mode!=3){int color=mode==1?0xFF30E887:ICE_BLUE;float radius=32*density;paint.setStyle(android.graphics.Paint.Style.FILL);paint.setColor(mode==1?0xFF103B2A:0xFF101D29);canvas.drawCircle(w/2,mid,radius,paint);paint.setStyle(android.graphics.Paint.Style.STROKE);paint.setStrokeWidth(2*density);paint.setColor(color);canvas.drawCircle(w/2,mid,radius,paint);canvas.drawRoundRect(w/2-5*density,mid-15*density,w/2+5*density,mid+3*density,5*density,5*density,paint);canvas.drawArc(w/2-11*density,mid-8*density,w/2+11*density,mid+12*density,0,180,false,paint);canvas.drawLine(w/2,mid+12*density,w/2,mid+18*density,paint);canvas.drawLine(w/2-7*density,mid+18*density,w/2+7*density,mid+18*density,paint);paint.setStyle(android.graphics.Paint.Style.FILL);paint.setTextAlign(android.graphics.Paint.Align.CENTER);paint.setTextSize(13*density);canvas.drawText(mode==1?"LISTENING":mode==2?"THINKING":"TAP TO TALK",w/2,mid+55*density,paint);if(isShown())postInvalidateDelayed(100);return;}
+   float amplitude=mode==3?1f:mode==1?.65f:mode==2?.18f:0f;
    double t=android.os.SystemClock.uptimeMillis()/(mode==2?1100.0:650.0);
    wave.reset();
-   for(int i=0;i<=120;i++){float u=i/120f;float x=w*(0.08f+0.84f*u);double envelope=Math.pow(Math.sin(Math.PI*u),2);float y=mid+(float)(Math.min(h*.22,w*.12)*amplitude*envelope*(Math.sin(u*35-t)+.35*Math.sin(u*63+t*1.4)));if(i==0)wave.moveTo(x,y);else wave.lineTo(x,y);}
+   for(int i=0;i<=120;i++){float u=i/120f;float x=w*(0.08f+0.84f*u);double envelope=Math.pow(Math.sin(Math.PI*u),2);float y=mid+(float)(Math.min(h*.34,w*.22)*amplitude*envelope*(Math.sin(u*35-t)+.35*Math.sin(u*63+t*1.4)));if(i==0)wave.moveTo(x,y);else wave.lineTo(x,y);}
    paint.setStyle(android.graphics.Paint.Style.STROKE);paint.setStrokeCap(android.graphics.Paint.Cap.ROUND);
    float d=getResources().getDisplayMetrics().density;
    paint.setColor(mode==3?0x20B06CFF:0x183CBFFF);paint.setStrokeWidth(13*d);canvas.drawPath(wave,paint);
