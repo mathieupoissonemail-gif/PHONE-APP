@@ -85,7 +85,7 @@ public class Brain {
  queued[0]=end;
  final long speechQueued=now();
  if(start==0)metric("Turn "+current+": first speech segment queued");
- a.runOnUiThread(()->{if(!closed&&turn==current)voice.speak(sentence,false,()->a.runOnUiThread(()->{if(!closed&&turn==current){if(start==0)metric("Turn "+current+": first speech callback delay "+(now()-speechQueued)+" ms; voice available="+voice.available());answer.setText("Sophie: "+visible);}}));});
+ a.runOnUiThread(()->{if(!closed&&turn==current)voice.speakProgress(sentence,offset->a.runOnUiThread(()->{if(!closed&&turn==current){int upto=Math.min(visible.length(),start+Math.max(0,offset));String next="Sophie: "+visible.substring(0,upto);if(next.length()>answer.getText().length())answer.setText(next);}}));});
  }
  }
  volatile String previewText="", previewReply=null; volatile int previewId; final android.os.Handler previewHandler=new android.os.Handler(android.os.Looper.getMainLooper());
