@@ -18,11 +18,15 @@ final class AlbaEngine implements AutoCloseable {
    if(!new File(data,"phontab").isFile())throw new IOException("Missing phoneme table");
    if(!ready.createNewFile()&&!ready.isFile())throw new IOException("Cannot mark phonemizer ready");
   }
-  OfflineTtsVitsModelConfig vits=OfflineTtsVitsModelConfig.builder()
-   .setModel(store.model().getAbsolutePath()).setTokens(store.tokens().getAbsolutePath())
-   .setDataDir(data.getAbsolutePath()).build();
-  OfflineTtsModelConfig model=OfflineTtsModelConfig.builder().setVits(vits).setNumThreads(2).setProvider("cpu").build();
-  tts=new OfflineTts(OfflineTtsConfig.builder().setModel(model).build());
+  OfflineTtsVitsModelConfig vits=new OfflineTtsVitsModelConfig();
+  vits.setModel(store.model().getAbsolutePath());
+  vits.setTokens(store.tokens().getAbsolutePath());
+  vits.setDataDir(data.getAbsolutePath());
+  OfflineTtsModelConfig model=new OfflineTtsModelConfig();
+  model.setVits(vits);model.setNumThreads(2);model.setProvider("cpu");
+  OfflineTtsConfig config=new OfflineTtsConfig();
+  config.setModel(model);
+  tts=new OfflineTts(null,config);
  }
  private static void copyAssets(AssetManager assets,String path,File dest)throws IOException{
   String[] children=assets.list(path);
