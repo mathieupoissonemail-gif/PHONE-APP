@@ -1,0 +1,54 @@
+package nz.phoneapp;
+import android.content.Context;
+import java.io.*;
+import java.nio.file.Files;
+import java.nio.file.StandardCopyOption;
+import java.util.*;
+import java.util.zip.*;
+import org.json.*;
+
+final class ThemeStore {
+ private final File root;
+ private static final long MAX=100L*1024*1024, ENTRY=12L*1024*1024;
+ ThemeStore(Context c){root=new File(c.getFilesDir(),"themes");}
+ private File active(){return new File(root,"active");}
+ synchronized JSONObject manifest() throws Exception {return read(new File(active(),"manifest.json"));}
+ private static JSONObject read(File f)throws Exception{
+  if(!f.isFile()||f.length()>65536)throw new IOException("Invalid theme manifest");
+  return new JSONObject(new String(Files.readAllBytes(f.toPath()),java.nio.charset.StandardCharsets.UTF_8));
+ }
+ synchronized File asset(String key){
+  try{String path=manifest().getJSONObject("assets").getString(key);File f=resolve(active(),path);return f.isFile()?f:null;}catch(Exception e){return null;}
+ }
+ private static File resolve(File base,String name)throws IOException{
+  if(!name.matches("[A-Za-z0-9_./-]{1,180}")||name.startsWith("/")||Arrays.asList(name.split("/")).contains(".."))throw new IOException("Invalid asset path");
+  File f=new File(base,name);if(!f.getCanonicalPath().startsWith(base.getCanonicalPath()+File.separator))throw new IOException("Unsafe asset path");return f;
+ }
+ synchronized void install(InputStream input)throws Exception{
+  if(!root.isDirectory()&&!root.mkdirs())throw new IOException("Cannot create theme storage");
+  File stage=Files.createTempDirectory(root.toPath(),"stage-").toFile();
+  File old=new File(root,"previous");long total=0;int count=0;Set<String> seen=new HashSet<>();
+  try{
+   try(ZipInputStream zip=new ZipInputStream(input)){
+    ZipEntry e;byte[] buffer=new byte[32768];
+    while((e=zip.getNextEntry())!=null){
+     if(++count>180)throw new IOException("Too many theme entries");
+     File f=resolve(stage,e.getName());if(!seen.add(f.getCanonicalPath()))throw new IOException("Duplicate entry");
+     if(e.isDirectory())continue;
+     if(!e.getName().matches("(?i).+\\.(json|png|jpg|jpeg|webp|ttf|otf|ogg|wav|mp3)"))throw new IOException("Unsupported theme file");
+     File parent=f.getParentFile();if(!parent.isDirectory()&&!parent.mkdirs())throw new IOException("Cannot create asset directory");
+     try(FileOutputStream out=new FileOutputStream(f)){int n;long size=0;while((n=zip.read(buffer))!=-1){size+=n;total+=n;if(size>ENTRY||total>MAX)throw new IOException("Theme exceeds size limit");out.write(buffer,0,n);}}
+     zip.closeEntry();
+    }
+   }
+   JSONObject m=read(new File(stage,"manifest.json"));if(m.getInt("schema")!=1||m.getString("name").trim().isEmpty())throw new IOException("Unsupported theme schema");
+   JSONObject assets=m.getJSONObject("assets");int backgrounds=0,avatars=0;
+   Iterator<String> keys=assets.keys();while(keys.hasNext()){String k=keys.next();if(k.startsWith("background."))backgrounds++;if(k.startsWith("avatar."))avatars++;File f=resolve(stage,assets.getString(k));if(!f.isFile()||f.length()==0)throw new IOException("Missing asset: "+k);}
+   if(backgrounds>20||avatars>20)throw new IOException("Too many artwork slots");
+   if(old.exists()&&!active().exists())Files.move(old.toPath(),active().toPath());
+   clear(old);if(active().exists())Files.move(active().toPath(),old.toPath());
+   try{Files.move(stage.toPath(),active().toPath(),StandardCopyOption.ATOMIC_MOVE);}catch(Exception e){if(old.exists()&&!active().exists())Files.move(old.toPath(),active().toPath());throw e;}
+  }finally{clear(stage);}
+ }
+ private static void clear(File f)throws IOException{if(f.isDirectory()){File[] children=f.listFiles();if(children==null)throw new IOException("Cannot list theme files");for(File c:children)clear(c);}if(f.exists()&&!f.delete())throw new IOException("Cannot remove theme file");}
+}
