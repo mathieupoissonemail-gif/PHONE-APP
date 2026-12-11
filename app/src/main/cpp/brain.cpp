@@ -4,6 +4,7 @@
 #include <vector>
 #include <mutex>
 #include <chrono>
+#include <algorithm>
 static std::mutex lock;
 static llama_model *model=nullptr;
 static std::string loaded;
@@ -23,7 +24,7 @@ extern "C" JNIEXPORT jbyteArray JNICALL Java_nz_phoneapp_Brain_generate(JNIEnv *
  if(!model)return fail("Cannot load GGUF model");
  auto contextStart=clock();
  std::string q(e->GetArrayLength(input),' ');e->GetByteArrayRegion(input,0,q.size(),reinterpret_cast<jbyte*>(q.data()));
- std::string prompt="<|im_start|>system\nYou are a helpful assistant.<|im_end|>\n<|im_start|>user\n"+q+"<|im_end|>\n<|im_start|>assistant\n";
+ std::string prompt="<|im_start|>system\nYou are Sophie, a helpful conversational assistant. Answer briefly and directly, usually in one or two sentences.<|im_end|>\n<|im_start|>user\n"+q+"<|im_end|>\n<|im_start|>assistant\n";
  auto vocab=llama_model_get_vocab(model);std::vector<llama_token> tokens(1536);
  int n=llama_tokenize(vocab,prompt.data(),prompt.size(),tokens.data(),tokens.size(),false,true);
  if(n<=0)return fail("Question too long or tokenization failed");
@@ -33,8 +34,8 @@ extern "C" JNIEXPORT jbyteArray JNICALL Java_nz_phoneapp_Brain_generate(JNIEnv *
  auto callbackClass=e->GetObjectClass(callback); auto onChunk=e->GetMethodID(callbackClass,"onChunk","([B)V"); if(!onChunk){llama_free(ctx);return nullptr;}
  auto cancelled=e->GetMethodID(callbackClass,"cancelled","()Z");if(!cancelled){llama_free(ctx);return nullptr;}
  auto isCancelled=[&](){return e->CallBooleanMethod(callback,cancelled)||e->ExceptionCheck();};
- auto sampler=llama_sampler_init_greedy();std::string out;auto prefillStart=clock();bool ok=isCancelled()||llama_decode(ctx,llama_batch_get_one(tokens.data(),n))==0;report("Prompt prefill",prefillStart);
- for(int i=0;ok&&i<256&&!isCancelled();i++){auto t=llama_sampler_sample(sampler,ctx,-1);if(llama_vocab_is_eog(vocab,t))break;char piece[4096];int len=llama_token_to_piece(vocab,t,piece,sizeof(piece),0,false);if(len>0){out.append(piece,len); auto chunk=e->NewByteArray(len); if(!chunk){ok=false;break;} e->SetByteArrayRegion(chunk,0,len,reinterpret_cast<const jbyte*>(piece)); e->CallVoidMethod(callback,onChunk,chunk); e->DeleteLocalRef(chunk); if(e->ExceptionCheck()){ok=false;break;}}ok=llama_decode(ctx,llama_batch_get_one(&t,1))==0;}
+ auto sampler=llama_sampler_init_greedy();std::string out;auto prefillStart=clock();bool ok=true;for(int offset=0;offset<n&&!isCancelled();offset+=32){int count=std::min(32,n-offset);if(llama_decode(ctx,llama_batch_get_one(tokens.data()+offset,count))!=0){ok=false;break;}}report("Prompt prefill",prefillStart);
+ for(int i=0;ok&&i<96&&!isCancelled();i++){auto t=llama_sampler_sample(sampler,ctx,-1);if(llama_vocab_is_eog(vocab,t))break;char piece[4096];int len=llama_token_to_piece(vocab,t,piece,sizeof(piece),0,false);if(len>0){out.append(piece,len); auto chunk=e->NewByteArray(len); if(!chunk){ok=false;break;} e->SetByteArrayRegion(chunk,0,len,reinterpret_cast<const jbyte*>(piece)); e->CallVoidMethod(callback,onChunk,chunk); e->DeleteLocalRef(chunk); if(e->ExceptionCheck()){ok=false;break;}}ok=llama_decode(ctx,llama_batch_get_one(&t,1))==0;}
  llama_sampler_free(sampler);llama_free(ctx);if(e->ExceptionCheck())return nullptr;if(!ok)return fail("Inference failed");
  auto result=e->NewByteArray(out.size());e->SetByteArrayRegion(result,0,out.size(),reinterpret_cast<const jbyte*>(out.data()));return result;
 }
