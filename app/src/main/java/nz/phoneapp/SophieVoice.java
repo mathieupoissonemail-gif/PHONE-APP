@@ -3,10 +3,10 @@ import android.content.Context;
 import android.speech.tts.TextToSpeech;
 import android.speech.tts.Voice;
 import java.util.Locale;
-interface SophieVoice { void speak(String text, boolean interrupt); void speak(String text, boolean interrupt, Runnable started); void speakProgress(String text, java.util.function.IntConsumer progress); boolean isSpeaking(); boolean available(); void stop(); void close(); }
+interface SophieVoice { void speak(String text, boolean interrupt); void speak(String text, boolean interrupt, Runnable started); void speakProgress(String text, java.util.function.IntConsumer progress); boolean isSpeaking(); float amplitude(); boolean available(); void stop(); void close(); }
 final class AndroidSophieVoice implements SophieVoice {
  private TextToSpeech tts;
- private volatile boolean ready, closed;
+ private volatile boolean ready, closed; private volatile float level; private volatile long audioAt; private volatile int encoding; public float amplitude(){return android.os.SystemClock.uptimeMillis()-audioAt<250?level:0f;}
  private final java.util.concurrent.ConcurrentHashMap<String,Runnable> starts=new java.util.concurrent.ConcurrentHashMap<>();
  private final java.util.concurrent.ConcurrentHashMap<String,Progress> progressMap=new java.util.concurrent.ConcurrentHashMap<>();
  private final android.os.Handler clock=new android.os.Handler(android.os.Looper.getMainLooper());
@@ -23,6 +23,8 @@ final class AndroidSophieVoice implements SophieVoice {
     if(best==null || score(v)>score(best))best=v;
    }
    tts.setOnUtteranceProgressListener(new android.speech.tts.UtteranceProgressListener(){
+ public void onBeginSynthesis(String id,int rate,int format,int channels){encoding=format;}
+ public void onAudioAvailable(String id,byte[] audio){if(encoding!=android.media.AudioFormat.ENCODING_PCM_16BIT||audio.length<2)return;double sum=0;int n=audio.length/2;for(int i=0;i+1<audio.length;i+=2){short sample=(short)((audio[i]&255)|(audio[i+1]<<8));double x=sample/32768.0;sum+=x*x;}level=(float)Math.min(1,Math.sqrt(sum/n)*4);audioAt=android.os.SystemClock.uptimeMillis();}
  public void onStart(String id){Runnable r=starts.remove(id);if(r!=null)r.run();Progress p=progressMap.get(id);if(p!=null)estimate(id,p);}
  public void onDone(String id){Runnable r=starts.remove(id);if(r!=null)r.run();Progress p=progressMap.remove(id);if(p!=null)p.callback.accept(p.length);}
  public void onRangeStart(String id,int start,int end,int frame){Progress p=progressMap.get(id);if(p!=null&&end-start<p.length){p.timed=true;p.callback.accept(Math.min(p.length,end));}}
@@ -60,6 +62,6 @@ final class AndroidSophieVoice implements SophieVoice {
  }
  public boolean available(){return ready&&!closed;}
  public boolean isSpeaking(){return ready&&!closed&&tts!=null&&tts.isSpeaking();}
- public void stop(){starts.clear();progressMap.clear();if(tts!=null)tts.stop();}
+ public void stop(){level=0;audioAt=0;starts.clear();progressMap.clear();if(tts!=null)tts.stop();}
  public void close(){progressMap.clear();starts.clear();closed=true;ready=false;if(tts!=null){tts.stop();tts.shutdown();}}
 }
