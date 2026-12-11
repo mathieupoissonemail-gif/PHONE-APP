@@ -144,7 +144,7 @@ public class MainActivity extends Activity {
   TextView transcript=new TextView(this);information.addView(transcript,0);brain.chatTranscript=transcript;transcript.setText(brain.memory.history());
   LinearLayout composer=new LinearLayout(this);composer.addView(brain.question,new LinearLayout.LayoutParams(0,-2,1));brain.send.setText("➤");brain.send.setContentDescription("Send message");composer.addView(brain.send);conversation.addView(composer);
   chat.setOnClickListener(v->{conversation.setVisibility(android.view.View.VISIBLE);chat.setVisibility(android.view.View.GONE);});close.setOnClickListener(v->{conversation.setVisibility(android.view.View.GONE);chat.setVisibility(android.view.View.VISIBLE);((android.view.inputmethod.InputMethodManager)getSystemService(INPUT_METHOD_SERVICE)).hideSoftInputFromWindow(brain.question.getWindowToken(),0);});
-  waveform.state=()->brain.waveformState();waveform.setOnClickListener(v->brain.toggleListening());waveform.setContentDescription("Toggle Sophie microphone");
+  waveform.state=()->brain.waveformState();waveform.audio=()->brain.voice.amplitude();waveform.setOnClickListener(v->brain.toggleListening());waveform.setContentDescription("Toggle Sophie microphone");
   brain.diagnosticView=diagnosticStatus; diagnosticStatus.setText("No measurements yet. Ask Sophie a question.");
   DevelopmentHistory.populate(this,history);
   title.setTextColor(ICE_BLUE); diagnosticTitle.setTextColor(ICE_BLUE);
@@ -153,7 +153,7 @@ public class MainActivity extends Activity {
  }
  @Override protected void onDestroy(){if(brain!=null)brain.close();super.onDestroy();}
  private static final class WaveformView extends android.view.View {
-  java.util.function.IntSupplier state=()->0;
+  java.util.function.IntSupplier state=()->0; java.util.function.DoubleSupplier audio=()->0;
   private final android.graphics.Paint paint=new android.graphics.Paint(3);
   private final android.graphics.Path wave=new android.graphics.Path();
   WaveformView(android.content.Context context){super(context);setContentDescription("Animated Sophie waveform");}
@@ -163,7 +163,7 @@ public class MainActivity extends Activity {
    if(w<=0||h<=0)return;
    int mode=state.getAsInt();float density=getResources().getDisplayMetrics().density;
    if(mode!=3){int color=mode==1?0xFF30E887:ICE_BLUE;float radius=32*density;paint.setStyle(android.graphics.Paint.Style.FILL);paint.setColor(mode==1?0xFF103B2A:0xFF101D29);canvas.drawCircle(w/2,mid,radius,paint);paint.setStyle(android.graphics.Paint.Style.STROKE);paint.setStrokeWidth(2*density);paint.setColor(color);canvas.drawCircle(w/2,mid,radius,paint);canvas.drawRoundRect(w/2-5*density,mid-15*density,w/2+5*density,mid+3*density,5*density,5*density,paint);canvas.drawArc(w/2-11*density,mid-8*density,w/2+11*density,mid+12*density,0,180,false,paint);canvas.drawLine(w/2,mid+12*density,w/2,mid+18*density,paint);canvas.drawLine(w/2-7*density,mid+18*density,w/2+7*density,mid+18*density,paint);paint.setStyle(android.graphics.Paint.Style.FILL);paint.setTextAlign(android.graphics.Paint.Align.CENTER);paint.setTextSize(13*density);canvas.drawText(mode==1?"LISTENING":mode==2?"THINKING":"TAP TO TALK",w/2,mid+55*density,paint);if(isShown())postInvalidateDelayed(100);return;}
-   float amplitude=mode==3?1f:mode==1?.65f:mode==2?.18f:0f;
+   float amplitude=mode==3?(float)Math.max(.08,audio.getAsDouble()):mode==1?.65f:mode==2?.18f:0f;
    double t=android.os.SystemClock.uptimeMillis()/(mode==2?1100.0:650.0);
    wave.reset();
    for(int i=0;i<=120;i++){float u=i/120f;float x=w*(0.08f+0.84f*u);double envelope=Math.pow(Math.sin(Math.PI*u),2);float y=mid+(float)(Math.min(h*.34,w*.22)*amplitude*envelope*(Math.sin(u*35-t)+.35*Math.sin(u*63+t*1.4)));if(i==0)wave.moveTo(x,y);else wave.lineTo(x,y);}
