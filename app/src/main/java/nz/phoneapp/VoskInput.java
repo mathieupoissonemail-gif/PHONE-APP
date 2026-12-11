@@ -5,14 +5,13 @@ import java.io.*;
 import java.util.zip.*;
 import org.vosk.Model;
 import org.vosk.Recognizer;
-import org.vosk.android.SpeechService;
 import org.vosk.android.RecognitionListener;
 
 final class VoskInput {
  final Activity a;
  Model model;
  Recognizer rec;
- SpeechService service;
+ Thread worker;
  android.media.AudioRecord recorder;
  android.media.audiofx.AcousticEchoCanceler echo;
  android.media.audiofx.NoiseSuppressor noise;
@@ -63,13 +62,12 @@ final class VoskInput {
   if(recorder.getState()!=android.media.AudioRecord.STATE_INITIALIZED){stop();throw new IOException("Microphone unavailable");}
   try{if(android.media.audiofx.AcousticEchoCanceler.isAvailable()){echo=android.media.audiofx.AcousticEchoCanceler.create(recorder.getAudioSessionId());if(echo!=null)echo.setEnabled(true);}}catch(RuntimeException ignored){}
   try{if(android.media.audiofx.NoiseSuppressor.isAvailable()){noise=android.media.audiofx.NoiseSuppressor.create(recorder.getAudioSessionId());if(noise!=null)noise.setEnabled(true);}}catch(RuntimeException ignored){}
-  service=new SpeechService(rec,16000f,recorder);
   java.util.concurrent.atomic.AtomicBoolean done=new java.util.concurrent.atomic.AtomicBoolean();
   android.os.Handler handler=new android.os.Handler(android.os.Looper.getMainLooper());
   StringBuilder segments=new StringBuilder();
   String[] partial={""};
   Runnable submit=()->{if(done.compareAndSet(false,true)&&!closed&&session==active){String t=(segments.toString()+" "+partial[0]).trim();stop();cb.result(t,t.isEmpty()?"No speech recognized":null);}};
-  boolean started=service.startListening(new RecognitionListener(){
+  RecognitionListener listener=new RecognitionListener(){
    void schedule(){handler.removeCallbacks(submit);String words=(segments.toString()+" "+partial[0]).trim().toLowerCase(java.util.Locale.ROOT); boolean unfinished=words.matches(".*\\b(and|or|but|because|if|the|a|to|of|um|uh)$"); handler.postDelayed(submit,unfinished?2000:1000);}
    void finish(String error){handler.removeCallbacks(submit);if(done.compareAndSet(false,true)&&!closed&&session==active){stop();cb.result(null,error);}}
    public void onPartialResult(String s){if(done.get()||session!=active)return;try{String t=new org.json.JSONObject(s).optString("partial").trim();if(!t.isEmpty()&&!t.equals(partial[0])){partial[0]=t;speechDetected.run();preview.accept((segments.toString()+" "+partial[0]).trim());schedule();}}catch(Exception e){finish(e.getMessage());}}
@@ -77,10 +75,26 @@ final class VoskInput {
    public void onFinalResult(String s){if(done.get()||session!=active)return;onResult(s);handler.removeCallbacks(submit);submit.run();}
    public void onError(Exception e){finish(e.getMessage());}
    public void onTimeout(){handler.removeCallbacks(submit);submit.run();}
-  },60000);
-  if(!started){stop();throw new IOException("Microphone could not start");}
+  };
+  final android.media.AudioRecord input=recorder;
+  final Recognizer recognizer=rec;
+  try{input.startRecording();}catch(RuntimeException e){stop();throw new IOException("Microphone could not start",e);}
+  worker=new Thread(()->{
+   short[] buffer=new short[1600];
+   long deadline=android.os.SystemClock.elapsedRealtime()+60000;
+   try{while(!Thread.currentThread().isInterrupted() && android.os.SystemClock.elapsedRealtime()<deadline){
+    int n=input.read(buffer,0,buffer.length);
+    if(n<0)throw new IOException("Microphone read failed: "+n);
+    if(n==0)continue;
+    boolean complete=recognizer.acceptWaveForm(buffer,n);
+    String result=complete?recognizer.getResult():recognizer.getPartialResult();
+    handler.post(()->{if(session==active&&!done.get()){if(complete)listener.onResult(result);else listener.onPartialResult(result);}});
+   }if(!Thread.currentThread().isInterrupted())handler.post(()->{if(session==active)listener.onTimeout();});
+   }catch(Exception e){handler.post(()->{if(session==active)listener.onError(e);});}
+  },"Sophie-Vosk");
+  worker.start();
  }
- void stop(){session++;if(service!=null){service.stop();if(echo!=null){echo.release();echo=null;}if(noise!=null){noise.release();noise=null;}service.shutdown();service=null;recorder=null;}if(recorder!=null){recorder.release();recorder=null;}if(rec!=null){rec.close();rec=null;}}
+ void stop(){session++;Thread t=worker;worker=null;if(t!=null)t.interrupt();if(recorder!=null){try{recorder.stop();}catch(RuntimeException ignored){}}if(t!=null){boolean interrupted=false;while(t.isAlive()){try{t.join();}catch(InterruptedException e){interrupted=true;}}if(interrupted)Thread.currentThread().interrupt();}if(echo!=null){echo.release();echo=null;}if(noise!=null){noise.release();noise=null;}if(recorder!=null){recorder.release();recorder=null;}if(rec!=null){rec.close();rec=null;}}
  void reset(){stop();if(model!=null){model.close();model=null;}}
  void close(){closed=true;reset();}
 }
