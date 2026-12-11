@@ -100,15 +100,15 @@ public class Brain {
  if(closed)return;if(listening){vosk.stop();listening=false;}
  if(!vosk.ready()){status.setText("Import English speech ZIP first");return;}
  if(a.checkSelfPermission(android.Manifest.permission.RECORD_AUDIO)!=android.content.pm.PackageManager.PERMISSION_GRANTED){a.requestPermissions(new String[]{android.Manifest.permission.RECORD_AUDIO},602);return;}
- ++turn;voice.stop();final long listeningStart=now();metric("Microphone listening started");listening=true;busy(true);status.setText("Listening offline...");
- try{vosk.start((text,error)->{metric("Recognition completed in "+(now()-listeningStart)+" ms; error="+(error!=null));listening=false;busy(false);if(error!=null)status.setText(error);else if(text!=null&&!text.trim().isEmpty()){question.setText(text.trim());send.performClick();}else status.setText("No speech recognized");},()->{},this::preview);}
+ ++turn;voice.stop();final long listeningStart=now();metric("Microphone listening started");listening=true;busy(true);status.setText(groqKey.isEmpty()?"Listening offline...":"Listening...");
+ try{vosk.cloudKey=groqKey;vosk.start((text,error)->{metric("Recognition completed in "+(now()-listeningStart)+" ms; error="+(error!=null));listening=false;busy(false);if(error!=null)status.setText(error);else if(text!=null&&!text.trim().isEmpty()){question.setText(text.trim());send.performClick();}else status.setText("No speech recognized");},()->{},this::preview);}
  catch(Exception | LinkageError e){vosk.stop();listening=false;busy(false);status.setText("Speech error: "+e.getMessage());}
  }
  void monitorSpeech(){
  if(closed||listening||!vosk.ready()||a.checkSelfPermission(android.Manifest.permission.RECORD_AUDIO)!=android.content.pm.PackageManager.PERMISSION_GRANTED)return;
  listening=true;
  final boolean[] interrupted={false};
- try{vosk.start((text,error)->{listening=false;if(closed)return;if(interrupted[0]){busy(false);if(error==null&&text!=null&&!text.trim().isEmpty()){question.setText(text.trim());send.performClick();}else status.setText("Ready");}else mic.setEnabled(true);},()->{if(!interrupted[0]&&!closed){interrupted[0]=true;++turn;voice.stop();status.setText("Listening offline...");}},this::preview);}
+ try{vosk.cloudKey=groqKey;vosk.start((text,error)->{listening=false;if(closed)return;if(interrupted[0]){busy(false);if(error==null&&text!=null&&!text.trim().isEmpty()){question.setText(text.trim());send.performClick();}else status.setText("Ready");}else mic.setEnabled(true);},()->{if(!interrupted[0]&&!closed){interrupted[0]=true;++turn;voice.stop();status.setText(groqKey.isEmpty()?"Listening offline...":"Listening...");}},this::preview);}
  catch(Exception|LinkageError e){vosk.stop();listening=false;mic.setEnabled(true);}
  }
  void importSpeech(Intent data){if(data==null||data.getData()==null)return;vosk.reset();busy(true);status.setText("Installing English speech...");
