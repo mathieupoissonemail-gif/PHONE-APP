@@ -46,10 +46,10 @@ public class MainActivity extends Activity {
   Button exportLogs=new Button(this);exportLogs.setText("Export diagnostic logs");diagnostics.addView(exportLogs);exportLogs.setOnClickListener(v->exportDiagnostics());speedTest.setOnClickListener(v->{if(brain!=null)brain.speedTest(speedTest);});
   TextView diagnosticStatus=new TextView(this); diagnosticStatus.setText("Performance measurements are not connected yet."); diagnostics.addView(diagnosticStatus);
   android.widget.ScrollView diagnosticScroll=new android.widget.ScrollView(this); diagnosticScroll.addView(diagnostics);
-  android.view.View[] views={home,settingsScroll,logScroll,historyScroll,diagnosticScroll};
-  String[] names={"Home","Sophie","Logs","History","Diagnostics"};
+  android.view.View[] views={home,settingsScroll,historyScroll,diagnosticScroll};
+  String[] names={"Home","Sophie","Conversations","Diagnostics"};
   String[] glyphs={"⌂","⚙","≡","◷","⌁"};
-  for(int i=0;i<views.length;i++){final int index=i; Button tab=new NeonTab(this,i);tab.setText("");tab.setContentDescription(names[i]);tab.setTooltipText(names[i]);tab.setAllCaps(false);tab.setTextSize(19);tab.setMinWidth(0);tab.setMinimumWidth(0);tab.setPadding(0,0,0,0);LinearLayout.LayoutParams tp=new LinearLayout.LayoutParams(0,(int)(54*getResources().getDisplayMetrics().density),1);tp.setMargins(5,5,5,5);tabs.addView(tab,tp);pages.addView(views[i],new android.widget.FrameLayout.LayoutParams(-1,-1));views[i].setVisibility(i==0?android.view.View.VISIBLE:android.view.View.GONE);tab.setSelected(i==0);tab.setOnClickListener(v->{for(int j=0;j<views.length;j++){views[j].setVisibility(j==index?android.view.View.VISIBLE:android.view.View.GONE);tabs.getChildAt(j).setSelected(j==index);}applyAccents(tabs);if(index==2&&brain!=null)brain.refreshHistory();});}
+  for(int i=0;i<views.length;i++){final int index=i; Button tab=new NeonTab(this,i<2?i:i+1);tab.setText("");tab.setContentDescription(names[i]);tab.setTooltipText(names[i]);tab.setAllCaps(false);tab.setTextSize(19);tab.setMinWidth(0);tab.setMinimumWidth(0);tab.setPadding(0,0,0,0);LinearLayout.LayoutParams tp=new LinearLayout.LayoutParams(0,(int)(54*getResources().getDisplayMetrics().density),1);tp.setMargins(5,5,5,5);tabs.addView(tab,tp);pages.addView(views[i],new android.widget.FrameLayout.LayoutParams(-1,-1));views[i].setVisibility(i==0?android.view.View.VISIBLE:android.view.View.GONE);tab.setSelected(i==0);tab.setOnClickListener(v->{for(int j=0;j<views.length;j++){views[j].setVisibility(j==index?android.view.View.VISIBLE:android.view.View.GONE);tabs.getChildAt(j).setSelected(j==index);}applyAccents(tabs);});}
 
   screen.setOrientation(LinearLayout.VERTICAL);
   int inset=(int)(16*getResources().getDisplayMetrics().density);
