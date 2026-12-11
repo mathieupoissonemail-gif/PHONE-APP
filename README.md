@@ -64,6 +64,7 @@ Gate: no AI features until 1.10 passes.
 - [ ] 6.2 Resume listening after speech.
 - [ ] 6.3 Barge-in, echo handling and cancel playback.
 - [ ] 6.4 Repeated listening/thinking/speaking tests.
+- [ ] 6.5 IMPLEMENTED (verification pending) — v1.0 — Automatically submit the final non-empty Vosk transcript to the brain after end-of-speech (short silence), without pressing Send. Reuse the manual send path; prevent duplicate submissions and empty requests; preserve manual Send. Test natural pauses and repeated hands-free turns on Samsung Galaxy A05.
 
 ## 7 — Memory and backup
 - [ ] 7.1 Conversation history and persistent memory.
@@ -76,6 +77,22 @@ Gate: no AI features until 1.10 passes.
 - [ ] 8.3 Microphone, Alba and fallback audio signals.
 - [ ] 8.4 Idle, listening, thinking, speaking and warning states.
 - [ ] 8.5 Offline operation, performance and phone testing.
+
+## 8A — v1.0 clean interface (requested 2026-12-11)
+- [ ] 8A.1 Main tab: avatar, conversational controls and minimal listening/thinking/speaking state only; no chat messages, logs or technical settings.
+- [ ] 8A.2 Sophie settings tab: brain/GGUF, voice, speech recognition/Vosk import, model status and memory controls (including clear memory).
+- [ ] 8A.3 Log tab: conversation history and diagnostic logs, separated from the main page.
+- [ ] 8A.4 Remove duplicated information, redundant controls and obsolete code after checking dependencies; preserve existing working functionality.
+- [ ] 8A.5 Keep layout compact, visually consistent and easy to use on Samsung Galaxy A05; test tab navigation, voice, memory and update compatibility.
+- [ ] 8A.6 Keep v1.0 changes separate until v0.9.1 is verified; record acceptance tests before release.
+
+## 8B — Development History tab (v1.0)
+Present a chronological, numbered timeline beginning with permanent signing key and self-update setup, followed by each milestone and its nested substeps. Use clear status labels and expandable details. Keep original evidence and distinguish user-reported results from verified build tests.
+- [ ] 8B.1 Add a separate Development History tab, distinct from conversation logs.
+- [ ] 8B.2 Display the complete master checklist, including historical versions, steps, substeps and stable IDs, with expandable sections.
+- [ ] 8B.3 Show recorded status, dates, commit references, test evidence, failures and next actions; distinguish verified, implemented, pending and blocked. Never infer a passed test from a commit.
+- [ ] 8B.4 Bundle a read-only offline snapshot of the checklist and test history with each build; preserve earlier records and explicitly label missing evidence.
+- [ ] 8B.5 Verify completeness against repository records and test navigation on Samsung Galaxy A05.
 
 ## 9 — Vehicle and navigation
 - [ ] 9.1 Bluetooth audio and compatible vehicle sensor interface.
@@ -95,3 +112,7 @@ Previous project reportedly implemented voice libraries, Alba, streaming, fallba
 2026-12-11 | 1.1 | 0.1 | 0193f5b9445dd6fe59b324aedd8f5f5026e890d8 | app/src/main/java/nz/phoneapp/MainActivity.java, app/build.gradle.kts, AndroidManifest.xml, root Gradle files | device not tested | expected: launch minimal screen with version and disabled update button | actual: source committed; build not run | IMPLEMENTED | next: 1.2 permanent signing, then build and phone test.
 2026-12-11: User requested permanent signing before first installation. Debug build is compile-only; do not install it. Next: 1.2.1–1.2.4, then 1.1 phone tests; 1.2.5 requires a second signed build.
 For each test append: step ID | date | version | commit | files | device | expected | actual | status | error | next action.
+
+2026-12-11 | v0.9.1 | Samsung Galaxy A05 | User reports speech recognition works; automatic submission does not trigger and manual Send is required. Next: implement and verify 6.5 in v1.0.
+
+2026-12-11 | v1.0 | Vosk port and automatic submission committed (230d066185d7a898927096bd3b295a5e91eb82d3); activity wiring and version configuration committed; compilation and phone tests pending.
