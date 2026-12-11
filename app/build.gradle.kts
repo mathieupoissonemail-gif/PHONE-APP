@@ -39,3 +39,36 @@ val fetchSherpaRuntime = tasks.register("fetchSherpaRuntime") {
 }
 dependencies { implementation(files(sherpaAar).builtBy(fetchSherpaRuntime)) }
 tasks.named("preBuild") { dependsOn(fetchSherpaRuntime) }
+
+
+ // Bundle offline phonemization data in the APK; no network needed at speech time.
+val espeakAssets = layout.buildDirectory.dir("generated/espeak-assets")
+val fetchEspeakData = tasks.register("fetchEspeakData") {
+ outputs.dir(espeakAssets)
+ doLast {
+  val root = espeakAssets.get().asFile
+  val archive = File(temporaryDir, "espeak-ng-data.zip")
+  val connection = URI("https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/espeak-ng-data.zip").toURL().openConnection()
+  connection.connectTimeout = 30000
+  connection.readTimeout = 120000
+  connection.getInputStream().use { input -> archive.outputStream().use { input.copyTo(it) } }
+  ZipFile(archive).use { zip ->
+   val entries = zip.entries()
+   while (entries.hasMoreElements()) {
+    val entry = entries.nextElement()
+    if (entry.isDirectory) continue
+    val name = entry.name
+    val marker = "espeak-ng-data/"
+    val index = name.indexOf(marker)
+    if (index < 0) continue
+    val target = File(root, name.substring(index)).canonicalFile
+    require(target.toPath().startsWith(root.canonicalFile.toPath())) { "Unsafe phonemizer archive path" }
+    target.parentFile.mkdirs()
+    zip.getInputStream(entry).use { input -> target.outputStream().use { input.copyTo(it) } }
+   }
+  }
+  require(File(root, "espeak-ng-data/phontab").isFile) { "Missing eSpeak phoneme table" }
+ }
+}
+android.sourceSets.getByName("main").assets.srcDir(espeakAssets)
+tasks.named("preBuild") { dependsOn(fetchEspeakData) }
