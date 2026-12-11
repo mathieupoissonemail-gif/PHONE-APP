@@ -13,6 +13,9 @@ final class VoskInput {
  Model model;
  Recognizer rec;
  SpeechService service;
+ android.media.AudioRecord recorder;
+ android.media.audiofx.AcousticEchoCanceler echo;
+ android.media.audiofx.NoiseSuppressor noise;
  boolean closed;
  VoskInput(Activity a){this.a=a;}
  File root(){return new File(a.getFilesDir(),"vosk-en");}
@@ -53,7 +56,12 @@ final class VoskInput {
   stop();
   if(model==null)model=new Model(root().getAbsolutePath());
   rec=new Recognizer(model,16000f);
-  service=new SpeechService(rec,16000f);
+  int size=Math.max(6400,android.media.AudioRecord.getMinBufferSize(16000,android.media.AudioFormat.CHANNEL_IN_MONO,android.media.AudioFormat.ENCODING_PCM_16BIT));
+  recorder=new android.media.AudioRecord(android.media.MediaRecorder.AudioSource.VOICE_COMMUNICATION,16000,android.media.AudioFormat.CHANNEL_IN_MONO,android.media.AudioFormat.ENCODING_PCM_16BIT,size);
+  if(recorder.getState()!=android.media.AudioRecord.STATE_INITIALIZED){stop();throw new IOException("Microphone unavailable");}
+  try{if(android.media.audiofx.AcousticEchoCanceler.isAvailable()){echo=android.media.audiofx.AcousticEchoCanceler.create(recorder.getAudioSessionId());if(echo!=null)echo.setEnabled(true);}}catch(RuntimeException ignored){}
+  try{if(android.media.audiofx.NoiseSuppressor.isAvailable()){noise=android.media.audiofx.NoiseSuppressor.create(recorder.getAudioSessionId());if(noise!=null)noise.setEnabled(true);}}catch(RuntimeException ignored){}
+  service=new SpeechService(rec,16000f,recorder);
   java.util.concurrent.atomic.AtomicBoolean done=new java.util.concurrent.atomic.AtomicBoolean();
   android.os.Handler handler=new android.os.Handler(android.os.Looper.getMainLooper());
   StringBuilder segments=new StringBuilder();
@@ -70,7 +78,7 @@ final class VoskInput {
   },60000);
   if(!started){stop();throw new IOException("Microphone could not start");}
  }
- void stop(){if(service!=null){service.stop();service.shutdown();service=null;}if(rec!=null){rec.close();rec=null;}}
+ void stop(){if(service!=null){service.stop();if(echo!=null){echo.release();echo=null;}if(noise!=null){noise.release();noise=null;}service.shutdown();service=null;recorder=null;}if(recorder!=null){recorder.release();recorder=null;}if(rec!=null){rec.close();rec=null;}}
  void reset(){stop();if(model!=null){model.close();model=null;}}
  void close(){closed=true;reset();}
 }
