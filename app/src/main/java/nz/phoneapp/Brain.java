@@ -8,7 +8,7 @@ public class Brain {
  interface ChunkCallback { void onChunk(byte[] chunk); boolean cancelled(); void timing(String phase,long ms); }
  static native byte[] generate(String path,byte[] question,ChunkCallback callback);
  static final java.util.concurrent.ExecutorService worker=java.util.concurrent.Executors.newSingleThreadExecutor();
- final Activity a; final TextView status,answer; final Button pick,send,mic; final EditText question;
+ final Activity a; final TextView status,answer,userCaption; final Button pick,send,mic; final EditText question;
  final StringBuilder metrics=new StringBuilder();
  TextView diagnosticView;
  static long now(){return android.os.SystemClock.elapsedRealtime();}
@@ -25,14 +25,15 @@ public class Brain {
  clearMemory=new Button(a);clearMemory.setText("Clear memory");screen.addView(clearMemory);
  pick=new Button(a);pick.setText("Brain");screen.addView(pick);
  status=new TextView(a);status.setText(path.isEmpty()?"Select Qwen GGUF":"Brain selected");home.addView(status);
- question=new EditText(a);question.setHint("Ask a question");question.setSingleLine(true);home.addView(question);
+ question=new EditText(a);question.setHint("Ask a question");question.setSingleLine(true);question.setMinHeight((int)(48*a.getResources().getDisplayMetrics().density));home.addView(question,new LinearLayout.LayoutParams(-1,-2));
  send=new Button(a);send.setText("Send");home.addView(send);
  mic=new Button(a);mic.setText("Talk to Sophie");home.addView(mic);mic.setOnClickListener(v->listen());
  importSpeech=new Button(a);importSpeech.setText(vosk.ready()?"English speech installed":"Import English speech ZIP");screen.addView(importSpeech);importSpeech.setOnClickListener(v->{Intent i=new Intent(Intent.ACTION_OPEN_DOCUMENT);i.setType("*/*");i.addCategory(Intent.CATEGORY_OPENABLE);a.startActivityForResult(i,603);});
- answer=new TextView(a);answer.setMaxLines(6);answer.setMovementMethod(new android.text.method.ScrollingMovementMethod());logs.addView(answer); historyView=new TextView(a);logs.addView(historyView);refreshHistory();
+ userCaption=new TextView(a);userCaption.setText("You: ");home.addView(userCaption);
+ answer=new TextView(a);answer.setText("Sophie: ");home.addView(answer); historyView=new TextView(a);logs.addView(historyView);refreshHistory();
  clearMemory.setOnClickListener(v->new android.app.AlertDialog.Builder(a).setMessage("Clear saved conversations?").setNegativeButton("Cancel",null).setPositiveButton("Clear",(d,w)->{memory.clear();answer.setText("");refreshHistory();}).show());
  pick.setOnClickListener(v->{Intent i=new Intent(Intent.ACTION_OPEN_DOCUMENT);i.setType("*/*");i.addCategory(Intent.CATEGORY_OPENABLE);a.startActivityForResult(i,601);});
- send.setOnClickListener(v->{String q=question.getText().toString().trim();final String cached=q.equals(previewText)?previewReply:null;++previewId;previewText="";previewReply=null;if(q.isEmpty()||path.isEmpty()){status.setText("Select a brain and enter a question");return;}busy(true);final int current=++turn;final long submitted=now();metric("Turn "+current+": submitted; preview cache="+(cached!=null));answer.setText("");status.setText("Sophie: Let me think.");voice.speak("Let me think.",true);monitorSpeech();worker.execute(()->{try{final long started=now();metric("Turn "+current+": worker queue "+(started-submitted)+" ms");System.loadLibrary("phonebrain");final long inference=now();metric("Native library ready in "+(inference-started)+" ms");final long[] first={0};final int[] chunks={0};ByteArrayOutputStream partial=new ByteArrayOutputStream(); int[] queued={0}; String reply=cached!=null?cached:new String(generate(path,memory.prompt(q).getBytes(StandardCharsets.UTF_8),new ChunkCallback(){public void timing(String phase,long ms){metric(phase+": "+ms+" ms");}public boolean cancelled(){return closed||turn!=current;} public void onChunk(byte[] chunk){chunks[0]++;if(first[0]==0){first[0]=now();metric("Turn "+current+": first token output "+(first[0]-inference)+" ms");}partial.write(chunk,0,chunk.length);String live=new String(partial.toByteArray(),StandardCharsets.UTF_8);if(live.endsWith("\uFFFD"))live=live.substring(0,live.length()-1);queueSpeech(live,queued,false,current);}}),StandardCharsets.UTF_8);if(closed||turn!=current){metric("Turn "+current+": cancelled");return;}long finished=now();metric("Turn "+current+": inference "+(finished-inference)+" ms; total to text "+(finished-submitted)+" ms; output chunks="+chunks[0]);if(chunks[0]>1&&finished>first[0])metric("Output chunks/sec: "+String.format(java.util.Locale.ROOT,"%.1f",(chunks[0]-1)*1000.0/(finished-first[0])));memory.add(q,reply);queueSpeech(reply,queued,true,current);a.runOnUiThread(()->{if(!closed&&turn==current){status.setText("Ready");refreshHistory();busy(false);}});}catch(Throwable ex){metric("Inference error: "+ex.getClass().getSimpleName());a.runOnUiThread(()->{if(!closed&&turn==current){status.setText("Brain error: "+ex.getMessage());busy(false);}});}});});
+ send.setOnClickListener(v->{String q=question.getText().toString().trim();final String cached=q.equals(previewText)?previewReply:null;++previewId;previewText="";previewReply=null;if(q.isEmpty()||path.isEmpty()){status.setText("Select a brain and enter a question");return;}busy(true);final int current=++turn;final long submitted=now();metric("Turn "+current+": submitted; preview cache="+(cached!=null));userCaption.setText("You: "+q);question.setText("");answer.setText("Sophie: ");status.setText("Sophie: Let me think.");voice.speak("Let me think.",true);monitorSpeech();worker.execute(()->{try{final long started=now();metric("Turn "+current+": worker queue "+(started-submitted)+" ms");System.loadLibrary("phonebrain");final long inference=now();metric("Native library ready in "+(inference-started)+" ms");final long[] first={0};final int[] chunks={0};ByteArrayOutputStream partial=new ByteArrayOutputStream(); int[] queued={0}; String reply=cached!=null?cached:new String(generate(path,memory.prompt(q).getBytes(StandardCharsets.UTF_8),new ChunkCallback(){public void timing(String phase,long ms){metric(phase+": "+ms+" ms");}public boolean cancelled(){return closed||turn!=current;} public void onChunk(byte[] chunk){chunks[0]++;if(first[0]==0){first[0]=now();metric("Turn "+current+": first token output "+(first[0]-inference)+" ms");}partial.write(chunk,0,chunk.length);String live=new String(partial.toByteArray(),StandardCharsets.UTF_8);if(live.endsWith("\uFFFD"))live=live.substring(0,live.length()-1);final String caption=live;a.runOnUiThread(()->{if(!closed&&turn==current)answer.setText("Sophie: "+caption);});queueSpeech(live,queued,false,current);}}),StandardCharsets.UTF_8);if(closed||turn!=current){metric("Turn "+current+": cancelled");return;}long finished=now();metric("Turn "+current+": inference "+(finished-inference)+" ms; total to text "+(finished-submitted)+" ms; output chunks="+chunks[0]);if(chunks[0]>1&&finished>first[0])metric("Output chunks/sec: "+String.format(java.util.Locale.ROOT,"%.1f",(chunks[0]-1)*1000.0/(finished-first[0])));memory.add(q,reply);queueSpeech(reply,queued,true,current);a.runOnUiThread(()->{if(!closed&&turn==current){answer.setText("Sophie: "+reply);status.setText("Ready");refreshHistory();busy(false);}});}catch(Throwable ex){metric("Inference error: "+ex.getClass().getSimpleName());a.runOnUiThread(()->{if(!closed&&turn==current){status.setText("Brain error: "+ex.getMessage());busy(false);}});}});});
  }
  void speedTest(Button button){
  if(path.isEmpty()){metric("Speed test: select a GGUF model first");return;}
@@ -68,15 +69,15 @@ public class Brain {
  String sentence=live.substring(start,end), visible=live.substring(0,end);
  queued[0]=end;
  final long speechQueued=now();
- final long speechQueued=now();
  if(start==0)metric("Turn "+current+": first speech segment queued");
- a.runOnUiThread(()->{if(!closed&&turn==current)voice.speak(sentence,false,()->a.runOnUiThread(()->{if(!closed&&turn==current){if(start==0)metric("Turn "+current+": first speech callback delay "+(now()-speechQueued)+" ms");if(answer.length()<=visible.length())answer.setText(visible);}}));});
+ a.runOnUiThread(()->{if(!closed&&turn==current)voice.speak(sentence,false,()->a.runOnUiThread(()->{if(!closed&&turn==current){if(start==0)metric("Turn "+current+": first speech callback delay "+(now()-speechQueued)+" ms");}}));});
  }
  }
  volatile String previewText="", previewReply=null; volatile int previewId; final android.os.Handler previewHandler=new android.os.Handler(android.os.Looper.getMainLooper());
- void preview(String text){ /* Avoid speculative inference competing with submitted requests. */ }
+ void preview(String text){if(!closed&&!text.trim().isEmpty())userCaption.setText("You: "+text);}
 
  boolean listening;
+ int waveformState(){if(voice.isSpeaking())return 3;if(!send.isEnabled()&&status.getText().toString().contains("think"))return 2;if(listening)return 1;return 0;}
  void listen(){
  if(closed)return;if(listening){vosk.stop();listening=false;}
  if(!vosk.ready()){status.setText("Import English speech ZIP first");return;}
