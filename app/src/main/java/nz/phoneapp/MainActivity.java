@@ -130,29 +130,81 @@ public class MainActivity extends Activity {
    }).start();
   });
   screen.addView(update);
+  TextView artStatus=new TextView(this);screen.addView(artStatus);Button retryArt=new Button(this);retryArt.setText("Download artwork");screen.addView(retryArt);
+  android.widget.ImageView logo=new android.widget.ImageView(this);logo.setScaleType(android.widget.ImageView.ScaleType.FIT_CENTER);home.addView(logo,new LinearLayout.LayoutParams(-1,(int)(60*getResources().getDisplayMetrics().density)));
   WaveformView waveform=new WaveformView(this);
-  TextView brand=new TextView(this);brand.setText("SOPHIE");brand.setTextSize(36);brand.setLetterSpacing(.14f);brand.setTypeface(android.graphics.Typeface.create("sans-serif-black",android.graphics.Typeface.ITALIC));brand.setGravity(android.view.Gravity.CENTER);brand.setTextColor(ICE_BLUE);brand.setShadowLayer(12,0,0,0xFF168FC0);home.addView(brand);
-  TextView tagline=new TextView(this);tagline.setText("HILUX SURF CO-PILOT");tagline.setTextColor(ICE_BLUE);tagline.setGravity(android.view.Gravity.CENTER);tagline.setLetterSpacing(.12f);home.addView(tagline);
-  android.widget.ImageView artwork=new android.widget.ImageView(this);artwork.setScaleType(android.widget.ImageView.ScaleType.FIT_CENTER);try(java.io.InputStream image=getAssets().open("sophie-cyberpunk-banner.jpg")){artwork.setImageDrawable(android.graphics.drawable.Drawable.createFromStream(image,null));}catch(java.io.IOException e){artwork.setContentDescription("Artwork asset unavailable");}home.addView(artwork,new LinearLayout.LayoutParams(-1,Math.min(getResources().getDisplayMetrics().widthPixels*65/100,getResources().getDisplayMetrics().heightPixels*31/100)));
-  LinearLayout information=new LinearLayout(this);information.setOrientation(1);information.setPadding(inset,inset,inset,inset);
+  android.widget.ImageView artwork=new android.widget.ImageView(this);artwork.setScaleType(android.widget.ImageView.ScaleType.FIT_CENTER);try(java.io.InputStream image=openArtwork("sophie-v15-hero.jpg")){artwork.setImageDrawable(android.graphics.drawable.Drawable.createFromStream(image,null));}catch(java.io.IOException e){try(java.io.InputStream image=openArtwork("sophie-cyberpunk-banner.jpg")){artwork.setImageDrawable(android.graphics.drawable.Drawable.createFromStream(image,null));}catch(java.io.IOException ignored){artwork.setContentDescription("Artwork asset unavailable");}}home.addView(artwork,new LinearLayout.LayoutParams(-1,0,1.4f));
+  LinearLayout information=new LinearLayout(this);information.setOrientation(1);information.setPadding(4,4,4,4);
   LinearLayout conversation=new LinearLayout(this);conversation.setOrientation(1);conversation.setPadding(inset,inset,inset,inset);
   android.graphics.drawable.GradientDrawable border=new android.graphics.drawable.GradientDrawable();border.setColors(new int[]{0xFF101A31,0xFF080E20});border.setCornerRadius(inset);border.setStroke((int)(2*getResources().getDisplayMetrics().density),0xFFFF60EF);conversation.setBackground(border);conversation.setElevation(8*getResources().getDisplayMetrics().density);
   android.view.View chat=new ChatGlyph(this);chat.setContentDescription("Open conversation");
   LinearLayout.LayoutParams cp=new LinearLayout.LayoutParams(inset*3,inset*3);cp.setMargins(0,4,inset,4);cp.gravity=android.view.Gravity.END;home.addView(chat,cp);
-  LinearLayout header=new LinearLayout(this);TextView label=new TextView(this);label.setText("Conversation");label.setTextColor(ICE_BLUE);label.setTextSize(17);label.setTypeface(null,1);label.setShadowLayer(5,0,0,0xFF36CFFF);header.addView(label,new LinearLayout.LayoutParams(0,-2,1));Button close=new Button(this);close.setText("×");close.setContentDescription("Close conversation");close.setMinWidth(0);close.setMinimumWidth(0);header.addView(close,new LinearLayout.LayoutParams(inset*3,inset*2));conversation.addView(header);
+  LinearLayout header=new LinearLayout(this);header.setGravity(android.view.Gravity.CENTER_VERTICAL);android.widget.ImageView portrait=new android.widget.ImageView(this);portrait.setScaleType(android.widget.ImageView.ScaleType.CENTER_CROP);try(java.io.InputStream image=openArtwork("sophie-v15-portrait.jpg")){portrait.setImageDrawable(android.graphics.drawable.Drawable.createFromStream(image,null));}catch(java.io.IOException ignored){}portrait.setOutlineProvider(new android.view.ViewOutlineProvider(){public void getOutline(android.view.View v,android.graphics.Outline o){o.setOval(0,0,v.getWidth(),v.getHeight());}});portrait.setClipToOutline(true);LinearLayout.LayoutParams portraitParams=new LinearLayout.LayoutParams(inset*3,inset*3);portraitParams.setMargins(0,0,inset/2,0);header.addView(portrait,portraitParams);TextView label=new TextView(this);label.setText("Conversation");label.setTextColor(ICE_BLUE);label.setTextSize(17);label.setTypeface(null,1);label.setShadowLayer(5,0,0,0xFF36CFFF);header.addView(label,new LinearLayout.LayoutParams(0,-2,1));Button close=new Button(this);close.setText("×");close.setContentDescription("Close conversation");close.setMinWidth(0);close.setMinimumWidth(0);header.addView(close,new LinearLayout.LayoutParams(inset*3,inset*2));conversation.addView(header);
   android.widget.ScrollView scroll=new android.widget.ScrollView(this);scroll.addView(information);conversation.addView(scroll,new LinearLayout.LayoutParams(-1,0,1));
-  LinearLayout.LayoutParams overlayParams=new LinearLayout.LayoutParams(-1,0,2f);overlayParams.setMargins(inset,4,inset,4);home.addView(conversation,overlayParams);conversation.setVisibility(android.view.View.VISIBLE);chat.setVisibility(android.view.View.GONE);
-  home.addView(waveform,new LinearLayout.LayoutParams(-1,0,3f));
+  LinearLayout.LayoutParams overlayParams=new LinearLayout.LayoutParams(-1,0,1f);overlayParams.setMargins(inset,4,inset,4);home.addView(conversation,overlayParams);conversation.setVisibility(android.view.View.VISIBLE);chat.setVisibility(android.view.View.GONE);
+  home.addView(waveform,new LinearLayout.LayoutParams(-1,(int)(100*getResources().getDisplayMetrics().density)));
   brain=new Brain(this,screen,information,logs);
   TextView transcript=new TextView(this);information.addView(transcript,0);brain.chatTranscript=transcript;transcript.setText(brain.memory.history());brain.userCaption.setTextColor(ICE_BLUE);brain.answer.setTextColor(0xFFFFB5F3);brain.status.setVisibility(android.view.View.GONE);android.text.TextWatcher autoScroll=new android.text.TextWatcher(){public void beforeTextChanged(CharSequence s,int start,int count,int after){}public void onTextChanged(CharSequence s,int start,int before,int count){scroll.post(()->scroll.fullScroll(android.view.View.FOCUS_DOWN));}public void afterTextChanged(android.text.Editable e){}};transcript.addTextChangedListener(autoScroll);brain.userCaption.addTextChangedListener(autoScroll);brain.answer.addTextChangedListener(autoScroll);
-  LinearLayout composer=new LinearLayout(this);composer.addView(brain.question,new LinearLayout.LayoutParams(0,-2,1));brain.send.setText("➤");brain.send.setContentDescription("Send message");brain.send.setMinWidth(0);brain.send.setMinimumWidth(0);composer.addView(brain.send,new LinearLayout.LayoutParams(inset*3,inset*3));conversation.addView(composer);
+  LinearLayout composer=new LinearLayout(this);composer.addView(brain.question,new LinearLayout.LayoutParams(0,-2,1));brain.send.setText("➤");brain.send.setContentDescription("Send message");brain.send.setMinWidth(0);brain.send.setMinimumWidth(0);composer.addView(brain.send,new LinearLayout.LayoutParams(inset*3,inset*2));conversation.addView(composer);
   chat.setOnClickListener(v->{conversation.setVisibility(android.view.View.VISIBLE);chat.setVisibility(android.view.View.GONE);});close.setOnClickListener(v->{conversation.setVisibility(android.view.View.GONE);chat.setVisibility(android.view.View.VISIBLE);((android.view.inputmethod.InputMethodManager)getSystemService(INPUT_METHOD_SERVICE)).hideSoftInputFromWindow(brain.question.getWindowToken(),0);});
   waveform.state=()->brain.waveformState();waveform.audio=()->brain.voice.amplitude();waveform.setOnClickListener(v->brain.toggleListening());waveform.setContentDescription("Toggle Sophie microphone");
+  java.util.Map<String,android.graphics.drawable.Drawable> faces=new java.util.HashMap<>();
+  for(String mood:new String[]{"calm","happy","playful","thoughtful","listening","mechanic","concerned","surprised","serious","confident","tired","caring"}){try(java.io.InputStream in=openArtwork("sophie-face-"+mood+".jpg")){faces.put(mood,android.graphics.drawable.Drawable.createFromStream(in,null));}catch(java.io.IOException ignored){}}
+  android.graphics.drawable.Drawable fallback=portrait.getDrawable();
+  portrait.post(new Runnable(){String previous="";public void run(){if(isFinishing()||isDestroyed())return;int mode=brain.waveformState();String message=brain.answer.getText().toString().toLowerCase(java.util.Locale.ROOT);String mood=mode==1?"listening":mode==2?"thoughtful":mode==3?expressionFor(message):"calm";if(!mood.equals(previous)||portrait.getDrawable()==null){android.graphics.drawable.Drawable face=faces.get(mood);if(face==null)face=faces.get("calm");portrait.setImageDrawable(face==null?fallback:face);previous=mood;}portrait.postDelayed(this,350);}});
+  java.util.List<String> scenes=new java.util.ArrayList<>();
+  try{for(String asset:getAssets().list(""))if(asset.matches("sophie-scene-[0-9]+[.]jpg"))scenes.add(asset);}catch(java.io.IOException ignored){}
+  java.util.Random sceneRandom=new java.util.Random();
+  artwork.postDelayed(new Runnable(){String current="";long next=0;public void run(){if(isFinishing()||isDestroyed())return;long now=android.os.SystemClock.uptimeMillis();if(next==0)next=now+45000+sceneRandom.nextInt(45001);if(now>=next&&artwork.isShown()&&!scenes.isEmpty()){java.util.List<String> choices=new java.util.ArrayList<>(scenes);choices.remove(current);if(!choices.isEmpty()){String chosen=choices.get(sceneRandom.nextInt(choices.size()));try(java.io.InputStream in=openArtwork(chosen)){android.graphics.drawable.Drawable incoming=android.graphics.drawable.Drawable.createFromStream(in,null);if(incoming!=null){android.graphics.drawable.Drawable old=artwork.getDrawable();if(old!=null){android.graphics.drawable.TransitionDrawable transition=new android.graphics.drawable.TransitionDrawable(new android.graphics.drawable.Drawable[]{old instanceof android.graphics.drawable.TransitionDrawable?((android.graphics.drawable.TransitionDrawable)old).getDrawable(1):old,incoming});transition.setCrossFadeEnabled(true);artwork.setImageDrawable(transition);transition.startTransition(1000);}else artwork.setImageDrawable(incoming);current=chosen;}}catch(java.io.IOException ignored){}}next=now+45000+sceneRandom.nextInt(45001);}artwork.postDelayed(this,1000);}},1000);
+  Runnable reload=()->{try(java.io.InputStream in=openArtwork("sophie-title.jpg")){logo.setImageDrawable(android.graphics.drawable.Drawable.createFromStream(in,null));}catch(Exception ignored){}
+  try(java.io.InputStream in=openArtwork("sophie-v15-hero.jpg")){artwork.setImageDrawable(android.graphics.drawable.Drawable.createFromStream(in,null));}catch(Exception ignored){}
+  for(String mood:new String[]{"calm","happy","playful","thoughtful","listening","mechanic","concerned","surprised","serious","confident","tired","caring"}){try(java.io.InputStream in=openArtwork("sophie-face-"+mood+".jpg")){faces.put(mood,android.graphics.drawable.Drawable.createFromStream(in,null));}catch(Exception ignored){}}
+  if(faces.containsKey("calm"))portrait.setImageDrawable(faces.get("calm"));scenes.clear();for(int i=1;i<=5;i++){String n="sophie-scene-"+i+".jpg";try(java.io.InputStream in=openArtwork(n)){scenes.add(n);}catch(Exception ignored){}}};
+  reload.run();retryArt.setOnClickListener(v->downloadArtwork(artStatus,retryArt,reload));if(!new java.io.File(getFilesDir(),"artwork-v1/manifest.json").isFile())downloadArtwork(artStatus,retryArt,reload);else artStatus.setText("Artwork available offline");
   brain.diagnosticView=diagnosticStatus; diagnosticStatus.setText("No measurements yet. Ask Sophie a question.");
   DevelopmentHistory.populate(this,history);
   title.setTextColor(ICE_BLUE); diagnosticTitle.setTextColor(ICE_BLUE);
   applyAccents(root);brain.userCaption.setTextColor(ICE_BLUE);brain.answer.setTextColor(0xFFE2B4FF);
   setContentView(root);
+ }
+ private java.io.InputStream openArtwork(String name)throws java.io.IOException{java.io.File f=new java.io.File(getFilesDir(),"artwork-v1/"+name);return f.isFile()?new java.io.FileInputStream(f):getAssets().open(name);}
+ private void downloadArtwork(TextView status,Button button,Runnable reload){
+ button.setEnabled(false);status.setText("Downloading artwork...");
+ new Thread(()->{java.io.File temp=null;try{
+ java.io.File dest=new java.io.File(getFilesDir(),"artwork-v1");
+ java.util.Set<String> expected=new java.util.HashSet<>();
+ java.util.Collections.addAll(expected,"manifest.json","sophie-title.jpg","sophie-v15-hero.jpg","sophie-v15-portrait.jpg");
+ for(int i=1;i<=5;i++)expected.add("sophie-scene-"+i+".jpg");
+ for(String m:new String[]{"calm","happy","playful","thoughtful","listening","mechanic","concerned","surprised","serious","confident","tired","caring"})expected.add("sophie-face-"+m+".jpg");
+ java.net.HttpURLConnection conn=(java.net.HttpURLConnection)new java.net.URL("https://drive.google.com/uc?export=download&id=1L99ck23b2uER2U-AZQi3k_cecyU03xb4").openConnection();
+ conn.setConnectTimeout(15000);conn.setReadTimeout(30000);
+ java.io.ByteArrayOutputStream bytes=new java.io.ByteArrayOutputStream();
+ try(java.io.InputStream in=conn.getInputStream()){byte[] b=new byte[8192];int n;while((n=in.read(b))!=-1){if(bytes.size()+n>4*1024*1024)throw new java.io.IOException("Artwork too large");bytes.write(b,0,n);}}finally{conn.disconnect();}
+ byte[] archive=bytes.toByteArray();StringBuilder hash=new StringBuilder();for(byte b:java.security.MessageDigest.getInstance("SHA-256").digest(archive))hash.append(String.format(java.util.Locale.ROOT,"%02x",b&255));
+ if(!hash.toString().equals("4afc2088cdd78a60523547c943016ea5da7c1b25c7f09785a6c4e05d5ee504bc"))throw new java.io.IOException("Artwork checksum mismatch");
+ temp=java.nio.file.Files.createTempDirectory(getFilesDir().toPath(),"artwork-staging-").toFile();
+ java.util.Set<String> seen=new java.util.HashSet<>();long total=0;
+ try(java.util.zip.ZipInputStream zip=new java.util.zip.ZipInputStream(new java.io.ByteArrayInputStream(archive))){java.util.zip.ZipEntry e;byte[] b=new byte[8192];while((e=zip.getNextEntry())!=null){String n=e.getName();if(!expected.contains(n)||e.isDirectory()||!seen.add(n))throw new java.io.IOException("Invalid artwork entry");try(java.io.FileOutputStream out=new java.io.FileOutputStream(new java.io.File(temp,n))){int k;while((k=zip.read(b))!=-1){total+=k;if(total>4L*1024*1024)throw new java.io.IOException("Artwork too large");out.write(b,0,k);}}}}
+ if(!seen.equals(expected))throw new java.io.IOException("Incomplete artwork");
+ java.io.File backup=new java.io.File(getFilesDir(),"artwork-backup-"+System.nanoTime());
+ if(dest.exists()&&!dest.renameTo(backup))throw new java.io.IOException("Cannot preserve artwork");
+ if(!temp.renameTo(dest)){if(backup.exists())backup.renameTo(dest);throw new java.io.IOException("Cannot save artwork");}
+ deleteArtworkTree(backup);
+ runOnUiThread(()->{if(isDestroyed())return;reload.run();status.setText("Artwork available offline");button.setEnabled(true);});
+ }catch(Exception ex){runOnUiThread(()->{if(isDestroyed())return;status.setText("Artwork download failed: "+ex.getMessage());button.setEnabled(true);});}finally{deleteArtworkTree(temp);}}).start();}
+ private void deleteArtworkTree(java.io.File f){if(f==null)return;java.io.File[] children=f.listFiles();if(children!=null)for(java.io.File c:children)deleteArtworkTree(c);f.delete();}
+
+ private static String expressionFor(String s){
+ if(s.matches("(?s).*(stop driving|pull over|do not drive|fire risk|dangerous|safety warning).*"))return "serious";
+ if(s.matches("(?s).*(overheat|fault|problem|leak|low oil|warning|sorry).*"))return "concerned";
+ if(s.matches("(?s).*(joke|haha|hilarious|funny).*"))return "playful";
+ if(s.matches("(?s).*(surprising|unexpected|wow).*"))return "surprised";
+ if(s.matches("(?s).*(engine|turbo|brake|coolant|mechanic|battery|gearbox).*"))return "mechanic";
+ if(s.matches("(?s).*(take a break|feeling tired|fatigue|sleepy|rest stop).*"))return "tired";
+ if(s.matches("(?s).*(here for you|take care|understand how|hope you feel|support you).*"))return "caring";
+ if(s.matches("(?s).*(confirmed|sorted|problem solved|fixed|ready to go).*"))return "confident";
+ if(s.matches("(?s).*(great|excellent|happy|glad|well done|thank you).*"))return "happy";
+ return "calm";
  }
  @Override protected void onDestroy(){if(brain!=null)brain.close();super.onDestroy();}
  private static final class NeonTab extends Button {
@@ -178,12 +230,13 @@ public class MainActivity extends Activity {
    float w=getWidth(),h=getHeight(),mid=h/2f;
    if(w<=0||h<=0)return;
    int mode=state.getAsInt();float density=getResources().getDisplayMetrics().density;
-   if(mode!=3){int color=mode==1?0xFF30E887:ICE_BLUE;float radius=Math.min(49*density,h*.27f);paint.setStyle(android.graphics.Paint.Style.FILL);paint.setColor(mode==1?0xFF103B2A:0xFF101D29);canvas.drawCircle(w/2,mid,radius,paint);paint.setStyle(android.graphics.Paint.Style.STROKE);paint.setColor(mode==1?0x3030E887:0x309DDEFF);paint.setStrokeWidth(10*density);canvas.drawCircle(w/2,mid,radius,paint);paint.setStrokeWidth(2*density);paint.setColor(color);paint.setShadowLayer(12*density,0,0,color);canvas.drawCircle(w/2,mid,radius,paint);paint.setStrokeWidth(density);canvas.drawCircle(w/2,mid,radius+7*density,paint);canvas.drawOval(w/2-radius*1.7f,mid+radius+5*density,w/2+radius*1.7f,mid+radius+15*density,paint);paint.clearShadowLayer();canvas.drawRoundRect(w/2-5*density,mid-15*density,w/2+5*density,mid+3*density,5*density,5*density,paint);canvas.drawArc(w/2-11*density,mid-8*density,w/2+11*density,mid+12*density,0,180,false,paint);canvas.drawLine(w/2,mid+12*density,w/2,mid+18*density,paint);canvas.drawLine(w/2-7*density,mid+18*density,w/2+7*density,mid+18*density,paint);paint.setStyle(android.graphics.Paint.Style.FILL);paint.setTextAlign(android.graphics.Paint.Align.CENTER);paint.setTextSize(13*density);canvas.drawText(mode==1?"LISTENING":mode==2?"THINKING":"TAP TO TALK",w/2,mid+radius+32*density,paint);if(isShown())postInvalidateDelayed(100);return;}
-   float amplitude=mode==3?(float)Math.max(.08,audio.getAsDouble()):mode==1?.65f:mode==2?.18f:0f;
-   double t=android.os.SystemClock.uptimeMillis()/(mode==2?1100.0:650.0);
-   float d=density;paint.setStyle(android.graphics.Paint.Style.STROKE);paint.setStrokeCap(android.graphics.Paint.Cap.ROUND);paint.setStrokeWidth(2.6f*d);
-   for(int i=0;i<51;i++){float u=i/50f,x=w*(.08f+.84f*u);double env=Math.pow(Math.sin(Math.PI*u),1.5);float bar=(float)(Math.min(h*.28,w*.18)*amplitude*env*(.25+.75*Math.abs(Math.sin(i*.63+t*3))));int color=Math.abs(u-.5f)<.19f?0xFF43DEFF:0xFFFF65ED;paint.setColor(color);paint.setShadowLayer(8*d,0,0,color);canvas.drawLine(x,mid-bar,x,mid+bar,paint);}paint.clearShadowLayer();
-   paint.setStyle(android.graphics.Paint.Style.FILL);paint.setTextAlign(android.graphics.Paint.Align.CENTER);paint.setTextSize(13*d);paint.setColor(mode==3?0xFFB06CFF:ICE_BLUE);canvas.drawText(mode==3?"SPEAKING":mode==2?"THINKING":mode==1?"LISTENING":"READY",w/2,h*.85f,paint);
+   float d=density,r=Math.min(25*d,h*.29f);mid=h*.42f;
+   float amplitude=mode==3?(float)Math.min(1,Math.max(.08,audio.getAsDouble())):mode==1?.65f:mode==2?.18f:.04f;
+   double t=android.os.SystemClock.uptimeMillis()/650.0;
+   paint.setStyle(android.graphics.Paint.Style.STROKE);paint.setStrokeCap(android.graphics.Paint.Cap.ROUND);paint.setStrokeWidth(2*d);
+   for(int i=0;i<81;i++){float u=i/80f,x=w*(.02f+.96f*u);if(Math.abs(x-w/2)<r+6*d)continue;float env=(float)(.3+.7*Math.abs(Math.sin(u*4*Math.PI)));float bar=(float)(h*.31*amplitude*env*(.25+.75*Math.abs(Math.sin(i*.63+t*3))));int color=mode==1?0xFF30E887:Math.abs(u-.5f)>.28f?0xFF43DEFF:0xFFFF65ED;paint.setColor(color);paint.setShadowLayer(5*d,0,0,color);canvas.drawLine(x,mid-bar,x,mid+bar,paint);}
+   paint.clearShadowLayer();paint.setStyle(android.graphics.Paint.Style.FILL);paint.setColor(0xFF071525);canvas.drawCircle(w/2,mid,r,paint);paint.setStyle(android.graphics.Paint.Style.STROKE);paint.setStrokeWidth(2.5f*d);int color=mode==1?0xFF30E887:mode==3?0xFFFF65ED:ICE_BLUE;paint.setColor(color);paint.setShadowLayer(7*d,0,0,color);canvas.drawCircle(w/2,mid,r,paint);paint.clearShadowLayer();paint.setColor(ICE_BLUE);paint.setStrokeWidth(1.5f*d);canvas.drawRoundRect(w/2-4*d,mid-11*d,w/2+4*d,mid+2*d,4*d,4*d,paint);canvas.drawArc(w/2-8*d,mid-5*d,w/2+8*d,mid+8*d,0,180,false,paint);canvas.drawLine(w/2,mid+8*d,w/2,mid+13*d,paint);canvas.drawLine(w/2-5*d,mid+13*d,w/2+5*d,mid+13*d,paint);
+   paint.setStyle(android.graphics.Paint.Style.FILL);paint.setTextAlign(android.graphics.Paint.Align.CENTER);paint.setTextSize(11*d);paint.setColor(color);canvas.drawText(mode==3?"SPEAKING":mode==2?"THINKING":mode==1?"LISTENING":"TAP TO TALK",w/2,h*.91f,paint);
    if(isShown())postInvalidateDelayed(33);
   }
   @Override protected void onWindowVisibilityChanged(int visibility){super.onWindowVisibilityChanged(visibility);if(visibility==VISIBLE)invalidate();}
