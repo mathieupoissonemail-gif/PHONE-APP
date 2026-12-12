@@ -272,3 +272,6 @@ R25 device correction: avatar moved outside conversation, immediately above left
 
 
 R25: removed obsolete bundled sophie-cyberpunk-banner.jpg and its MainActivity fallback reference; deletion commit 855d8811b95a5a2aa8803f8a26183eb99ca6c1f4. Prior commits preserve original. Binary visual match and Standard ZIP membership not independently verified; installed theme untouched. Verify missing-theme presentation and absence of unwanted image on device; no stable promotion.
+
+
+User clarified generic cartoon avatar fallback must be removed. MainActivity no longer references anime_avatar; missing approved avatar leaves empty reserved space. Approved expressions retained. Commit 86f42ddc00a9204b93907199490007fb0c861dbf. Resource file itself retained pending reference audit; earlier bundled banner deletion is recoverable and visual identity unverified. Device retest pending.
