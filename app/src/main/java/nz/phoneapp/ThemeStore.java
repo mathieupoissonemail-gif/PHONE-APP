@@ -121,6 +121,9 @@ final class ThemeStore {
                 }
                 if(m.getInt("schema")!=1||m.getString("name").trim().isEmpty())throw new IOException("Unsupported theme schema");
                 JSONObject assets=m.getJSONObject("assets");
+                String[][] optional={{"button.close","button-close.png"},{"button.send","button-send.png"},{"preview","theme-preview.png"}};
+                for(String[] pair:optional)if(!assets.has(pair[0])&&new File(stage,pair[1]).isFile())assets.put(pair[0],pair[1]);
+                Files.write(new File(stage,"manifest.json").toPath(),m.toString().getBytes(java.nio.charset.StandardCharsets.UTF_8));
                 int backgrounds=0,avatars=0;
                 Iterator<String> keys=assets.keys();
                 while(keys.hasNext()){
@@ -129,7 +132,7 @@ final class ThemeStore {
                     if(k.startsWith("avatar."))avatars++;
                     File f=resolve(stage,assets.getString(k));
                     if(!f.isFile()||f.length()==0)throw new IOException("Missing asset: "+k);
-                    if(k.startsWith("background.")||k.startsWith("avatar.")||k.startsWith("icon.")||k.equals("title")||k.equals("startup")){
+                    if(k.startsWith("background.")||k.startsWith("avatar.")||k.startsWith("icon.")||k.equals("title")||k.equals("startup")||k.startsWith("button.")||k.equals("preview")){
                         android.graphics.BitmapFactory.Options o=new android.graphics.BitmapFactory.Options();
                         o.inJustDecodeBounds=true;
                         android.graphics.BitmapFactory.decodeFile(f.getPath(),o);
