@@ -145,3 +145,6 @@ R25 user request: add subtle translucent 1dp avatar frame with 3dp rounded corne
 
 
 V25 screenshot retest: correct themed avatar above conversation top-left, thin frame visible, branding full width, transcript unobstructed, themed scenic artwork visible. Visual placement passes screenshot inspection; exact installed build code, missing-art frame behavior, restart persistence and animation smoothness not established by still image. Remaining visual review: button proportions and vertical spacing. User approval of final candidate pending.
+
+
+R25 expanded aesthetic scope by user: optional button.close/button.send/preview manifest slots auto-detected from root button-close.png, button-send.png, theme-preview.png; validated image dimensions. Close/send retain existing native actions and equal 48dp dimensions; foreground artwork replaces glyph with native fallback when absent. Gallery prefers installed preview for matching theme name; immutable remote ZIP references unchanged pending new archive. Source head 641931050bea7871f72a9fcd6b297079b82544e9. Test import, preview, theme switching, button actions, fallback and rendering; other controls not converted yet. Updated ZIP awaited; no stable publication.
