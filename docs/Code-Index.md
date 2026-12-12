@@ -78,3 +78,6 @@ Name references only; not proof of runtime reachability.
 - VoskInput: no internal class names detected; 346 lines.
 - WaveformView: MainActivity; 110 lines.
 All 25 Java classes inventoried. Exact call-site and runtime checks required before quarantine.
+
+## R26 active changes
+- MainActivity: four compact controls delegate to Brain.pick, Brain.importSpeech, Brain.clearMemory and AlbaImportController via existing importAlba handler. Installation status uses existing model checks; temporary symbols pending theme artwork. Theme tools panel preserves existing controller locks. History navigation retired; Home transcript still uses ConversationMemory.
