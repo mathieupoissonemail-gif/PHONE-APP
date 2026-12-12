@@ -1,0 +1,140 @@
+# Checklist Code
+
+Starting V24. Inherited V23 audit below; retain IDs and evidence. Record target version, fix commit, verification and status per item. Cross-reference App reports rather than deleting duplicates. Close only after appropriate verification.
+
+# V23 audit checklist — open findings, not repair authorization
+
+Status: first-party source inspection complete; repair and verification pending. Preserve behavior until audit review. UNKNOWN means purpose or usage not established. Findings are hypotheses unless marked confirmed.
+
+| ID | Priority | Source | Finding / proposed action | Status |
+|---|---|---|---|---|
+| A01 | High | SophieMemory / ConversationMemory | Incompatible legacy history schemas; unreferenced SophieMemory quarantined in e219328. | Done, compile pending |
+| A02 | High | ConversationMemory | Fact edits/delete remove all turns to prevent stale recall; design selective invalidation without retaining deleted facts. | Open |
+| A03 | Medium | ThemePreviewController | Both previews fetch even with cache; cache-first with explicit refresh/version policy. | Open |
+| A04 | Medium | ThemePreviewController | Duplicate download code; consolidate preserving different dimension limits. | Open |
+| A05 | Low | ThemeDownloadController | Duplicate setEnabled(true). | Confirmed |
+| A06 | Medium | MainActivity | Recurring UI callbacks; inspect lifecycle cancellation and visibility gating. | Open |
+| A07 | Medium | AlbaSophieVoice / AlbaModelStore | Repeated model/config disk validation in availability path; cache with import invalidation. | Open |
+| A08 | Medium | AlbaSophieVoice | Interrupted tasks remain queued until worker checks epoch; examine cancellation and native synthesis limitations. | Open |
+| A09 | Low | AvatarExpression | Repeated regex compilation; precompile preserving order and matching semantics. | Open |
+| A10 | Medium | ThemeStore | Asset lookup repeatedly parses manifest and performs disk I/O; cache by installed theme generation. | Open |
+| A11 | High | ThemePresentation | Startup bitmap decoded at full resolution on UI thread; sample to display size and measure memory. | Open |
+| A12 | High | ArtworkController | Legacy downloader writes artwork-v2 but openArtwork reads theme or bundled assets only; check all readers and callers before quarantine. | UNKNOWN usage |
+| A13 | Medium | ThemeStore | asset resolves file outside global manifest lock; inspect concurrent theme install/read race. | Open |
+| A14 | Medium | SophieVoice | speakProgress does not chunk at platform TTS input limit unlike speak; test long responses. | Open |
+| A15 | Medium | AlbaModelStore | Per-instance synchronization may not serialize independent store instances; inspect import/read race. | Open |
+
+## Inspected file purposes
+- AlbaEngine: native TTS configuration, phonemizer assets, synthesis and release.
+- AlbaModelStore: voice file validation, staged import and rollback.
+- AlbaTokens: convert phoneme IDs to engine token file.
+- AlbaSophieVoice: synthesis queue, PCM playback, interruption and fallback.
+- SophieVoice: voice interface and Android offline fallback; retain.
+- AvatarExpression: prioritized keyword-based expression selection.
+- ThemeStore: bounded ZIP extraction, validation, manifest, rollback and asset resolution.
+- ThemeStyling: recursive view styling and tab icons.
+- ThemePresentation: optional notification audio and startup splash.
+- ArtworkController: artwork resolution and legacy ZIP downloader; legacy usage unknown.
+- ThemePreviewController: gallery previews.
+- ThemeDownloadController: ZIP download/import and gallery install.
+- ConversationMemory: fact storage, direct recall and recent conversation history.
+
+Remaining: full Brain, MainActivity, VoskInput, custom views, AlbaImportController, DiagnosticsController, DevelopmentHistory, native code, build scripts, assets and workflows. No repairs in this checklist commit.
+
+## Detailed repair and acceptance notes
+All paths below are relative to app/src/main/java/nz/phoneapp unless otherwise stated. Do not change behavior until the audit is approved.
+
+- A01: ConversationMemory.add/onlineMessages/history use q/a fields; quarantined SophieMemory.remember/recentContext used question/answer/time. Verify upgrade retains existing q/a turns and facts; compile without archived class.
+- A02: ConversationMemory.mutate removes turns on correction/deletion. Preserve unrelated history only if stale/deleted facts cannot leak back into prompts. Test correction, deletion, unrelated recall and explicit clear.
+- A03/A04: ThemePreviewController.refreshClassicPreview/refreshNeonPreview always fetch; preserve 2 MiB cap, Classic 2048x4096 and Neon 2048x2048 bounds, atomic replacement and offline fallback. Test cached gallery without network.
+- A05: ThemeDownloadController.downloadTheme success/error UI callback enables onlineThemeButton twice. Remove duplicate only; test both buttons restored on failure.
+- A06: MainActivity recurring status/portrait/artwork callbacks. Trace lifecycle and stop work while hidden or destroyed; test recreation and background battery.
+- A07/A15: AlbaSophieVoice.useAlba calls new AlbaModelStore(context).installed, which reads config JSON each time. Cache validated state with shared synchronization and invalidate after import/reload. Test valid, missing, corrupt and replaced models.
+- A08: AlbaSophieVoice.enqueue/stop use epoch cancellation; queued tasks still occupy worker queue and native generate may be uninterruptible. Preserve pending counter, audio release and fallback; test rapid interruptions.
+- A09: AvatarExpression.expressionFor compiles regex via String.matches each call. Preserve priority, case behavior and outputs when precompiling.
+- A10/A13: ThemeStore.asset/manifest repeatedly parse disk and resolve active paths after releasing LOCK. Cache immutable manifest per install/reset/rollback generation; ensure consistent reads during replacement.
+- A11: ThemePresentation.showThemeStartup decodes full bitmap on UI thread. Decode sampled to display dimensions; test large allowed images and startup animation.
+- A12: ArtworkController.downloadArtwork writes artwork-v2, but openArtwork checks ThemeStore then bundled assets only. Trace MainActivity callers and all artwork-v2 references before quarantine; verify fallback and installed themes.
+- A14: AndroidSophieVoice.speakProgress submits whole text unlike speak, which chunks at TextToSpeech.getMaxSpeechInputLength. Preserve global progress offsets and interruption behavior; test long answer.
+
+## Additional findings
+| ID | Priority | Source / exact function | Evidence and proposed action | Verification |
+|---|---|---|---|---|
+| A16 | High | VoskInput.stop/start | stop joins worker without timeout, potentially blocking UI; design asynchronous teardown without closing recognizer while worker uses it. | Repeated start/stop, stalled mic, activity destroy; no ANR or native crash. |
+| A17 | Medium | VoskInput.start worker | Cloud mode allocates byte array every audio read and retains up to 60 seconds PCM; reuse conversion buffer, bound capture and measure. | Offline/online transcripts unchanged, heap and GC measured. |
+| A18 | High | VoskInput.start submit/transcribe | Configured cloud key causes captured audio to be sent to Groq after nonempty local transcript. Verify UI consent and offline-only setting; never silently change policy. | Offline mode makes zero transcription requests; online mode explicitly disclosed. |
+| A19 | Medium | VoskInput.install/ready/reset | Fixed staging folder, unchecked mkdir/delete/rollback results; ready checks only two files. Verify concurrency, active model replacement and recovery. | Invalid ZIP, interrupted import, repeated import, old model retained. |
+| A20 | Medium | VoskInput.start listener/stop | Pending handler submit not explicitly removed by stop; session guards prevent stale result but callbacks can retain objects. | Cancel and destroy leave no pending recognition callbacks. |
+| A21 | Medium | AlbaImportController.albaSelected | First selected URI stored only in controller field; recreation can lose two-file import state. | Rotate/recreate between selections; cancellation and retry work. |
+| A22 | Medium | DiagnosticsController.exportDiagnostics/saveDiagnostics | Pending export held in field and output written on UI thread. Verify lifecycle, size bounds and redaction of secrets in Brain.metrics before export. | Recreate during picker; export contains no keys or personal conversation. |
+| A23 | Low | DevelopmentHistory.populate | Eagerly creates views for every history line even when sections collapsed. Consider lazy rendering if measured cost warrants. | History text and expand/collapse unchanged; compare startup heap. |
+
+### Newly inspected purposes
+- VoskInput: offline model installation, microphone capture, echo/noise effects, local recognition, optional Groq Whisper refinement, cancellation and cleanup.
+- AlbaImportController: two-stage document selection and worker import, then voice reload.
+- DiagnosticsController: document picker export of metrics.
+- DevelopmentHistory: renders bundled markdown history as collapsible sections.
+
+Audit coverage remains incomplete; no runtime tests or repairs performed in this pass.
+
+## Brain and drawing audit
+| ID | Priority | Source / function | Evidence and proposed action | Acceptance test |
+|---|---|---|---|---|
+| A24 | High | Brain.selected | GGUF import checks only four magic bytes, copies without size/free-space limit, deletes old model before native validation; stage and validate before activation, guard closed activity. | Corrupt/truncated GGUF, low disk, rotation and successful replacement preserve working model. |
+| A25 | High | Brain.monitorSpeech/listen/close | Hands-free polling every 200 ms while busy; recognition can restart repeatedly. Inspect lifecycle and microphone release; event-driven resume where possible. | Background, lock screen, rapid interruption, no unintended recording. |
+| A26 | Medium | Brain.online/send listener | Network cancellation checked only during response reads; blocking connect/read can delay next turn on static single worker. Track and cancel active connection safely. | Interrupt slow network; next turn proceeds without waiting full timeout. |
+| A27 | Medium | Brain.send listener/onChunk | Copies and decodes entire accumulated UTF-8 output on each chunk; use incremental decoder preserving split multibyte characters and speech offsets. | Unicode output exact; compare allocations and latency. |
+| A28 | High | Brain.send listener / ConversationMemory.prompt | Offline prompt includes facts and current question but not recent turns; onlineMessages includes six turns. Design bounded shared context, respecting model context limit and deletion. | Offline and online follow-up recall, corrected facts and context budget. |
+| A29 | Low | Brain.previewText/previewReply/previewId, acknowledgement(), speechQueued | No producer of previewReply or caller of acknowledgement visible within Brain; speechQueued assigned but not read. Search all references before quarantine; preview(text) itself is active. | No regression in live transcript or response latency; compile. |
+| A30 | Medium | Brain.clearMemory listener | Confirmation says saved conversations but ConversationMemory.clear clears all facts too. Clarify scope or separate actions; refresh any open transcript. | Confirm/cancel, fact-only and history-only behavior as designed. |
+| A31 | Medium | Brain.metric | Every metric rebuilds diagnostic text even when hidden; batch updates or render only when visible while retaining bounded log. | Export complete; fewer UI updates during inference. |
+| A32 | Low | NeonTab.onDraw, ChatGlyph.onDraw, ChatBubble | Drawing paths/rectangles allocated per redraw; unused Button imports in non-button views. Check ChatGlyph/ChatBubble call sites before deciding duplication. | Visual snapshots and click/accessibility behavior unchanged. |
+| A33 | Medium | WaveformView.onDraw | Software drawing with shadows and trigonometry at ~30 fps active and 4 fps idle; visibility checks already exist. Profile before changing; consider cached geometry and static idle. | Compare CPU/battery and visual responsiveness in all five styles. |
+| A34 | Medium | Brain.monitorSpeech | Waits until voice is no longer speaking before starting automatic recognition; true hands-free barge-in behavior unclear. Do not remove manual interruption; verify intended behavior. | Test speech interruption during playback and thinking. |
+
+A18 clarification: Brain constructor's Online brain dialog explicitly discloses sending microphone audio, messages and relevant saved memory to Groq, and offers Disable. Verify actual disable behavior and pending requests rather than assuming disclosure absent.
+
+Reviewed purposes: Brain orchestrates model import, encrypted cloud credentials, online/offline inference, memory, speech queue, hands-free state, chat and diagnostics. NeonTab draws navigation icons; ChatGlyph and ChatBubble draw chat controls; WaveformView draws animated microphone and audio state. Exact usage of legacy preview/acknowledgement fields and overlapping chat controls remains UNKNOWN pending reference scan.
+
+Reference for main-thread blocking assessment: https://developer.android.com/topic/performance/issues/anr . Findings remain source-based; no device profiling yet.
+
+## Activity, native and build audit
+| ID | Priority | Source / function | Evidence and proposed action | Acceptance test |
+|---|---|---|---|---|
+| A35 | High | MainActivity.onCreate artwork initialization/reload | Faces decoded before reload then cleared and decoded again; full-size images loaded on UI thread. Decode once, sample to display size, preserve fallback and crossfade. | Compare cold startup, heap, all expressions and theme swaps. |
+| A36 | Medium | MainActivity.onCreate albaStatus/portrait/artwork Runnables; onDestroy | 1000/350/1000 ms loops continue while hidden; only finishing/destroyed checks. Move to lifecycle-aware callbacks and avoid repeated disk checks. | Background/foreground, tab switching, no callbacks after destroy. |
+| A37 | Medium | MainActivity portrait runnable | Expression chosen at speaking transition from answer text which is progressively revealed; may classify incomplete answer. | Verify mechanic, serious, happy and other moods with streaming replies. |
+| A38 | High | ArtworkController.downloadArtwork / MainActivity retryArt | Confirmed button calls legacy downloader; downloaded artwork-v2 is not read by openArtwork. Check remaining repository references, then repair or quarantine downloader and button together. | Classic bundled fallback, installed theme and offline artwork all work. |
+| A39 | Low | MainActivity.onCreate | glyphs array appears unused; logs ScrollView created but not included in views; Brain.historyView attached to logs. Trace intended history display before removal. | Conversation history and development history remain accessible. |
+| A40 | High | app/src/main/cpp/brain.cpp Java_nz_phoneapp_Brain_generate | Static model retained indefinitely; new path frees old model before validating replacement; context created each call. Evaluate memory lifecycle and safe model validation. | Low RAM, model swap failure, repeated inference and process lifecycle. |
+| A41 | Medium | brain.cpp generate | Fixed 1536 input tokens, 2048 context, 96 generated tokens, four threads and greedy sampling. Document rationale; profile on Galaxy A05 before changing. | Context boundary, long answers, latency, memory and quality. |
+| A42 | Medium | brain.cpp JNI callbacks | Duplicate GetObjectClass; check pending JNI exceptions after timing callbacks and allocation failures; use scoped cleanup. | Cancellation, callback exception, low-memory handling. |
+| A43 | High | app/build.gradle.kts fetchSherpaRuntime/fetchEspeakData | Downloads external archives without SHA-256 pin; eSpeak extraction lacks explicit expanded-size cap. Pin verified digests and bound downloads/extraction. | Clean reproducible build, tampered archive rejected. |
+| A44 | High | .github/workflows/step-1-1-build.yml | Push branch list excludes draft-v1.0.23; main push automatically publishes. Separate draft build from explicitly authorized release gate; preserve signing. | Signed draft APK produced without release; approved release only. |
+| A45 | High | step-1-1-build.yml upload-artifact | No permanent archive step or explicit retention policy; artifacts can expire. Implement PRIME immutable checkpoint and durable APK/log archive. | Retrieve previous signed build and verify digest/cert. |
+| A46 | Low | .github/workflows/cyberpunk-draft-check.yml, draft-ui-check.yml, step-1-2-secret-test.yml | Historical branch-specific checks and temporary secret diagnostic. Determine ongoing need before quarantine; do not alter signing secrets. | Current build and signing validation remain intact. |
+| A47 | Medium | app/src/main/AndroidManifest.xml | No explicit backup policy; assess Android backup of preferences, models and encrypted credentials; design opt-in encrypted memory backup separately. | Restore memory safely without API keys or large model files. |
+| A48 | Low | app/src/main/res/drawable/anime_avatar.xml | Legacy vector portrait; active use UNKNOWN. Check R.drawable references before quarantine. | All avatar fallbacks intact. |
+
+Reviewed native/build purposes: brain.cpp JNI bridge and llama inference; CMakeLists pins llama.cpp b5046 and disables unused build targets; app Gradle sets V23/code34, ARM64, SDK/NDK and runtime/branding downloads; root Gradle pins AGP 8.7.3; settings configures repositories; gradle.properties limits build JVM/workers; manifest declares internet, mic, install permissions and receiver; four workflows cover signed build, secret diagnostic and historical compile checks.
+
+Coverage limitation: MainActivity tool output truncated part of updater; reopen exact range before marking complete. Remaining final checks: updater, complete reference scan for UNKNOWN items, assets/README/history and any previously partial Java reads. No repairs or builds performed.
+
+## Final source inspection and reference closure
+| ID | Priority | Source / function | Evidence and proposed action | Acceptance test |
+|---|---|---|---|---|
+| A49 | High | MainActivity.onCreate update listener | Release metadata read into unbounded ByteArrayOutputStream; tag parsed by replace rather than strict format. Bound metadata, validate build-N and expected asset size/digest when available; retain package/signature checks. | Malformed metadata, oversized response, wrong signature, valid update. |
+| A50 | Medium | MainActivity update listener / InstallReceiver | Fixed cache update.apk, no explicit deletion after failure or session copy, activity recreation may permit concurrent downloads. Extract lifecycle-safe UpdateController with unique staging, cancellation and cleanup. | Interrupted download, rotation, cancel install, retry, successful signed upgrade. |
+| A51 | Medium | README.md / assets/development-history.md | Historical checklists stop well before V23; preserve historical evidence and append current version/PRIME/audit status, distinguish build from device verification. | Bundled history and handover agree with actual commits and tests. |
+| A52 | Medium | MainActivity.reload / assets / ArtworkController.openArtwork | Repository contains fallback JPG and SVG but no bundled scene/face JPG set; build generates title only. Missing theme artwork falls back to banner or null. Verify Classic and Neon asset completeness and licensing before changing. | Clean offline installation and all theme/face/scene fallbacks. |
+| A53 | Low | Brain.openChat / MainActivity.chatTranscript | No external openChat caller found; legacy dialog would replace shared transcript reference and clear on dismiss. Quarantine unused dialog after checking intended UI. | Existing inline composer and transcript remain functional. |
+| A54 | Medium | Brain.loadGroq/saveGroq / AndroidManifest.xml | Keystore encryption is implemented; backup/restore can leave ciphertext without corresponding key. Handle invalid encrypted state explicitly and exclude credentials from backup. | Restore on another device, disable, replace key, no credential leakage. |
+
+Reference closure: scanned active Java sources for ChatBubble, anime_avatar, sophie-banner, artwork-v2, previewReply, previewText, acknowledgement(), openChat(). ChatBubble has no external reference; anime_avatar and SVG banner have no Java reference and no manifest reference. Treat as quarantine candidates, not proof of runtime nonuse. Artwork-v2 only appears in legacy downloader; button is active but reader does not use its output. Brain previewReply has no non-null producer in scanned source; acknowledgement and openChat have no callers. ChatGlyph is active. Cyberpunk JPG is active fallback; generated R22 title is active. Retain both. Unknown historical design rationale for fixed inference settings and old workflows is explicitly recorded in A41/A46. No additional code removed.
+
+## Audit closure
+First-party source pass covers all 23 active Java classes, native bridge, CMake, Gradle configuration, manifest, four workflows, drawable XML, SVG, README and bundled history. Binary JPG role checked through call site, not visually inspected. Quarantined legacy memory previously inspected. Third-party library internals, downloaded models, remote archives, runtime behavior and device performance are outside this static source pass and remain verification work. Findings A01–A54 are the repair backlog; no claim that all are confirmed bugs. Prioritize data integrity, microphone lifecycle, signed updates and build retention before performance and cleanup. Preserve V22 baseline and V23 draft; repairs require separate incremental commits and tests. No build or publication performed during audit closure.
+
+
+## M23 build checkpoint
+User requested signed V23 test build. A44: V23 added to existing signed CI push branch list; main-only publication guard retained. Build result pending. A01 quarantine completed in source; compilation pending. All other findings remain open unless explicitly verified. Artwork migration: renamed Standard and Neon packages archived and byte-verified on artwork-library; single Standard ZIP assembly and app integration pending. See docs/Sophie-master-handover.md.
