@@ -50,27 +50,51 @@ public class MainActivity extends Activity {
    final String status=message;final boolean installed=success;runOnUiThread(()->{if(isFinishing()||isDestroyed())return;onlineThemeButton.setEnabled(true);importThemeButton.setEnabled(true);onlineThemeButton.setEnabled(true);themeStatusView.setText(status);refreshThemeName();if(installed){refreshThemeArtwork.run();applyThemeVisuals();playThemeSound();}});},"theme-download").start();
   }).show();
  }
+ private android.widget.ImageView neonPreview;
+ private boolean previewLoading;
+ private void refreshNeonPreview(){
+  if(neonPreview==null||previewLoading)return;
+  previewLoading=true;
+  new Thread(()->{
+   java.io.File cached=new java.io.File(getFilesDir(),"gallery-neon-preview"),tmp=null;
+   java.net.HttpURLConnection conn=null;
+   try{
+    conn=(java.net.HttpURLConnection)new java.net.URL("https://drive.google.com/uc?export=download&id=1xF4C1HJcLNXu6QzObVgVcho5gh4ifyBv").openConnection();
+    conn.setConnectTimeout(10000);conn.setReadTimeout(15000);
+    if(conn.getResponseCode()!=200)throw new java.io.IOException("Preview unavailable");
+    tmp=java.io.File.createTempFile("neon-preview-", ".png",getFilesDir());
+    try(java.io.InputStream in=conn.getInputStream();java.io.OutputStream out=new java.io.FileOutputStream(tmp)){
+     byte[] b=new byte[8192];int n;long size=0;while((n=in.read(b))!=-1){if((size+=n)>2L*1024*1024)throw new java.io.IOException("Preview too large");out.write(b,0,n);}
+    }
+    android.graphics.BitmapFactory.Options bounds=new android.graphics.BitmapFactory.Options();bounds.inJustDecodeBounds=true;android.graphics.BitmapFactory.decodeFile(tmp.getPath(),bounds);
+    if(bounds.outWidth<1||bounds.outHeight<1||bounds.outWidth>2048||bounds.outHeight>2048)throw new java.io.IOException("Invalid preview");
+    java.nio.file.Files.move(tmp.toPath(),cached.toPath(),java.nio.file.StandardCopyOption.REPLACE_EXISTING,java.nio.file.StandardCopyOption.ATOMIC_MOVE);
+   }catch(Exception ignored){}finally{if(conn!=null)conn.disconnect();if(tmp!=null)tmp.delete();}
+   runOnUiThread(()->{previewLoading=false;if(isFinishing()||isDestroyed()||neonPreview==null)return;if(cached.isFile()){android.graphics.drawable.Drawable image=android.graphics.drawable.Drawable.createFromPath(cached.getPath());if(image!=null)neonPreview.setImageDrawable(image);}});
+  },"neon-preview").start();
+ }
  private void addGalleryCard(LinearLayout parent,String name,boolean test){
   LinearLayout card=new LinearLayout(this);card.setOrientation(1);int pad=(int)(12*getResources().getDisplayMetrics().density);card.setPadding(pad,pad,pad,pad);
   android.widget.ImageView preview=new android.widget.ImageView(this);preview.setScaleType(android.widget.ImageView.ScaleType.CENTER_CROP);
-  try{if(test){java.io.File f=new java.io.File(getFilesDir(),"gallery-v2-preview");if(f.isFile())preview.setImageDrawable(android.graphics.drawable.Drawable.createFromPath(f.getPath()));else try(java.io.InputStream in=getAssets().open("gallery-v2-preview.jpg")){preview.setImageDrawable(android.graphics.drawable.Drawable.createFromStream(in,null));}}else try(java.io.InputStream in=getAssets().open("sophie-scene-1.jpg")){preview.setImageDrawable(android.graphics.drawable.Drawable.createFromStream(in,null));}}catch(Exception ignored){}
+  try{if(test){java.io.File f=new java.io.File(getFilesDir(),"gallery-neon-preview");if(f.isFile())preview.setImageDrawable(android.graphics.drawable.Drawable.createFromPath(f.getPath()));else try(java.io.InputStream in=getAssets().open("gallery-neon-preview.jpg")){preview.setImageDrawable(android.graphics.drawable.Drawable.createFromStream(in,null));}}else try(java.io.InputStream in=getAssets().open("sophie-scene-1.jpg")){preview.setImageDrawable(android.graphics.drawable.Drawable.createFromStream(in,null));}}catch(Exception ignored){}
+  if(test)neonPreview=preview;
   card.addView(preview,new LinearLayout.LayoutParams(-1,pad*10));TextView label=new TextView(this);label.setText(name);label.setTextSize(20);card.addView(label);
-  TextView hint=new TextView(this);hint.setText(test?(new java.io.File(getFilesDir(),"gallery-v2.zip").isFile()?"Tap to apply offline":"Tap to download and apply"):"Tap to restore original");card.addView(hint);
+  TextView hint=new TextView(this);hint.setText(test?(new java.io.File(getFilesDir(),"gallery-neon.zip").isFile()?"Tap to apply offline":"Tap to download and apply"):"Tap to restore original");card.addView(hint);
   card.setBackgroundColor(0xFF102B45);card.setFocusable(true);card.setContentDescription(name+". "+hint.getText());card.setOnClickListener(v->{if(!onlineThemeButton.isEnabled()||!importThemeButton.isEnabled())return;if(test)applyGalleryV2();else try{new ThemeStore(this).reset();getSharedPreferences("theme_visuals",MODE_PRIVATE).edit().remove("waveStyle").apply();recreate();}catch(Exception e){themeStatusView.setText(e.getMessage());}});parent.addView(card,new LinearLayout.LayoutParams(-1,-2));
  }
  private void applyGalleryV2(){
-  onlineThemeButton.setEnabled(false);importThemeButton.setEnabled(false);themeStatusView.setText("Preparing V2...");
-  new Thread(()->{String error=null;java.io.File cache=new java.io.File(getFilesDir(),"gallery-v2.zip"),temp=null;java.net.HttpURLConnection conn=null;
+  onlineThemeButton.setEnabled(false);importThemeButton.setEnabled(false);themeStatusView.setText("Preparing Neon theme...");
+  new Thread(()->{String error=null;java.io.File cache=new java.io.File(getFilesDir(),"gallery-neon.zip"),temp=null;java.net.HttpURLConnection conn=null;
    try{java.io.File source=cache;if(!cache.isFile()){
     temp=java.io.File.createTempFile("gallery-v2-", ".zip",getFilesDir());source=temp;
-    conn=(java.net.HttpURLConnection)new java.net.URL("https://drive.google.com/uc?export=download&id=1RVO06Lnf-qawDqUZJkTboOBFq88473yY").openConnection();conn.setConnectTimeout(15000);conn.setReadTimeout(30000);
+    conn=(java.net.HttpURLConnection)new java.net.URL("https://drive.google.com/uc?export=download&id=16Xu5_JtUSHz_GF593US9q0xcPTHSfmer").openConnection();conn.setConnectTimeout(15000);conn.setReadTimeout(30000);
     try(java.io.InputStream in=conn.getInputStream();java.io.OutputStream out=new java.io.FileOutputStream(temp)){byte[] b=new byte[32768];long size=0;int n;while((n=in.read(b))!=-1){if((size+=n)>110L*1024*1024)throw new java.io.IOException("ZIP too large");out.write(b,0,n);}}
    }
    ThemeStore store=new ThemeStore(this);try(java.io.InputStream in=new java.io.FileInputStream(source)){store.install(in);}
    if(temp!=null)java.nio.file.Files.move(temp.toPath(),cache.toPath(),java.nio.file.StandardCopyOption.REPLACE_EXISTING);
-   java.io.File art=store.asset("background.1");if(art!=null)java.nio.file.Files.copy(art.toPath(),new java.io.File(getFilesDir(),"gallery-v2-preview").toPath(),java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+ 
    }catch(Exception e){error=e.getMessage();}finally{if(conn!=null)conn.disconnect();if(temp!=null)temp.delete();}
-   final String failure=error;runOnUiThread(()->{if(isFinishing()||isDestroyed())return;onlineThemeButton.setEnabled(true);importThemeButton.setEnabled(true);if(failure==null){getSharedPreferences("theme_visuals",MODE_PRIVATE).edit().remove("waveStyle").apply();recreate();}else themeStatusView.setText("V2 installation failed: "+failure);});
+   final String failure=error;runOnUiThread(()->{if(isFinishing()||isDestroyed())return;onlineThemeButton.setEnabled(true);importThemeButton.setEnabled(true);if(failure==null){getSharedPreferences("theme_visuals",MODE_PRIVATE).edit().remove("waveStyle").apply();recreate();}else themeStatusView.setText("Neon installation failed: "+failure);});
   },"gallery-v2").start();
  }
  private TextView themeStatusView,activeThemeView;
@@ -114,7 +138,7 @@ public class MainActivity extends Activity {
   TextView themeTitle=new TextView(this);themeTitle.setText("Themes");themeTitle.setTextSize(28);themes.addView(themeTitle);
   TextView activeTheme=new TextView(this);activeTheme.setText("Current theme: Original Sophie");themes.addView(activeTheme);activeThemeView=activeTheme;refreshThemeName();
   TextView themeInfo=new TextView(this);themeInfo.setText("Themes change artwork and appearance only. Installed artwork remains available offline. Voice, AI and conversation memory are kept separate.");themes.addView(themeInfo);
-  addGalleryCard(themes,"Classic Sophie (V1)",false);addGalleryCard(themes,"Sophie Test (V2)",true);
+  addGalleryCard(themes,"Classic Sophie (V1)",false);addGalleryCard(themes,"Sophie Neon Test",true);
   Button downloadTheme=new Button(this);downloadTheme.setText("Download new theme");onlineThemeButton=downloadTheme;themes.addView(downloadTheme);downloadTheme.setOnClickListener(v->downloadTheme());
   TextView themeStatus=new TextView(this);themeStatus.setText("Install a local ZIP or enter a direct HTTPS theme link.");themes.addView(themeStatus);themeStatusView=themeStatus;importThemeButton=new Button(this);importThemeButton.setText("Install theme ZIP");themes.addView(importThemeButton);Button previousTheme=new Button(this);previousTheme.setText("Restore previous theme");themes.addView(previousTheme);previousTheme.setOnClickListener(v->recoverTheme(false));Button resetTheme=new Button(this);resetTheme.setText("Restore original Sophie");themes.addView(resetTheme);resetTheme.setOnClickListener(v->recoverTheme(true));importThemeButton.setOnClickListener(v->{android.content.Intent i=new android.content.Intent(android.content.Intent.ACTION_OPEN_DOCUMENT);i.addCategory(android.content.Intent.CATEGORY_OPENABLE);i.setType("*/*");startActivityForResult(i,607);});
   Button waveChoice=new Button(this);waveChoice.setText("Voice waveform style");themes.addView(waveChoice);android.widget.Switch sounds=new android.widget.Switch(this);sounds.setText("Theme notification sounds");sounds.setChecked(getSharedPreferences("theme_visuals",MODE_PRIVATE).getBoolean("sounds",false));sounds.setOnCheckedChangeListener((b,on)->{getSharedPreferences("theme_visuals",MODE_PRIVATE).edit().putBoolean("sounds",on).apply();if(on)playThemeSound();else if(themeSound!=null){themeSound.release();themeSound=null;}});themes.addView(sounds);waveChoice.setOnClickListener(v->chooseWave());
@@ -122,7 +146,7 @@ public class MainActivity extends Activity {
   android.view.View[] views={home,settingsScroll,historyScroll,diagnosticScroll,themeScroll};
   String[] names={"Home","Sophie","Conversations","Diagnostics","Themes"};
   String[] glyphs={"⌂","⚙","≡","◷","⌁"};
-  for(int i=0;i<views.length;i++){final int index=i; Button tab=new NeonTab(this,i<2?i:i+1);tab.setText("");tab.setContentDescription(names[i]);tab.setTooltipText(names[i]);tab.setAllCaps(false);tab.setTextSize(19);tab.setMinWidth(0);tab.setMinimumWidth(0);tab.setPadding(0,0,0,0);LinearLayout.LayoutParams tp=new LinearLayout.LayoutParams(0,(int)(54*getResources().getDisplayMetrics().density),1);tp.setMargins(5,5,5,5);tabs.addView(tab,tp);pages.addView(views[i],new android.widget.FrameLayout.LayoutParams(-1,-1));views[i].setVisibility(i==0?android.view.View.VISIBLE:android.view.View.GONE);tab.setSelected(i==0);tab.setOnClickListener(v->{for(int j=0;j<views.length;j++){views[j].setVisibility(j==index?android.view.View.VISIBLE:android.view.View.GONE);tabs.getChildAt(j).setSelected(j==index);}applyAccents(tabs);});}
+  for(int i=0;i<views.length;i++){final int index=i; Button tab=new NeonTab(this,i<2?i:i+1);tab.setText("");tab.setContentDescription(names[i]);tab.setTooltipText(names[i]);tab.setAllCaps(false);tab.setTextSize(19);tab.setMinWidth(0);tab.setMinimumWidth(0);tab.setPadding(0,0,0,0);LinearLayout.LayoutParams tp=new LinearLayout.LayoutParams(0,(int)(54*getResources().getDisplayMetrics().density),1);tp.setMargins(5,5,5,5);tabs.addView(tab,tp);pages.addView(views[i],new android.widget.FrameLayout.LayoutParams(-1,-1));views[i].setVisibility(i==0?android.view.View.VISIBLE:android.view.View.GONE);tab.setSelected(i==0);tab.setOnClickListener(v->{for(int j=0;j<views.length;j++){views[j].setVisibility(j==index?android.view.View.VISIBLE:android.view.View.GONE);tabs.getChildAt(j).setSelected(j==index);}applyAccents(tabs);if(index==4)refreshNeonPreview();});}
 
   screen.setOrientation(LinearLayout.VERTICAL);
   int inset=(int)(16*getResources().getDisplayMetrics().density);
