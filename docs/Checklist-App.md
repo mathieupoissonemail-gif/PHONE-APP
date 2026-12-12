@@ -164,3 +164,7 @@ Theme package verification run 49032836558 passed, including wrapped New Standar
 ### V25 owner visual testing
 - [x] Owner reports all V25 visual checks working.
 - [ ] Remaining visual refinement: there is still a gap between the Sophie title and the main picture. Review spacing in a future approved aesthetics change; not a V25 acceptance blocker per owner feedback. No code change made.
+
+
+### P26 planning checkpoint — 2026-12-13
+Owner accepted latest V25 test build; exact device code unverified. Baseline eae3f27fe562b6993e8403a6119c08e2b317943e; signed permanent archive source-run-49032783784-1, APK 47216385 bytes. Stable V23 unchanged. V26 draft created from baseline. Ten agreed items and dependency findings recorded at draft commit f5659080ae83405b5d53f1cf2a581c870707b843 in docs/P26-Change-Register.md, docs/Code-Index.md and docs/Quarantine-Index.md. Scope: redundant Settings theme download, compact brain/voice/language icons and confirmed clear-memory action, theme icon assets/fallback, title gap, indexes, performance, History UI quarantine, Theme button consolidation preserving unique actions, approved Sophie launcher icon. Preserve conversation memory, updater, signing, installed models, themes and prior builds. Full per-class audit and artwork binary upload remain open; no source changes, build or publication. Do not mark P26 fully passed until outstanding audit and immutable checkpoint verified.
