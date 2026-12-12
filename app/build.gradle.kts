@@ -72,3 +72,28 @@ val fetchEspeakData = tasks.register("fetchEspeakData") {
 }
 android.sourceSets.getByName("main").assets.srcDir(espeakAssets)
 tasks.named("preBuild") { dependsOn(fetchEspeakData) }
+
+ // Package the approved R22 branding for Classic, independently of theme downloads at runtime.
+val brandingAssets = layout.buildDirectory.dir("generated/r22-branding")
+val fetchR22Branding = tasks.register("fetchR22Branding") {
+ val expected = "42b4511f9586770ca6529ea8e1994ece0e31a15615bed3b00895248a2f8dced9"
+ inputs.property("archiveSha256", expected)
+ outputs.dir(brandingAssets)
+ doLast {
+  val archive = File(temporaryDir, "neon-r22.zip")
+  val connection = URI("https://drive.google.com/uc?export=download&id=16Xu5_JtUSHz_GF593US9q0xcPTHSfmer").toURL().openConnection()
+  connection.connectTimeout = 30000
+  connection.readTimeout = 120000
+  connection.getInputStream().use { input -> archive.outputStream().use { input.copyTo(it) } }
+  val digest = java.security.MessageDigest.getInstance("SHA-256").digest(archive.readBytes()).joinToString("") { "%02x".format(it.toInt() and 255) }
+  require(digest == expected) { "R22 branding archive checksum mismatch" }
+  val target = File(brandingAssets.get().asFile, "sophie-title-r22.jpg")
+  target.parentFile.mkdirs()
+  ZipFile(archive).use { zip ->
+   val entry = requireNotNull(zip.getEntry("title.jpg")) { "Missing approved title artwork" }
+   zip.getInputStream(entry).use { input -> target.outputStream().use { input.copyTo(it) } }
+  }
+ }
+}
+android.sourceSets.getByName("main").assets.srcDir(brandingAssets)
+tasks.named("preBuild") { dependsOn(fetchR22Branding) }
