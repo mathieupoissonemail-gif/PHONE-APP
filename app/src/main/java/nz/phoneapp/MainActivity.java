@@ -14,6 +14,15 @@ public class MainActivity extends Activity {
     private final DiagnosticsController diagnosticsController = new DiagnosticsController(this);
     private final ArtworkController artworkController = new ArtworkController(this);
     private static final int ICE_BLUE=0xFF9DDEFF;
+    private Button themedClose,themedSend;
+    private void applyButtonArtwork(Button button,String key,String glyph){
+        if(button==null)return;
+        java.io.File file=new ThemeStore(this).asset(key);
+        android.graphics.drawable.Drawable image=file==null?null:android.graphics.drawable.Drawable.createFromPath(file.getPath());
+        button.setText(image==null?glyph:"");
+        button.setForeground(image);
+    }
+    private void refreshChatButtons(){applyButtonArtwork(themedClose,"button.close","×");applyButtonArtwork(themedSend,"button.send","➤");}
     private void applyAccents(android.view.View view) {
         ThemeStyling.applyAccents(view, themeFont, themeAccent, themeText);
     }
@@ -51,6 +60,7 @@ public class MainActivity extends Activity {
     private int themeMic=0;
     private void applyThemeVisuals(){
         refreshThemeIcons();
+        refreshChatButtons();
         try{
             org.json.JSONObject m=new ThemeStore(this).manifest();
             org.json.JSONObject v=m.optJSONObject("visuals");
@@ -556,6 +566,7 @@ public class MainActivity extends Activity {
         label.setShadowLayer(5,0,0,0xFF36CFFF);
         header.addView(label,new LinearLayout.LayoutParams(0,-2,1));
         Button close=new Button(this);
+        themedClose=close;
         close.setText("×");
         close.setContentDescription("Close conversation");
         close.setMinWidth(0);
@@ -614,6 +625,7 @@ public class MainActivity extends Activity {
         LinearLayout composer=new LinearLayout(this);
         composer.setGravity(android.view.Gravity.CENTER_VERTICAL);
         composer.addView(brain.question,new LinearLayout.LayoutParams(0,-2,1));
+        themedSend=brain.send;
         brain.send.setText("➤");
         brain.send.setContentDescription("Send message");
         brain.send.setMinWidth(0);
@@ -689,6 +701,7 @@ public class MainActivity extends Activity {
             }
         },1000);
         Runnable reload=()->{
+            refreshChatButtons();
             faces.clear();
             try(java.io.InputStream in=artworkController.openArtwork("sophie-title.jpg")){
                 logo.setImageDrawable(android.graphics.drawable.Drawable.createFromStream(in,null));
