@@ -262,3 +262,7 @@ Source diff and readback verified at 3b4b0c48a97c66971795829143ef11f8db2b79e0, M
 
 
 R25-PERF-03 (open): failed background decode may retain prior artwork; persisted starting key currently records selection before successful decode. Test corrupt/missing image and theme reload; future improvement should persist only successful display and select another valid image on failure. No repair authorized for V25.
+
+
+### V25 device retest — theme artwork recovered
+User reports background rotation and correct Sophie avatar after visiting Themes; screenshot confirms desert scene and approved-style avatar. Missing/ inactive theme fallback is consistent with earlier symptoms, but exact initial cause and restart persistence remain unverified. Do not replace working artwork loader without evidence. Avatar placement, text clipping, button proportions, spacing and unwanted nighttime fallback remain open. Next R25 correction: avatar placement and conversation layout.
