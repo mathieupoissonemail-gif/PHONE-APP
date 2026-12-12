@@ -1,7 +1,7 @@
 name: Step 1.2 - Verify permanent signing and build APK
 on:
   push:
-    branches: [main, v0.9.1-vosk, draft-v1.0.15, draft-v1.0.16, draft-v1.0.17]
+    branches: [main, v0.9.1-vosk, draft-v1.0.15, draft-v1.0.16, draft-v1.0.17, recovery-v1.0.18.1]
   workflow_dispatch:
 permissions:
   contents: write
@@ -59,7 +59,7 @@ jobs:
           path: phone-app.apk
           if-no-files-found: error
       - name: Publish verified update
-        if: github.ref == 'refs/heads/main'
+        if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/recovery-v1.0.18.1'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
