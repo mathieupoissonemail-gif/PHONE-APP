@@ -622,7 +622,7 @@ public class MainActivity extends Activity {
         composer.addView(brain.send,new LinearLayout.LayoutParams((int)(48*getResources().getDisplayMetrics().density+.5f),(int)(48*getResources().getDisplayMetrics().density+.5f)));
         conversation.addView(composer);
         chat.setOnClickListener(v->{
-            conversation.setVisibility(android.view.View.VISIBLE);portrait.setVisibility(android.view.View.VISIBLE);chat.setVisibility(android.view.View.GONE);}
+            conversation.setVisibility(android.view.View.VISIBLE);portrait.setVisibility(portrait.getDrawable()!=null?android.view.View.VISIBLE:android.view.View.INVISIBLE);chat.setVisibility(android.view.View.GONE);}
         );
         close.setOnClickListener(v->{
             conversation.setVisibility(android.view.View.GONE);portrait.setVisibility(android.view.View.GONE);chat.setVisibility(android.view.View.VISIBLE);((android.view.inputmethod.InputMethodManager)getSystemService(INPUT_METHOD_SERVICE)).hideSoftInputFromWindow(brain.question.getWindowToken(),0);}
@@ -641,17 +641,16 @@ public class MainActivity extends Activity {
             catch(java.io.IOException ignored){
             }
         }
-        android.graphics.drawable.Drawable fallback=getDrawable(nz.phoneapp.R.drawable.anime_avatar);
         portrait.post(new Runnable(){
             String previous="",candidate="",spokenMood="calm";int lastMode=-1;long candidateSince=0,changed=0;public void run(){
                 if(isFinishing()||isDestroyed())return;long now=android.os.SystemClock.uptimeMillis();int mode=brain.waveformState();if(mode==3&&lastMode!=3)spokenMood=AvatarExpression.expressionFor(brain.answer.getText().toString().toLowerCase(java.util.Locale.ROOT));String mood=mode==3?spokenMood:mode==1?"listening":mode==2?"thoughtful":"calm";lastMode=mode;if(!mood.equals(candidate)){
                     candidate=mood;candidateSince=now;}
                 if(previous.isEmpty()||portrait.getDrawable()==null||(!candidate.equals(previous)&&now-candidateSince>=1800&&now-changed>=6000)){
-                    android.graphics.drawable.Drawable face=faces.get(candidate);if(face==null)face=faces.get("calm");if(face==null)face=portrait.getDrawable();if(face instanceof android.graphics.drawable.TransitionDrawable)face=((android.graphics.drawable.TransitionDrawable)face).getDrawable(1);if(face==null)face=fallback;android.graphics.drawable.Drawable old=portrait.getDrawable();if(old instanceof android.graphics.drawable.TransitionDrawable)old=((android.graphics.drawable.TransitionDrawable)old).getDrawable(1);if(old!=null&&face!=null&&old!=face){
+                    android.graphics.drawable.Drawable face=faces.get(candidate);if(face==null)face=faces.get("calm");if(face==null)face=portrait.getDrawable();if(face instanceof android.graphics.drawable.TransitionDrawable)face=((android.graphics.drawable.TransitionDrawable)face).getDrawable(1);android.graphics.drawable.Drawable old=portrait.getDrawable();if(old instanceof android.graphics.drawable.TransitionDrawable)old=((android.graphics.drawable.TransitionDrawable)old).getDrawable(1);if(old!=null&&face!=null&&old!=face){
                         android.graphics.drawable.TransitionDrawable transition=new android.graphics.drawable.TransitionDrawable(new android.graphics.drawable.Drawable[]{
                             old,face}
                         );transition.setCrossFadeEnabled(true);portrait.setImageDrawable(transition);transition.startTransition(900);}
-                    else portrait.setImageDrawable(face);previous=candidate;changed=now;}
+                    else portrait.setImageDrawable(face);if(conversation.isShown())portrait.setVisibility(face!=null?android.view.View.VISIBLE:android.view.View.INVISIBLE);previous=candidate;changed=now;}
                 portrait.postDelayed(this,350);}
         }
         );
@@ -711,7 +710,8 @@ public class MainActivity extends Activity {
                 }
             }
             if(faces.containsKey("calm"))portrait.setImageDrawable(faces.get("calm"));
-            else try(java.io.InputStream in=artworkController.openArtwork("sophie-v15-portrait.jpg")){portrait.setImageDrawable(android.graphics.drawable.Drawable.createFromStream(in,null));}catch(Exception ignored){portrait.setImageResource(nz.phoneapp.R.drawable.anime_avatar);}
+            else try(java.io.InputStream in=artworkController.openArtwork("sophie-v15-portrait.jpg")){portrait.setImageDrawable(android.graphics.drawable.Drawable.createFromStream(in,null));}catch(Exception ignored){portrait.setImageDrawable(null);}
+            if(conversation.isShown())portrait.setVisibility(portrait.getDrawable()!=null?android.view.View.VISIBLE:android.view.View.INVISIBLE);
             scenes.clear();
             try{
                 org.json.JSONObject assets=new ThemeStore(this).manifest().getJSONObject("assets");
