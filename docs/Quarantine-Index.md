@@ -29,3 +29,7 @@ Existing Q23-001 README confirms legacy memory unused at a9bc973, Brain uses Con
 
 ## R26 History quarantine completed
 DevelopmentHistory.java and development-history.md archived verbatim at quarantine/v26/DevelopmentHistory.java.txt and quarantine/v26/development-history.md; readback matched before active copies removed (fe636b97, 20423b6c). Remaining 27 Java/XML/C++ source files scanned: no references to either retired component. ConversationMemory and DevelopmentUpdates unchanged. Restore files to original paths and V25 navigation/populate wiring from eae3f27f if approved; build and test home memory and updater during M26. No device verification yet.
+
+
+## I26 reconciliation
+P26 planning checkpoint run 49037330685 succeeded at 36bb60b5371e22bb14531623bec9fb74dfd3bf63. R26 History archive verified and active files removed. I26 fixes: manifest icon keys dda7542d/4a7aac53; gallery cache target 220 MiB 53668cf1; navigation mapping ac1369be/309b9e23. Existing themes use Android fallback until custom PNGs supplied; custom package artwork remains pending, not claimed complete. Compilation, device performance and launcher appearance remain M26 tests. Final R/I checkpoint pending. No stable publication.
