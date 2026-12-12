@@ -218,14 +218,10 @@ public class MainActivity extends Activity {
         getWindow().setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
         LinearLayout logs = new LinearLayout(this);
         logs.setOrientation(1);
-        LinearLayout history = new LinearLayout(this);
-        history.setOrientation(1);
         android.widget.ScrollView settingsScroll=new android.widget.ScrollView(this);
         settingsScroll.addView(screen);
         android.widget.ScrollView logScroll=new android.widget.ScrollView(this);
         logScroll.addView(logs);
-        android.widget.ScrollView historyScroll=new android.widget.ScrollView(this);
-        historyScroll.addView(history);
         LinearLayout diagnostics=new LinearLayout(this);
         diagnostics.setOrientation(1);
         int dp=(int)(16*getResources().getDisplayMetrics().density);
@@ -307,17 +303,17 @@ public class MainActivity extends Activity {
         android.widget.ScrollView themeScroll=new android.widget.ScrollView(this);
         themeScroll.addView(themes);
         android.view.View[] views={
-            home,settingsScroll,historyScroll,diagnosticScroll,themeScroll}
+            home,settingsScroll,diagnosticScroll,themeScroll}
         ;
         String[] names={
-            "Home","Sophie","Conversations","Diagnostics","Themes"}
+            "Home","Sophie","Diagnostics","Themes"}
         ;
         String[] glyphs={
-            "⌂","⚙","≡","◷","⌁"}
+            "⌂","⚙","◷","⌁"}
         ;
         for(int i=0;i<views.length;i++){
             final int index=i;
-            Button tab=new NeonTab(this,i<2?i:i+1);
+            Button tab=new NeonTab(this,i<2?i:i+2);
             tab.setText("");
             tab.setContentDescription(names[i]);
             tab.setTooltipText(names[i]);
@@ -335,7 +331,7 @@ public class MainActivity extends Activity {
             tab.setOnClickListener(v->{
                 for(int j=0;j<views.length;j++){
                     views[j].setVisibility(j==index?android.view.View.VISIBLE:android.view.View.GONE);tabs.getChildAt(j).setSelected(j==index);}
-                applyAccents(tabs);if(index==4){
+                applyAccents(tabs);if(index==3){
                     loadGallery.run();}
             }
             );
@@ -343,7 +339,6 @@ public class MainActivity extends Activity {
         screen.setOrientation(LinearLayout.VERTICAL);
         int inset=(int)(16*getResources().getDisplayMetrics().density);
         logs.setPadding(inset,inset,inset,inset);
-        history.setPadding(inset,inset,inset,inset);
         int padding = (int)(24 * getResources().getDisplayMetrics().density);
         screen.setPadding(padding, padding, padding, padding);
         TextView title = new TextView(this);
@@ -763,7 +758,7 @@ public class MainActivity extends Activity {
         artStatus.setText("Choose artwork in Themes.");
         brain.diagnosticView=diagnosticStatus;
         diagnosticStatus.setText("No measurements yet. Ask Sophie a question.");
-        DevelopmentHistory.populate(this,history);
+        // R26: development history tab retired; conversation memory remains on Home.
         title.setTextColor(ICE_BLUE);
         diagnosticTitle.setTextColor(ICE_BLUE);
         applyAccents(root);
