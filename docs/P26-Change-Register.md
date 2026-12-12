@@ -31,3 +31,6 @@ Verified History tab is development history only; preserve home conversation tra
 
 - P26-08: History navigation removed; home memory retained; class quarantine pending.
 - P26-09: five theme controls collapsed into Theme tools panel, preserving refresh, direct URL, ZIP import, previous and original restore and existing operation locks. Device validation pending.
+
+- P26-02/03: compact action row committed; existing handlers and confirmation retained. Temporary glyphs and basic status colours; custom artwork and full state mapping pending.
+- P26-07: hidden slideshow polling 5s, hidden portrait polling 2s; visible intervals unchanged. Decode threading and cache limits pending.
