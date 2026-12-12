@@ -113,3 +113,7 @@ P25 complete. R25 source implementation and readback complete at exact draft hea
 
 ### Revised I25 source inspection checkpoint
 R25 closed for source scope: archive run 48981318919 succeeded; permanent tag docs-checkpoint-62823f9d80a539e45ef5e31d17c2591eaf0a3160 verified; artifact 16618689581 present (38970 bytes, not expired), archive bytes not independently extracted. I25 supplemental source inspection at 000a5d3a01b989b6d09e8283bc4d0e45d00b0b77: only MainActivity.java changed since prior I25; proportional title, theme reload, manifest resolver, sequential rotation and fallback paths reviewed. Actual title fit, subtitle artwork content, theme switching, image decoding, memory and battery remain device tests; performance follow-ups remain open. No compilation or publication yet. Revised I25 documentation archive verification pending; M25 build only after checkpoint. Earlier stage tags preserved.
+
+
+### R25/I25 startup background amendment
+User approved varied starting background. R25 reopened for this narrow aesthetic amendment; source committed at 3b4b0c48a97c66971795829143ef11f8db2b79e0. Select random active background on reload/start, excluding persisted previous starting key when multiple backgrounds exist; one-image theme remains valid. Sequential rotation continues from selected index. Repeat I25 readback and checkpoint required; test successive launches on device. No build or publication yet.
