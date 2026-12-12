@@ -289,3 +289,7 @@ Source diff and readback verified at 3b4b0c48a97c66971795829143ef11f8db2b79e0, M
 
 
 V25 Standard theme replacement checkpoint: user supplied revised ZIP with close/send artwork and preview; corrected root-level archive locally verified by unzip -t, 4,007,152 bytes, SHA256 516b7f8cadae1f645c0e3778d4f35f9db12736a5b12f530fd1bf21ace626cc41. Existing artwork-library package remains active. Established 450000-byte part assembly procedure recovered from handover; GitHub create_blob accepts base64 but current tool bridge cannot pass local file bytes directly. Upload/reassembly not completed. Do not change pinned URL/checksum or promote V25 until remote archive verified. Preserve Neon and old Standard commit. Then build signed candidate and test gallery, both buttons, fallback, and offline reload.
+
+
+### R25 / I25 dynamic gallery amendment
+User approved discovery of all current and future compatible theme ZIPs. Three remote ZIP entries verified, New standard 4008378 bytes; internal validation pending. Draft commits 9708154f and f4269ffd implement dynamic catalog/cards, cached packages, Git blob identity and existing ThemeStore install. I25 lifecycle corrections 8a89826c and 075e2dad stop preview executor on activity destruction. Remaining inspection: cache growth, API directory limits, offline behavior, package contents and exact checkpoint archival. No build or publication yet. Preserve prior checkpoints.
