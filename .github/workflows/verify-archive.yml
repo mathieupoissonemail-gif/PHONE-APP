@@ -1,0 +1,21 @@
+name: Independent archive readback
+on:
+  push:
+    branches: [project-docs]
+    paths: ['.github/workflows/verify-archive.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download archived APK and verify recorded checksum
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh release download source-run-48969463517-1 --repo "$GITHUB_REPOSITORY" --pattern phone-app.apk --pattern phone-app.apk.sha256
+          sha256sum -c phone-app.apk.sha256
+          echo '7031b869f1264e50d9de5af37417b654f8b1b9243e217ca3b000a5c6ff4d8be1  phone-app.apk' | sha256sum -c -
+          test "$(stat -c%s phone-app.apk)" = 47388497
