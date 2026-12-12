@@ -1,7 +1,7 @@
 name: Step 1.2 - Verify permanent signing and build APK
 on:
   push:
-    branches: [main, v0.9.1-vosk, draft-v1.0.15, draft-v1.0.16, draft-v1.0.17, draft-v1.0.19]
+    branches: [main, v0.9.1-vosk, draft-v1.0.15, draft-v1.0.16, draft-v1.0.17, draft-v1.0.19, draft-v1.0.22]
   workflow_dispatch:
 permissions:
   contents: write
@@ -21,11 +21,11 @@ jobs:
         with:
           gradle-version: '8.9'
       - name: Verify anonymous artwork download
-        if: github.ref == 'refs/heads/draft-v1.0.16' || github.ref == 'refs/heads/draft-v1.0.17' || github.ref == 'refs/heads/main'
+        if: github.ref == 'refs/heads/draft-v1.0.22' || github.ref == 'refs/heads/draft-v1.0.16' || github.ref == 'refs/heads/draft-v1.0.17' || github.ref == 'refs/heads/main'
         run: |
           set -euo pipefail
           curl --fail --location --retry 2 --max-time 120 'https://drive.google.com/uc?export=download&id=1RVO06Lnf-qawDqUZJkTboOBFq88473yY' -o "$RUNNER_TEMP/artwork.zip"
-          echo "1fe37e588fec60a6dedce090adf7819f7d677e3816bb9dfe07cff4161778c16d  $RUNNER_TEMP/artwork.zip" | sha256sum -c -
+          echo "8da9944c6c786332b1d70e4a430844d751ac80d5ec1e44ccb480eb4ddf684bf2  $RUNNER_TEMP/artwork.zip" | sha256sum -c -
           unzip -t "$RUNNER_TEMP/artwork.zip"
       - name: Step 1.2.3 - Validate signing credentials
         env:
