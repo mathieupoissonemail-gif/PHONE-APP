@@ -16,6 +16,9 @@ final class ArtworkController {
         return activity.getAssets().open(name.equals("sophie-title.jpg")?"sophie-title-r22.jpg":name);
     }
     void downloadArtwork(TextView status,Button button,Runnable reload){
+        downloadArtwork(status,button,reload,()->{});
+    }
+    void downloadArtwork(TextView status,Button button,Runnable reload,Runnable onFailure){
         button.setEnabled(false);
         status.setText("Downloading artwork...");
         new Thread(()->{
@@ -33,7 +36,7 @@ final class ArtworkController {
             }
             catch(Exception ex){
                 activity.runOnUiThread(()->{
-                    if(activity.isDestroyed())return;status.setText("Artwork download failed: "+ex.getMessage());button.setEnabled(true);}
+                    if(activity.isDestroyed())return;status.setText("Artwork download failed: "+ex.getMessage());button.setEnabled(true);onFailure.run();}
                 );}
         }
         ).start();
