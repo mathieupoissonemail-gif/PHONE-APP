@@ -119,3 +119,7 @@ User approved varied starting background. R25 reopened for this narrow aesthetic
 
 ### Final I25 startup amendment inspection
 Source diff and readback verified at 3b4b0c48a97c66971795829143ef11f8db2b79e0, MainActivity blob 532e4bccbdba5ff6a9daf8c38daab6673ecdfdd7. Only MainActivity startup selection changed; nonempty list guarded, previous key excluded when alternatives exist, selection persisted, rotation index aligned. Persistence is shared across themes and updates on artwork reload as well as launch; failed decode can retain prior artwork. Device tests remain mandatory. R25 implementation and I25 source review complete; final documentation archive/tag pending before M25. Performance concerns remain open. No build/publication yet.
+
+
+### V25 device feedback — acceptance blocked
+User screenshot confirms improved full-width title and no duplicate subtitle. User reports wrong generic avatar, wrong placement (must sit above top-left of conversation box), disproportionate buttons, apparently static background. Screenshot also shows clipped conversation text and large vertical gaps; review as layout defects. Remove unwanted nighttime SOPHIE HILUX SURF CO-PILOT scene after identifying exact asset; preserve original archive. Investigate active theme installation and fallback paths before repairs. Exact installed candidate code not yet verified. Do not promote stable; reopen R25 and repeat inspection/build after corrections.
