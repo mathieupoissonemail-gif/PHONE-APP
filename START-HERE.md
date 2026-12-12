@@ -51,3 +51,7 @@ User approved varied starting background. R25 reopened for this narrow aesthetic
 
 ### Final I25 startup amendment inspection
 Source diff and readback verified at 3b4b0c48a97c66971795829143ef11f8db2b79e0, MainActivity blob 532e4bccbdba5ff6a9daf8c38daab6673ecdfdd7. Only MainActivity startup selection changed; nonempty list guarded, previous key excluded when alternatives exist, selection persisted, rotation index aligned. Persistence is shared across themes and updates on artwork reload as well as launch; failed decode can retain prior artwork. Device tests remain mandatory. R25 implementation and I25 source review complete; final documentation archive/tag pending before M25. Performance concerns remain open. No build/publication yet.
+
+
+### R25 / I25 dynamic gallery amendment
+User approved discovery of all current and future compatible theme ZIPs. Three remote ZIP entries verified, New standard 4008378 bytes; internal validation pending. Draft commits 9708154f and f4269ffd implement dynamic catalog/cards, cached packages, Git blob identity and existing ThemeStore install. I25 lifecycle corrections 8a89826c and 075e2dad stop preview executor on activity destruction. Remaining inspection: cache growth, API directory limits, offline behavior, package contents and exact checkpoint archival. No build or publication yet. Preserve prior checkpoints.
