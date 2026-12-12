@@ -1,3 +1,4 @@
+import java.security.MessageDigest
 import java.io.File
 import java.net.URI
 import java.util.zip.ZipFile
@@ -85,7 +86,7 @@ val fetchR22Branding = tasks.register("fetchR22Branding") {
   connection.connectTimeout = 30000
   connection.readTimeout = 120000
   connection.getInputStream().use { input -> archive.outputStream().use { input.copyTo(it) } }
-  val digest = java.security.MessageDigest.getInstance("SHA-256").digest(archive.readBytes()).joinToString("") { "%02x".format(it.toInt() and 255) }
+  val digest = MessageDigest.getInstance("SHA-256").digest(archive.readBytes()).joinToString("") { "%02x".format(it.toInt() and 255) }
   require(digest == expected) { "R22 branding archive checksum mismatch" }
   val target = File(brandingAssets.get().asFile, "sophie-title-r22.jpg")
   target.parentFile.mkdirs()
