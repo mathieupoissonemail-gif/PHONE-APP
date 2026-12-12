@@ -1,1 +1,2 @@
-Neon original ZIP; Classic legacy artwork archive stored as ordered raw binary parts due to connector request size. Concatenate part-* in lexical order to reconstruct sophie-artwork-v2.zip. Expected SHA256 8da9944c6c786332b1d70e4a430844d751ac80d5ec1e44ccb480eb4ddf684bf2. Neon SHA256 42b4511f9586770ca6529ea8e1994ece0e31a15615bed3b00895248a2f8dced9. No app URL changes yet.
+# Sophie theme library
+Neon-Theme.zip is a complete package. Standard-Theme/part-00 through part-07 are raw binary chunks of Standard-Theme.zip; concatenate in lexical order. Both verified byte-for-byte against renamed packages. Original archives preserved in commit be4357f5bd974b4f3dd3838fedb2a5c3e02d1952. App integration and single ZIP hosting for Standard remain pending.
