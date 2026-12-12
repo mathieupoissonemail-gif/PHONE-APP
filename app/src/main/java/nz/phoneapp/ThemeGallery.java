@@ -62,17 +62,45 @@ final class ThemeGallery {
         if(closed)return;
         previews.execute(()->{if(closed||Thread.currentThread().isInterrupted())return;android.graphics.Bitmap bitmap=null;
             try(ZipFile zip=new ZipFile(obtain(e))){
-                ZipEntry manifest=zip.getEntry("manifest.json");if(manifest==null)throw new IOException("Missing manifest");String path="theme-preview.png";
+                String prefix=prefix(zip);ZipEntry manifest=zip.getEntry(prefix+"manifest.json");if(manifest==null)throw new IOException("Missing manifest");String path="theme-preview.png";
                 try(InputStream in=zip.getInputStream(manifest)){JSONObject m=new JSONObject(new String(read(in,65536),"UTF-8"));JSONObject assets=m.optJSONObject("assets");if(assets!=null)path=assets.optString("preview",path);}
-                ZipEntry entry=zip.getEntry(path);if(entry==null)entry=zip.getEntry("theme-preview.png");if(entry==null)entry=zip.getEntry("branding/theme-preview.png");
+                ZipEntry entry=zip.getEntry(prefix+path);if(entry==null)entry=zip.getEntry(prefix+"theme-preview.png");if(entry==null)entry=zip.getEntry(prefix+"branding/theme-preview.png");
                 if(entry!=null){byte[] bytes;try(InputStream in=zip.getInputStream(entry)){bytes=read(in,4*1024*1024);}BitmapFactory.Options o=new BitmapFactory.Options();o.inJustDecodeBounds=true;BitmapFactory.decodeByteArray(bytes,0,bytes.length,o);if(o.outWidth>0&&o.outHeight>0&&o.outWidth<=4096&&o.outHeight<=4096&&(long)o.outWidth*o.outHeight<=12000000){o.inJustDecodeBounds=false;o.inSampleSize=Math.max(1,Math.max(o.outWidth/528,o.outHeight/1056));bitmap=BitmapFactory.decodeByteArray(bytes,0,bytes.length,o);}}
             }catch(Exception ignored){}
             final android.graphics.Bitmap image=bitmap;activity.runOnUiThread(()->{if(!closed&&!activity.isDestroyed()&&!activity.isFinishing()&&image!=null)view.setImageBitmap(image);});
         });
     }
+    private String prefix(ZipFile zip)throws IOException{
+        if(zip.getEntry("manifest.json")!=null)return "";
+        String found=null;Enumeration<? extends ZipEntry> entries=zip.entries();
+        while(entries.hasMoreElements()){String name=entries.nextElement().getName();if(name.matches("[A-Za-z0-9 _.-]{1,150}/manifest\\.json")){if(found!=null)throw new IOException("Multiple manifests");found=name.substring(0,name.lastIndexOf('/')+1);}}
+        if(found==null)throw new IOException("Missing manifest");return found;
+    }
+    private void installPackage(File source)throws Exception{
+        try(ZipFile zip=new ZipFile(source)){
+            String prefix=prefix(zip);
+            if(prefix.isEmpty()){try(InputStream in=new FileInputStream(source)){new ThemeStore(activity).install(in);}return;}
+            File normalized=File.createTempFile("normalized-",".zip",root);
+            try{
+                try(ZipOutputStream out=new ZipOutputStream(new FileOutputStream(normalized))){
+                    Enumeration<? extends ZipEntry> all=zip.entries();long total=0;int count=0;
+                    while(all.hasMoreElements()){
+                        ZipEntry item=all.nextElement();
+                        if(++count>180||!item.getName().startsWith(prefix))throw new IOException("Invalid wrapped theme");
+                        if(item.isDirectory())continue;
+                        String name=item.getName().substring(prefix.length());
+                        out.putNextEntry(new ZipEntry(name));
+                        try(InputStream in=zip.getInputStream(item)){byte[] buf=new byte[32768];int n;long size=0;while((n=in.read(buf))!=-1){size+=n;total+=n;if(size>12L*1024*1024||total>100L*1024*1024)throw new IOException("Theme exceeds size limit");out.write(buf,0,n);}}
+                        out.closeEntry();
+                    }
+                }
+                try(InputStream in=new FileInputStream(normalized)){new ThemeStore(activity).install(in);}
+            }finally{normalized.delete();}
+        }
+    }
     void install(JSONObject e,Button online,Button local,TextView status){
         if(!online.isEnabled()||!local.isEnabled())return;online.setEnabled(false);local.setEnabled(false);status.setText("Validating theme...");
-        new Thread(()->{String error=null;try(InputStream in=new FileInputStream(obtain(e))){new ThemeStore(activity).install(in);}catch(Exception ex){error=ex.getMessage()==null?"Invalid theme":ex.getMessage();}
+        new Thread(()->{String error=null;try{installPackage(obtain(e));}catch(Exception ex){error=ex.getMessage()==null?"Invalid theme":ex.getMessage();}
             final String failure=error;activity.runOnUiThread(()->{if(activity.isDestroyed()||activity.isFinishing())return;online.setEnabled(true);local.setEnabled(true);if(failure==null){activity.getSharedPreferences("theme_visuals",Activity.MODE_PRIVATE).edit().remove("waveStyle").apply();activity.recreate();}else status.setText("Theme installation failed: "+failure);});
         },"gallery-install").start();
     }
