@@ -139,3 +139,6 @@ R25: removed obsolete bundled sophie-cyberpunk-banner.jpg and its MainActivity f
 
 
 User clarified generic cartoon avatar fallback must be removed. MainActivity no longer references anime_avatar; missing approved avatar leaves empty reserved space. Approved expressions retained. Commit 86f42ddc00a9204b93907199490007fb0c861dbf. Resource file itself retained pending reference audit; earlier bundled banner deletion is recoverable and visual identity unverified. Device retest pending.
+
+
+R25 user request: add subtle translucent 1dp avatar frame with 3dp rounded corners, retain 64dp slot above conversation left edge. Frame stays visible with missing artwork whenever conversation open; hidden when conversation closed. Animation unchanged. Commit 1a0d582900b182b32850d6929ec61ad0a59b6064; build and device verification pending.
