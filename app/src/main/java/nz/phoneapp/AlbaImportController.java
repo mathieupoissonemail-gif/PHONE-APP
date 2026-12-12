@@ -7,6 +7,7 @@ final class AlbaImportController {
         this.activity = activity;
     }
     private android.net.Uri albaModelUri;
+    volatile String importState="";
     void pickAlba(int request){
         android.content.Intent i=new android.content.Intent(android.content.Intent.ACTION_OPEN_DOCUMENT);
         i.addCategory(android.content.Intent.CATEGORY_OPENABLE);
@@ -27,11 +28,13 @@ final class AlbaImportController {
         android.net.Uri model=albaModelUri,config=data.getData();
         albaModelUri=null;
         if(model==null)return;
+        importState="Installing";
         new Thread(()->{
             String message;try{
                 new AlbaModelStore(activity).importFiles(model,config);message="Alba files imported; initializing voice";}
             catch(Exception e){
                 message="Alba import failed: "+e.getMessage();}
+            importState=message.startsWith("Alba import failed")?"Error":"";
             final String status=message;activity.runOnUiThread(()->{
                 if(!activity.isFinishing()&&!activity.isDestroyed()){
                     android.widget.Toast.makeText(activity,status,android.widget.Toast.LENGTH_LONG).show();Brain brain = brainSupplier.get();if(status.startsWith("Alba files imported")&&brain!=null&&brain.voice instanceof AlbaSophieVoice)((AlbaSophieVoice)brain.voice).reloadVoice();}
