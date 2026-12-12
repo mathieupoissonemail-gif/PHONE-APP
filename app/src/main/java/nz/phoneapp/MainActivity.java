@@ -545,9 +545,10 @@ public class MainActivity extends Activity {
         }
         );
         portrait.setClipToOutline(true);
-        LinearLayout.LayoutParams portraitParams=new LinearLayout.LayoutParams(inset*3,inset*3);
-        portraitParams.setMargins(0,0,inset/2,0);
-        header.addView(portrait,portraitParams);
+        int avatarSize=(int)(64*getResources().getDisplayMetrics().density+.5f);
+        LinearLayout.LayoutParams portraitParams=new LinearLayout.LayoutParams(avatarSize,avatarSize);
+        portraitParams.gravity=android.view.Gravity.START;
+        portraitParams.setMargins(0,0,0,4);
         TextView label=new TextView(this);
         label.setText("Conversation");
         label.setTextColor(ICE_BLUE);
@@ -622,6 +623,7 @@ public class MainActivity extends Activity {
         brain.send.setGravity(android.view.Gravity.CENTER);
         brain.send.setIncludeFontPadding(false);
         composer.addView(brain.send,new LinearLayout.LayoutParams(inset*3,inset*2));
+        conversation.addView(portrait,portraitParams);
         conversation.addView(composer);
         chat.setOnClickListener(v->{
             conversation.setVisibility(android.view.View.VISIBLE);chat.setVisibility(android.view.View.GONE);}
