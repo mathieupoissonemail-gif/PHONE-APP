@@ -36,6 +36,15 @@ jobs:
             git tag "$tag" "$GITHUB_SHA"
             git push origin "refs/tags/$tag"
           fi
+          stage="$(sed -n 's/^PRIME-CHECKPOINT: \(v[0-9]*\.[0-9]*\.[0-9]*-[PRIME]\)$/\1/p' START-HERE.md | tail -n 1)"
+          if [[ -n "$stage" ]]; then
+            if git ls-remote --exit-code --tags origin "refs/tags/$stage" >/dev/null; then
+              echo "Existing stage checkpoint preserved: $stage"
+            else
+              git tag "$stage" "$GITHUB_SHA"
+              git push origin "refs/tags/$stage"
+            fi
+          fi
           sha256sum "${files[@]}" > documentation-sha256.txt
           tar -czf documentation.tar.gz "${files[@]}" documentation-sha256.txt
           echo "Permanent checkpoint: $tag" >> "$GITHUB_STEP_SUMMARY"
