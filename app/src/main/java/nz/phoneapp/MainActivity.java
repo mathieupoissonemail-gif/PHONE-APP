@@ -595,28 +595,34 @@ public class MainActivity extends Activity {
         LinearLayout quickControls=new LinearLayout(this);
         quickControls.setOrientation(0);
         screen.addView(quickControls,1);
-        Button[] compact=new Button[4];
-        String[] labels={"Brain","Voice","Language","Clear Brain"};
+        Button[] compact=new Button[5];
+        TextView[] badges=new TextView[5];
+        String[] labels={"AI Brain","Groq Brain","Voice","Language","Clear Brain"};
         
-        int[] fallbackIcons={android.R.drawable.ic_menu_manage,android.R.drawable.ic_btn_speak_now,android.R.drawable.ic_menu_agenda,android.R.drawable.ic_menu_delete};
-        Button[] actions={brain.pick,importAlba,brain.importSpeech,brain.clearMemory};
-        for(int k=0;k<4;k++){
+        int[] fallbackIcons={android.R.drawable.ic_menu_manage,android.R.drawable.ic_menu_upload,android.R.drawable.ic_btn_speak_now,android.R.drawable.ic_menu_agenda,android.R.drawable.ic_menu_delete};
+        Button[] actions={brain.pick,brain.onlineSetup,importAlba,brain.importSpeech,brain.clearMemory};
+        for(int k=0;k<5;k++){
             final Button action=actions[k];
             Button b=new Button(this);compact[k]=b;b.setText(labels[k]);b.setAllCaps(false);
             b.setTextSize(12);
             android.graphics.drawable.Drawable icon=getDrawable(fallbackIcons[k]);
             if(icon!=null){int size=(int)(28*getResources().getDisplayMetrics().density);icon.setBounds(0,0,size,size);b.setCompoundDrawables(null,icon,null,null);}
             b.setMinWidth(0);b.setMinimumWidth(0);b.setPadding(0,0,0,0);
-            quickControls.addView(b,new LinearLayout.LayoutParams(0,(int)(72*getResources().getDisplayMetrics().density),1));
+            LinearLayout tile=new LinearLayout(this);tile.setOrientation(1);tile.setGravity(android.view.Gravity.CENTER);
+            quickControls.addView(tile,new LinearLayout.LayoutParams(0,-2,1));
+            tile.addView(b,new LinearLayout.LayoutParams(-1,(int)(72*getResources().getDisplayMetrics().density)));
+            TextView badge=new TextView(this);badges[k]=badge;badge.setTextSize(9);badge.setGravity(android.view.Gravity.CENTER);tile.addView(badge,new LinearLayout.LayoutParams(-1,-2));
             b.setOnClickListener(v->{if(action.isEnabled())action.performClick();});
             action.setVisibility(android.view.View.GONE);
         }
-        compact[3].setContentDescription("Clear saved conversations");
+        compact[4].setContentDescription("Clear saved conversations");
+        TextView legend=new TextView(this);legend.setText("● Installed   ● Installing   ● Not installed   ● Error");legend.setTextSize(10);legend.setGravity(android.view.Gravity.CENTER);screen.addView(legend,2);
         albaStatus.post(new Runnable(){
             public void run(){
                 if(isFinishing()||isDestroyed())return;if(brain.voice instanceof AlbaSophieVoice){
                     AlbaSophieVoice v=(AlbaSophieVoice)brain.voice;boolean installed=new AlbaModelStore(MainActivity.this).installed();boolean played=installed&&v.status().equals("Alba playback completed");albaStatus.setText((installed?"✓ Alba files installed":"○ Alba not installed")+" — "+(played?"✓ Voice playback verified":v.status()));albaStatus.setTextColor(played?0xFF55CC77:installed?0xFFFFCC66:0xFFBBBBBB);}
-                String modelPath=getPreferences(0).getString("brainPath","");boolean brainInstalled=!modelPath.isEmpty()&&new java.io.File(modelPath).isFile();boolean speechInstalled=new java.io.File(getFilesDir(),"vosk-en/am/final.mdl").isFile()&&new java.io.File(getFilesDir(),"vosk-en/conf/model.conf").isFile();brainReady.setText(brainInstalled?"✓ Offline brain file installed":"○ Offline brain not installed");brainReady.setTextColor(brainInstalled?0xFF55CC77:0xFFBBBBBB);voskReady.setText(speechInstalled?"✓ Vosk speech files installed":"○ Vosk speech not installed");voskReady.setTextColor(speechInstalled?0xFF55CC77:0xFFBBBBBB);compact[0].setTextColor(brainInstalled?0xFF55CC77:0xFFBBBBBB);compact[1].setTextColor(new AlbaModelStore(MainActivity.this).installed()?0xFF55CC77:0xFFBBBBBB);compact[2].setTextColor(speechInstalled?0xFF55CC77:0xFFBBBBBB);compact[3].setEnabled(brain.clearMemory.isEnabled());albaStatus.postDelayed(this,1000);}
+                String modelPath=getPreferences(0).getString("brainPath","");boolean brainInstalled=!modelPath.isEmpty()&&new java.io.File(modelPath).isFile();boolean speechInstalled=new java.io.File(getFilesDir(),"vosk-en/am/final.mdl").isFile()&&new java.io.File(getFilesDir(),"vosk-en/conf/model.conf").isFile();brainReady.setText(brainInstalled?"✓ Offline brain file installed":"○ Offline brain not installed");brainReady.setTextColor(brainInstalled?0xFF55CC77:0xFFBBBBBB);voskReady.setText(speechInstalled?"✓ Vosk speech files installed":"○ Vosk speech not installed");voskReady.setTextColor(speechInstalled?0xFF55CC77:0xFFBBBBBB);boolean[] installed={brainInstalled,!brain.groqKey.isEmpty(),new AlbaModelStore(MainActivity.this).installed(),speechInstalled,true};
+                for(int k=0;k<5;k++){int color=installed[k]?0xFF55CC77:0xFFBBBBBB;badges[k].setText(k==4?"Available":k==1?(installed[k]?"Configured":"Not configured"):(installed[k]?"Installed":"Not installed"));badges[k].setTextColor(k==4?0xFFBBBBBB:color);compact[k].setEnabled(actions[k].isEnabled());}albaStatus.postDelayed(this,1000);}
         }
         );
         TextView transcript=new TextView(this);
