@@ -230,3 +230,6 @@ Exact draft commit 77298b5b run 48975534148 completed compile, signing v2/v3, ar
 
 ### M24 compatibility verified
 Independent run 48975835926 completed successfully: downloaded exact V23 and V24 APKs, verified V24 SHA256, matching signing certificate and package nz.phoneapp, versionCode 118001/versionName 1.0.24, manifest commit. User offered direct archived APK for in-place installation. M24 70%; phone update and memory retention tests pending.
+
+### V24 phone test — user report
+Development channel visible after in-place V24 installation. APP-002 remains critical: when Sophie starts responding to speech, activity leaves foreground; user must reopen it. APP-001 remains critical: Sophie mute; text interaction also appears nonfunctional. Alba suspected by user, not confirmed. Record separately from update-only scope; no voice/text fixes authorized in V24. Memory retention not yet confirmed because conversation interaction is blocked. Actual development-to-development installation still unverified. M24 remains 70%.
