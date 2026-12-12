@@ -597,16 +597,14 @@ public class MainActivity extends Activity {
         screen.addView(quickControls,1);
         Button[] compact=new Button[4];
         String[] labels={"Brain","Voice","Language","Clear Brain"};
-        String[] iconFiles={"icon_brain.png","icon_voice.png","icon_language.png","icon_clear_brain.png"};
+        
         int[] fallbackIcons={android.R.drawable.ic_menu_manage,android.R.drawable.ic_btn_speak_now,android.R.drawable.ic_menu_agenda,android.R.drawable.ic_menu_delete};
         Button[] actions={brain.pick,importAlba,brain.importSpeech,brain.clearMemory};
         for(int k=0;k<4;k++){
             final Button action=actions[k];
             Button b=new Button(this);compact[k]=b;b.setText(labels[k]);b.setAllCaps(false);
             b.setTextSize(12);
-            android.graphics.drawable.Drawable icon=null;
-            try(java.io.InputStream in=artworkController.openArtwork(iconFiles[k])){icon=android.graphics.drawable.Drawable.createFromStream(in,null);}catch(java.io.IOException ignored){}
-            if(icon==null)icon=getDrawable(fallbackIcons[k]);
+            android.graphics.drawable.Drawable icon=getDrawable(fallbackIcons[k]);
             if(icon!=null){int size=(int)(28*getResources().getDisplayMetrics().density);icon.setBounds(0,0,size,size);b.setCompoundDrawables(null,icon,null,null);}
             b.setMinWidth(0);b.setMinimumWidth(0);b.setPadding(0,0,0,0);
             quickControls.addView(b,new LinearLayout.LayoutParams(0,(int)(72*getResources().getDisplayMetrics().density),1));
