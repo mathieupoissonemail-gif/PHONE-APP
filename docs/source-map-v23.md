@@ -11,7 +11,7 @@ Draft 1.0.23 (34), based on V22. Java package remains nz.phoneapp.
 | Alba import | AlbaImportController.java |
 | Voice output | SophieVoice.java |
 | Offline recognition | VoskInput.java |
-| Memory | ConversationMemory.java, SophieMemory.java |
+| Memory | ConversationMemory.java (legacy SophieMemory archived in quarantine/v23) |
 | Theme storage | ThemeStore.java |
 | Theme styling and icons | ThemeStyling.java |
 | Theme sound and startup | ThemePresentation.java |
