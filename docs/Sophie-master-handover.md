@@ -218,3 +218,6 @@ Readback confirmed exact workflow path, attempt/code formula, digest, package id
 
 ### I24 installation audit checkpoint
 Readback confirms both paths share BUSY and pending Android session guard, verify APK digest, package, signer and version, and use in-place PackageInstaller sessions. No data clearing in update paths inspected. Found reconnect callback bypassed cooldown; corrected and added final channel/version check immediately before development session commit. Device retention test remains M24. Version allocation ordering and stale branch eligibility still require inspection. I24 estimated 85%.
+
+### I24 outdated build eligibility
+Development updater now rejects semantic version downgrades even if CI versionCode is higher, requires draft branch version to match manifest versionName, and repeats semantic check at download start. Same-version newer test builds remain eligible. Remaining stable ordering, stale same-version commit ancestry and readback; estimated I24 90%. No device testing yet.
