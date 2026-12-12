@@ -40,3 +40,6 @@ Baseline eae3f27fe562b6993e8403a6119c08e2b317943e. P26 initial inventory; purpos
 
 ## Audit gates
 Record exact callers, dependencies, resource references, data impact and regression tests before changing each component. Measure APK size against V25 47,216,385 bytes; runtime measurements pending.
+
+## P26 verified dependency findings
+MainActivity.java: navigation and gallery at lines 221–346; history populated at 766 by DevelopmentHistory.populate; home transcript uses Brain.memory.history at 605. ThemeGallery.install and ThemeDownloadController use online/import Button enabled state as mutual exclusion; replace with shared operation state before removing controls. Brain.clearMemory lines 141–175 clears saved conversations only, not model; retain confirmation and busy guard (502). MainActivity status polling 599, avatar 668, slideshow 697; lifecycle cleanup 775 onward. ThemeGallery caches ZIP by SHA without aggregate eviction; preserve offline installed themes and active operations. Remaining per-class dependency verification pending.
