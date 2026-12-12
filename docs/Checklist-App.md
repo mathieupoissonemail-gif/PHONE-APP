@@ -30,3 +30,6 @@ Stable size/SHA-256 enforcement f83a53f1; development eligibility requires exact
 
 ### Storage policy correction — user instruction
 GitHub is the authoritative storage for source, documentation, build archives and all theme/artwork assets. Google Drive is no longer used; remove Drive backup/readback as a PRIME gate. Existing Drive references in source/workflows are migration defects, not approved dependencies. P24 independent GitHub APK archive readback remains outstanding. Inspect and migrate legacy artwork URLs to verified GitHub assets, preserving artwork and checksums; do not claim migration complete until verified.
+
+### P24 complete / I24 started
+Independent archive readback run 48973516353 succeeded, including download, SHA-256 and size checks. P24 100%; R24 implementation complete; I24 initial review underway. Audit findings: legacy Drive artwork URLs must migrate to verified artwork-library ZIPs; candidate discovery pagination/API rate limits and exact workflow path; installer lock released before Android confirmation; stable asset URL exactness; build numbering rerun ordering. Resolve and re-review before M. No phone tests in I.
