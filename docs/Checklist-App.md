@@ -180,3 +180,5 @@ P26 archive run 49037330685 and R/I source archive run 49039295937 passed. Owner
 
 ### Future enhancement (candidate V27)
 Owner requests separate permanent compact settings icons for offline local AI brain and online Groq brain, independent of themes. Proposed: respective settings actions and distinct installed/configured/connectivity status; verify existing provider wiring before implementation. Do not change current V26 build.
+
+- [ ] V27: implement owner-approved five-control concept, saved at artwork/concepts/V27-settings-preview.svg. Permanent icons, green ready / amber attention / grey unavailable; status examples are illustrative. Keep V26 unchanged.
