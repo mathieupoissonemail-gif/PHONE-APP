@@ -101,3 +101,7 @@ R25 tag verified at 4b7ad5eb0fdb9b323406507027e95ee81d54676a. Compared V24 basel
 
 ### R25 reopened — approved visual corrections
 P25 remains complete; R25 is incomplete and I25 requires repeat inspection. Preserve all existing immutable checkpoints and draft work. R25-07: expand title artwork to available width, preserve aspect ratio, remove duplicate subtitle where artwork contains it. R25-08: enumerate active theme manifest backgrounds, rotate every 10 seconds with one-second crossfade, pause while not visible/foreground, retain safe fallback and support future compatible themes. No unrelated changes. Next: implement on draft-v1.0.25, re-inspect, then M25 build and device verification. No publication authorized. Previous I25 checkpoint remains historical, not current approval.
+
+
+### R25 visual corrections implemented
+Commit 000a5d3a01b989b6d09e8283bc4d0e45d00b0b77 on draft-v1.0.25 implements R25-07 proportional full-width logo and existing subtitle visibility guard, and R25-08 active manifest background enumeration, sequential 10-second rotation, one-second crossfade, visibility/focus gating and bundled fallback. R25 implementation committed; readback, lifecycle/decoder review, checkpoint archival and repeat I25 inspection pending. No compilation, device test or publication claimed.
