@@ -186,3 +186,6 @@ Owner requests separate permanent compact settings icons for offline local AI br
 
 ### M26 owner device test
 Owner screenshot confirms installed version 1.0.26 and successful update; owner confirms launcher icon and compact settings buttons working. Exact installed versionCode not independently verified. Remaining device checks: title/slideshow, avatar, theme switching/tools, History removal and memory retention, offline/Groq/Alba, stability. Await owner results before promotion.
+
+## Proposed V27 — communication recovery (pre-P27)
+Owner reports microphone and speech recognition working, but app disappears into background at attempted spoken response and no speech is heard. Suspected regression around Alba integration; cause unverified. Sole V27 goal: restore reliable communication. Diagnose activity/process exit and native/audio logs; compare prior working voice path; repair Alba and safe fallback; verify offline and Groq replies, continuous conversation, and avatar listening/thinking/speaking synchronization. Preserve V26 visual design, memory, models and signing. No unrelated features. Do not create or implement V27 draft until V26 accepted and PRIME baseline verified.
