@@ -28,4 +28,20 @@ final class ThemeDownloadController {
   android.net.Uri uri=data.getData();importThemeButton.setEnabled(false);onlineThemeButton.setEnabled(false);themeStatusView.setText("Validating theme...");
   new Thread(()->{String message;boolean success=false;try(java.io.InputStream in=activity.getContentResolver().openInputStream(uri)){if(in==null)throw new java.io.IOException("Cannot open ZIP");new ThemeStore(activity).install(in);message="Theme installed. Available offline.";success=true;}catch(Exception e){message="Theme installation failed: "+e.getMessage();}final String status=message;final boolean installed=success;activity.runOnUiThread(()->{if(activity.isFinishing()||activity.isDestroyed())return;importThemeButton.setEnabled(true);onlineThemeButton.setEnabled(true);themeStatusView.setText(status);refreshThemeName.run();if(installed){onInstalled.run();}});},"theme-install").start();
  }
+
+ void applyGalleryV2(Button onlineThemeButton, Button importThemeButton, TextView themeStatusView){
+  onlineThemeButton.setEnabled(false);importThemeButton.setEnabled(false);themeStatusView.setText("Preparing Neon theme...");
+  new Thread(()->{String error=null;java.io.File cache=new java.io.File(activity.getFilesDir(),"gallery-neon-r22.zip"),temp=null;java.net.HttpURLConnection conn=null;
+   try{java.io.File source=cache;if(!cache.isFile()){
+    temp=java.io.File.createTempFile("gallery-v2-", ".zip",activity.getFilesDir());source=temp;
+    conn=(java.net.HttpURLConnection)new java.net.URL("https://drive.google.com/uc?export=download&id=16Xu5_JtUSHz_GF593US9q0xcPTHSfmer").openConnection();conn.setConnectTimeout(15000);conn.setReadTimeout(30000);
+    try(java.io.InputStream in=conn.getInputStream();java.io.OutputStream out=new java.io.FileOutputStream(temp)){byte[] b=new byte[32768];long size=0;int n;while((n=in.read(b))!=-1){if((size+=n)>110L*1024*1024)throw new java.io.IOException("ZIP too large");out.write(b,0,n);}}
+   }
+   ThemeStore store=new ThemeStore(activity);try(java.io.InputStream in=new java.io.FileInputStream(source)){store.install(in);}
+   if(temp!=null)java.nio.file.Files.move(temp.toPath(),cache.toPath(),java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+ 
+   }catch(Exception e){error=e.getMessage();}finally{if(conn!=null)conn.disconnect();if(temp!=null)temp.delete();}
+   final String failure=error;activity.runOnUiThread(()->{if(activity.isFinishing()||activity.isDestroyed())return;onlineThemeButton.setEnabled(true);importThemeButton.setEnabled(true);if(failure==null){activity.getSharedPreferences("theme_visuals",Activity.MODE_PRIVATE).edit().remove("waveStyle").apply();activity.recreate();}else themeStatusView.setText("Neon installation failed: "+failure);});
+  },"gallery-v2").start();
+ }
 }
