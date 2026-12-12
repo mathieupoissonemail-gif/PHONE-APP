@@ -4,7 +4,7 @@
  <uses-permission android:name="android.permission.RECORD_AUDIO"/>
  <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES"/>
  <queries><intent><action android:name="android.intent.action.TTS_SERVICE"/></intent><intent><action android:name="android.speech.RecognitionService"/></intent></queries>
- <application android:label="Phone App" android:theme="@android:style/Theme.Material.Light.NoActionBar">
+ <application android:label="Sophie" android:theme="@android:style/Theme.Material.Light.NoActionBar">
   <receiver android:name=".MainActivity$InstallReceiver" android:exported="false"/>
   <activity android:name=".MainActivity" android:exported="true">
    <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
