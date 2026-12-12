@@ -605,9 +605,13 @@ public class MainActivity extends Activity {
         for(int k=0;k<5;k++){
             final Button action=actions[k];
             Button b=new Button(this);compact[k]=b;b.setText(labels[k]);b.setAllCaps(false);
-            b.setTextSize(12);
-            android.graphics.drawable.Drawable icon=getDrawable(fallbackIcons[k]);
-            if(icon!=null){int size=(int)(28*getResources().getDisplayMetrics().density);icon.setBounds(0,0,size,size);b.setCompoundDrawables(null,icon,null,null);}
+            b.setTextSize(11);
+            b.setTextColor(0xFFFFFFFF);b.setBackgroundColor(0xFF101B2D);
+            String[] artNames={"brain","groq","voice","language","clear_brain"};
+            android.graphics.drawable.Drawable icon=null;
+            try(java.io.InputStream in=getAssets().open("settings/icon_"+artNames[k]+".png")){icon=android.graphics.drawable.Drawable.createFromStream(in,null);}catch(java.io.IOException ignored){}
+            if(icon==null)icon=getDrawable(fallbackIcons[k]);
+            if(icon!=null){int size=(int)(42*getResources().getDisplayMetrics().density);icon.setBounds(0,0,size,size);b.setCompoundDrawables(null,icon,null,null);}
             b.setMinWidth(0);b.setMinimumWidth(0);b.setPadding(0,0,0,0);
             LinearLayout tile=new LinearLayout(this);tile.setOrientation(1);tile.setGravity(android.view.Gravity.CENTER);
             quickControls.addView(tile,new LinearLayout.LayoutParams(0,-2,1));
