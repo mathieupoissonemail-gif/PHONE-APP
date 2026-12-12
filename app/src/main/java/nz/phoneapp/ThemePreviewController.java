@@ -14,7 +14,13 @@ final class ThemePreviewController {
             java.io.File cache=new java.io.File(activity.getFilesDir(),"preview-"+digest+".png");
             java.net.HttpURLConnection conn=null;
             try{
-                if(cache.isFile())bitmap=android.graphics.BitmapFactory.decodeFile(cache.getPath());
+                ThemeStore store=new ThemeStore(activity);
+                try{
+                    String active=store.manifest().optString("name","").toLowerCase(java.util.Locale.ROOT);
+                    java.io.File local=store.asset("preview");
+                    if(local!=null&&active.contains(theme.toLowerCase(java.util.Locale.ROOT)))bitmap=android.graphics.BitmapFactory.decodeFile(local.getPath());
+                }catch(Exception ignored){}
+                if(bitmap==null&&cache.isFile())bitmap=android.graphics.BitmapFactory.decodeFile(cache.getPath());
                 if(bitmap==null){
                     conn=(java.net.HttpURLConnection)new java.net.URL("https://raw.githubusercontent.com/mathieupoissonemail-gif/PHONE-APP/cbb47a928ac3a0a1dd3e44cc8511e4deb06860b9/themes/"+theme+"-Theme.zip").openConnection();
                     conn.setConnectTimeout(15000);conn.setReadTimeout(30000);
