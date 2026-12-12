@@ -59,3 +59,6 @@ Owner reconfirmed original Sophie Settings screenshot (2026-12-13): dark navy ro
 Owner reports title/spacing, main background and avatar working correctly on V26. Exact installed build code not supplied. Remaining: corrected five-control Settings panel with original permanent neon artwork and live status pills/legend; launcher icon/name; offline brain, Groq, voice and language controls; Clear Brain confirmation (cancel to preserve memory); theme tools and switching; home conversation history, updater and data preservation. Rebuild requested after Settings corrections; publication not authorized.
 
 Owner confirms Android launcher icon and theme switching/restoration working. Brain tests deferred by owner, not passed. Five-button panel cannot be accepted until corrected build. Proceed with existing Settings corrections and rebuild; no publication.
+
+## I26 targeted correction inspection
+Uploaded five-icon ZIP blob 0beffb10f2ffe28ceb487bcd0ac6d462feea94b3 (207126 bytes). Gradle extraction 0d95fbbb and permanent asset loading d672b606 inspected. Five action mappings and legend present. Individual badges do not yet implement actual installing/error states; header/separators and visual parity not established. Automatic build 49041987614 in progress at inspection. I26 remains open; no publication.
