@@ -1,0 +1,23 @@
+name: P26 planning checkpoint
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  archive:
+    if: github.ref == 'refs/heads/draft-v1.0.26'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify approved artwork
+        run: |
+          echo '296bbe6ca6450a7b11be378cde3fc878c62377a86c9a5c5a1d27f6674465fee7  artwork/launcher/Sophie-V26-Launcher-Approved.png' | sha256sum -c -
+          test -f docs/Code-Index.md
+          test -f docs/Quarantine-Index.md
+          test -f docs/P26-Change-Register.md
+      - name: Archive exact planning commit
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git tag -a "checkpoint-p26-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" "$GITHUB_SHA" -m "P26 planning archive"
+          git push origin "refs/tags/checkpoint-p26-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
