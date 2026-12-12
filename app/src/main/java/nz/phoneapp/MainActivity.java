@@ -547,7 +547,7 @@ public class MainActivity extends Activity {
         int avatarSize=(int)(64*getResources().getDisplayMetrics().density+.5f);
         LinearLayout.LayoutParams portraitParams=new LinearLayout.LayoutParams(avatarSize,avatarSize);
         portraitParams.gravity=android.view.Gravity.START;
-        portraitParams.setMargins(0,0,0,4);
+        portraitParams.setMargins(inset,0,0,4);
         TextView label=new TextView(this);
         label.setText("Conversation");
         label.setTextColor(ICE_BLUE);
@@ -573,6 +573,7 @@ public class MainActivity extends Activity {
         conversation.addView(scroll,new LinearLayout.LayoutParams(-1,0,1));
         LinearLayout.LayoutParams overlayParams=new LinearLayout.LayoutParams(-1,0,1f);
         overlayParams.setMargins(inset,4,inset,4);
+        home.addView(portrait,portraitParams);
         home.addView(conversation,overlayParams);
         conversation.setVisibility(android.view.View.VISIBLE);
         chat.setVisibility(android.view.View.GONE);
@@ -624,13 +625,12 @@ public class MainActivity extends Activity {
         brain.send.setIncludeFontPadding(false);
         brain.send.setTextSize(22);
         composer.addView(brain.send,new LinearLayout.LayoutParams((int)(48*getResources().getDisplayMetrics().density+.5f),(int)(48*getResources().getDisplayMetrics().density+.5f)));
-        conversation.addView(portrait,portraitParams);
         conversation.addView(composer);
         chat.setOnClickListener(v->{
-            conversation.setVisibility(android.view.View.VISIBLE);chat.setVisibility(android.view.View.GONE);}
+            conversation.setVisibility(android.view.View.VISIBLE);portrait.setVisibility(android.view.View.VISIBLE);chat.setVisibility(android.view.View.GONE);}
         );
         close.setOnClickListener(v->{
-            conversation.setVisibility(android.view.View.GONE);chat.setVisibility(android.view.View.VISIBLE);((android.view.inputmethod.InputMethodManager)getSystemService(INPUT_METHOD_SERVICE)).hideSoftInputFromWindow(brain.question.getWindowToken(),0);}
+            conversation.setVisibility(android.view.View.GONE);portrait.setVisibility(android.view.View.GONE);chat.setVisibility(android.view.View.VISIBLE);((android.view.inputmethod.InputMethodManager)getSystemService(INPUT_METHOD_SERVICE)).hideSoftInputFromWindow(brain.question.getWindowToken(),0);}
         );
         waveform.state=()->brain.waveformState();
         waveform.audio=()->brain.voice.amplitude();
