@@ -13,8 +13,8 @@ android {
   applicationId = "nz.phoneapp"
   minSdk = 26
   targetSdk = 34
-  versionCode = 36
-  versionName = "1.0.24"
+  versionCode = 37
+  versionName = "1.0.25"
   ndk { abiFilters += "arm64-v8a" }
  }
  externalNativeBuild { cmake { path = file("src/main/cpp/CMakeLists.txt"); version = "3.22.1" } }
@@ -93,6 +93,18 @@ val fetchR22Branding = tasks.register("fetchR22Branding") {
   ZipFile(archive).use { zip ->
    val entry = requireNotNull(zip.getEntry("branding/title-picture.jpg")) { "Missing approved title artwork" }
    zip.getInputStream(entry).use { input -> target.outputStream().use { input.copyTo(it) } }
+   val preview = zip.entries().asSequence().firstOrNull { !it.isDirectory && it.name.contains("preview", ignoreCase = true) && it.name.lowercase().matches(Regex(".*\\.(jpg|jpeg|png)")) }
+   requireNotNull(preview) { "Missing Neon preview" }
+   val image = zip.getInputStream(preview).use { javax.imageio.ImageIO.read(it) }
+   requireNotNull(image) { "Invalid Neon preview" }
+   val h = minOf(image.height, image.width * 2)
+   val w = h / 2
+   val cropped = image.getSubimage((image.width-w)/2,(image.height-h)/2,w,h)
+   val rgb = java.awt.image.BufferedImage(w,h,java.awt.image.BufferedImage.TYPE_INT_RGB)
+   val graphics = rgb.createGraphics()
+   graphics.drawImage(cropped,0,0,null)
+   graphics.dispose()
+   javax.imageio.ImageIO.write(rgb,"jpg",File(target.parentFile,"gallery-neon-preview.jpg"))
   }
  }
 }
