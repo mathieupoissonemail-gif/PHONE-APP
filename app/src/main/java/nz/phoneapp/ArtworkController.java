@@ -9,7 +9,7 @@ final class ArtworkController {
         this.activity = activity;
     }
     java.io.InputStream openArtwork(String name)throws java.io.IOException{
-        String key=name.equals("sophie-title.jpg")?"title":name.equals("sophie-v15-portrait.jpg")?"portrait":name.startsWith("sophie-face-")?"avatar."+name.substring(12,name.length()-4):name.startsWith("sophie-scene-")?"background."+name.substring(13,name.length()-4):name;
+        String key=name.equals("sophie-title.jpg")?"title":name.equals("sophie-v15-portrait.jpg")?"portrait":name.startsWith("sophie-face-")?"avatar."+name.substring(12,name.length()-4):name.startsWith("sophie-scene-")?"background."+name.substring(13,name.length()-4):name.startsWith("icon_")&&name.endsWith(".png")?"icon."+name.substring(5,name.length()-4):name;
         java.io.File themed=new ThemeStore(activity).asset(key);
         if(themed==null&&key.equals("portrait"))themed=new ThemeStore(activity).asset("avatar.calm");
         if(themed!=null)return new java.io.FileInputStream(themed);
