@@ -773,6 +773,7 @@ public class MainActivity extends Activity {
         if(savedState==null)themePresentation.showThemeStartup();
     }
     @Override protected void onDestroy(){
+        if(dynamicGallery!=null)dynamicGallery.close();
         themePresentation.close();
         if(brain!=null)brain.close();
         super.onDestroy();
