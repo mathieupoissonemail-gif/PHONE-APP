@@ -1,6 +1,9 @@
 name: P26 planning checkpoint
 on:
   workflow_dispatch:
+  push:
+    branches: [draft-v1.0.26]
+    paths: [docs/P26-Completion.md]
 permissions:
   contents: write
 jobs:
