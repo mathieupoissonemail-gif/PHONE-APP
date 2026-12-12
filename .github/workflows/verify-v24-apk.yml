@@ -1,0 +1,31 @@
+name: Verify V24 against installed baseline
+on:
+  push:
+    branches: [project-docs]
+    paths: ['.github/workflows/verify-v24-apk.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download exact APKs and compare signing identities
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir old new
+          gh release download build-34 --repo "$GITHUB_REPOSITORY" --pattern phone-app.apk --dir old
+          gh release download source-run-48975534148-1 --repo "$GITHUB_REPOSITORY" --pattern phone-app.apk --pattern phone-app.apk.sha256 --pattern build-manifest.json --dir new
+          (cd new && sha256sum -c phone-app.apk.sha256)
+          echo '9de9efea0f722c6531da8aff8db5e4e16853dfe0a9fac255e33613d230b59b25  new/phone-app.apk' | sha256sum -c -
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "build-tools;35.0.0"
+          signer="$ANDROID_HOME/build-tools/35.0.0/apksigner"
+          for d in old new; do
+            "$signer" verify --print-certs "$d/phone-app.apk" | tee "$d/cert.txt"
+            "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$d/phone-app.apk" | grep '^package:' | tee "$d/package.txt"
+          done
+          diff <(grep 'certificate SHA-256 digest:' old/cert.txt) <(grep 'certificate SHA-256 digest:' new/cert.txt)
+          grep "name='nz.phoneapp' versionCode='118001' versionName='1.0.24'" new/package.txt
+          grep "name='nz.phoneapp'" old/package.txt
+          jq -e '.versionCode == 118001 and .commit == "77298b5b76a3c39c0f65fa159c1c5124103d7592" and .sha256 == "9de9efea0f722c6531da8aff8db5e4e16853dfe0a9fac255e33613d230b59b25"' new/build-manifest.json
