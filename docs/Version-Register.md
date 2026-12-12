@@ -128,3 +128,7 @@ V25 Standard theme replacement checkpoint: user supplied revised ZIP with close/
 
 ### R25 / I25 dynamic gallery amendment
 User approved discovery of all current and future compatible theme ZIPs. Three remote ZIP entries verified, New standard 4008378 bytes; internal validation pending. Draft commits 9708154f and f4269ffd implement dynamic catalog/cards, cached packages, Git blob identity and existing ThemeStore install. I25 lifecycle corrections 8a89826c and 075e2dad stop preview executor on activity destruction. Remaining inspection: cache growth, API directory limits, offline behavior, package contents and exact checkpoint archival. No build or publication yet. Preserve prior checkpoints.
+
+
+### V26 — planned only (after V25 acceptance)
+User objective: remove everything unnecessary from the app. Audit dead/duplicate code, unused dependencies and assets, redundant caches, timers and background tasks; measure APK size, startup, RAM and responsiveness before/after. Preserve working functionality, user data, voice/AI, themes and updater. No speculative deletion; verify references and regression tests. PRIME: create dedicated V26 draft from verified accepted V25 baseline before implementation; retain prior builds. No V26 implementation or branch creation yet.
