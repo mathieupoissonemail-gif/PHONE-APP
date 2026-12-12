@@ -412,7 +412,7 @@ public class MainActivity extends Activity {
                     String url = null; long expectedSize=-1; String expectedDigest="";
                     for(int i=0;i<assets.length();i++){
                         org.json.JSONObject a=assets.getJSONObject(i);if(a.getString("name").equals("phone-app.apk")) {url=a.getString("browser_download_url");expectedSize=a.optLong("size",-1);expectedDigest=a.optString("digest","");}}
-                    if(url==null || !url.startsWith("https://github.com/mathieupoissonemail-gif/PHONE-APP/releases/download/")) throw new java.io.IOException("Update asset unavailable");
+                    if(url==null || !url.equals("https://github.com/mathieupoissonemail-gif/PHONE-APP/releases/download/"+tag+"/phone-app.apk")) throw new java.io.IOException("Update asset unavailable");
                     if(expectedSize<=0||expectedSize>200L*1024*1024||!expectedDigest.matches("sha256:[0-9a-f]{64}"))throw new java.io.IOException("Missing stable APK integrity metadata");
                     java.security.MessageDigest digest=java.security.MessageDigest.getInstance("SHA-256");
                     runOnUiThread(() -> status.setText("Downloading update..."));
