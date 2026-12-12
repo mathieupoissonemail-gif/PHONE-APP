@@ -45,3 +45,9 @@ P26 planning checkpoint run 49037330685 succeeded at 36bb60b5371e22bb14531623bec
 
 ## M26 owner clarification
 Four compact settings icons are permanent app resources, not theme assets. Android built-in drawable icons are the initial permanent set; custom artwork can replace them centrally if supplied. Missing theme ZIP icons no longer block V26. Status colors and handlers retained.
+
+## M26 phone testing feedback — corrections required before acceptance
+- Add fifth permanent Groq online brain icon, separate from offline AI Brain, using existing online setup handler; show connection readiness rather than local model installation.
+- Replace temporary Android icon artwork with approved neon preview artwork, independent of theme packages. Retain offline fallback.
+- Restore per-control status badges and visible legend: green Installed, amber Installing, grey Not installed, red Error. Clear Brain shows availability and retains confirmation. Status must reflect actual state, not decorative placeholders.
+- Device feedback: current artwork differs from preview; badges and legend missing. M26 acceptance remains open; no publication. Implement corrections, re-inspect and rebuild before device retest.
