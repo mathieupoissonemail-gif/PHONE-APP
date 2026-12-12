@@ -190,3 +190,6 @@ Readback confirms both paths share BUSY and pending Android session guard, verif
 
 ### I24 outdated build eligibility
 Development updater now rejects semantic version downgrades even if CI versionCode is higher, requires draft branch version to match manifest versionName, and repeats semantic check at download start. Same-version newer test builds remain eligible. Remaining stable ordering, stale same-version commit ancestry and readback; estimated I24 90%. No device testing yet.
+
+### I24 final source inspection
+Version ordering reviewed: shared workflow code 100000+run_number*100+attempt, attempt <100, monotonic for new runs; reruns of older runs cannot supersede a higher installed code. Both stable and development paths reject semantic downgrades. Development candidates must match current draft head at discovery, download start and immediately before installer commit (d7dfb493); stable semantic guard 77298b5b. Readback confirmed guards. Strict head policy means wait for newest commit to build rather than install stale candidate. Source inspection complete; I24 100%, M24 compilation and device retention tests pending. Artwork runtime migration remains deferred. No additional scope.
