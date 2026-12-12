@@ -34,3 +34,7 @@ Verified History tab is development history only; preserve home conversation tra
 
 - P26-02/03: compact action row committed; existing handlers and confirmation retained. Temporary glyphs and basic status colours; custom artwork and full state mapping pending.
 - P26-07: hidden slideshow polling 5s, hidden portrait polling 2s; visible intervals unchanged. Decode threading and cache limits pending.
+
+
+## R26 History quarantine completed
+DevelopmentHistory.java and development-history.md archived verbatim at quarantine/v26/DevelopmentHistory.java.txt and quarantine/v26/development-history.md; readback matched before active copies removed (fe636b97, 20423b6c). Remaining 27 Java/XML/C++ source files scanned: no references to either retired component. ConversationMemory and DevelopmentUpdates unchanged. Restore files to original paths and V25 navigation/populate wiring from eae3f27f if approved; build and test home memory and updater during M26. No device verification yet.
