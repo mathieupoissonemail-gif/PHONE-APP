@@ -676,7 +676,7 @@ public class MainActivity extends Activity {
                             old,face}
                         );transition.setCrossFadeEnabled(true);portrait.setImageDrawable(transition);transition.startTransition(900);}
                     else portrait.setImageDrawable(face);if(conversation.isShown())portrait.setVisibility(android.view.View.VISIBLE);previous=candidate;changed=now;}
-                portrait.postDelayed(this,350);}
+                portrait.postDelayed(this,portrait.isShown()&&hasWindowFocus()?350:2000);}
         }
         );
         java.util.List<String> scenes=new java.util.ArrayList<>();
@@ -705,7 +705,7 @@ public class MainActivity extends Activity {
                         }catch(java.io.IOException ignored){}
                     }
                 }
-                artwork.postDelayed(this,1000);
+                artwork.postDelayed(this,artwork.isShown()&&hasWindowFocus()?1000:5000);
             }
         },1000);
         Runnable reload=()->{
