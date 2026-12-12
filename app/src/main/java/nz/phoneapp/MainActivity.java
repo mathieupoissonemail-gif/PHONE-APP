@@ -288,7 +288,7 @@ public class MainActivity extends Activity {
   applyAccents(root);brain.userCaption.setTextColor(ICE_BLUE);brain.answer.setTextColor(0xFFE2B4FF);
   setContentView(root);if(savedState==null)themePresentation.showThemeStartup();
  }
- @Override protected void onDestroy(){if(themeSound!=null){themeSound.release();themeSound=null;}if(brain!=null)brain.close();super.onDestroy();}
+ @Override protected void onDestroy(){themePresentation.close();if(brain!=null)brain.close();super.onDestroy();}
  public static class InstallReceiver extends android.content.BroadcastReceiver {
   @Override public void onReceive(android.content.Context context,android.content.Intent intent){
    int status=intent.getIntExtra(android.content.pm.PackageInstaller.EXTRA_STATUS,-999);
