@@ -84,7 +84,8 @@ final class DevelopmentUpdates {
         if(!BUSY.compareAndSet(false,true)){status.setText("Another update operation is running. Try again shortly.");return;}
         candidate=null;check.setEnabled(false);install.setEnabled(false);status.setText("Checking signed development builds...");
         new Thread(()->{try{
-            JSONArray releases=new JSONArray(new String(read(API+"releases?per_page=30",2*1024*1024),"UTF-8"));
+            JSONArray releases=new JSONArray();
+            for(int page=1;page<=3;page++){JSONArray batch=new JSONArray(new String(read(API+"releases?per_page=30&page="+page,2*1024*1024),"UTF-8"));for(int j=0;j<batch.length();j++)releases.put(batch.getJSONObject(j));if(batch.length()<30)break;}
             JSONObject best=null;int current=installed();String cert=certificate();
             for(int i=0;i<releases.length();i++){
                 JSONObject r=releases.getJSONObject(i);String tag=r.optString("tag_name");
@@ -98,6 +99,7 @@ final class DevelopmentUpdates {
                 JSONObject m;
                 try{m=new JSONObject(new String(read(base+"build-manifest.json",16384),"UTF-8"));}catch(Exception e){continue;}
                 int code=m.optInt("versionCode",-1);long size=m.optLong("size",-1);
+                if(best!=null&&code<=best.optInt("versionCode"))continue;
                 if(m.optInt("schema")!=1||!"signed".equals(m.optString("status"))||!tag.equals(m.optString("tag"))||!m.optString("ref").matches("refs/heads/draft-v1\\.0\\.[0-9]+")||!m.optString("commit").matches("[0-9a-f]{40}")||!m.optString("versionName").matches("[0-9]+\\.[0-9]+\\.[0-9]+")||!activity.getPackageName().equals(m.optString("packageId"))||!"phone-app.apk".equals(m.optString("asset"))||!cert.equalsIgnoreCase(m.optString("signingCertificateSha256"))||!m.optString("sha256").matches("[0-9a-f]{64}")||size<=0||size>LIMIT||size!=apk.optLong("size")||code<=current)continue;
                 String[] parts=tag.split("-");
                 JSONObject run;
