@@ -142,3 +142,6 @@ User clarified generic cartoon avatar fallback must be removed. MainActivity no 
 
 
 R25 user request: add subtle translucent 1dp avatar frame with 3dp rounded corners, retain 64dp slot above conversation left edge. Frame stays visible with missing artwork whenever conversation open; hidden when conversation closed. Animation unchanged. Commit 1a0d582900b182b32850d6929ec61ad0a59b6064; build and device verification pending.
+
+
+V25 screenshot retest: correct themed avatar above conversation top-left, thin frame visible, branding full width, transcript unobstructed, themed scenic artwork visible. Visual placement passes screenshot inspection; exact installed build code, missing-art frame behavior, restart persistence and animation smoothness not established by still image. Remaining visual review: button proportions and vertical spacing. User approval of final candidate pending.
