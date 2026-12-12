@@ -72,3 +72,24 @@ All paths below are relative to app/src/main/java/nz/phoneapp unless otherwise s
 - DevelopmentHistory: renders bundled markdown history as collapsible sections.
 
 Audit coverage remains incomplete; no runtime tests or repairs performed in this pass.
+
+## Brain and drawing audit
+| ID | Priority | Source / function | Evidence and proposed action | Acceptance test |
+|---|---|---|---|---|
+| A24 | High | Brain.selected | GGUF import checks only four magic bytes, copies without size/free-space limit, deletes old model before native validation; stage and validate before activation, guard closed activity. | Corrupt/truncated GGUF, low disk, rotation and successful replacement preserve working model. |
+| A25 | High | Brain.monitorSpeech/listen/close | Hands-free polling every 200 ms while busy; recognition can restart repeatedly. Inspect lifecycle and microphone release; event-driven resume where possible. | Background, lock screen, rapid interruption, no unintended recording. |
+| A26 | Medium | Brain.online/send listener | Network cancellation checked only during response reads; blocking connect/read can delay next turn on static single worker. Track and cancel active connection safely. | Interrupt slow network; next turn proceeds without waiting full timeout. |
+| A27 | Medium | Brain.send listener/onChunk | Copies and decodes entire accumulated UTF-8 output on each chunk; use incremental decoder preserving split multibyte characters and speech offsets. | Unicode output exact; compare allocations and latency. |
+| A28 | High | Brain.send listener / ConversationMemory.prompt | Offline prompt includes facts and current question but not recent turns; onlineMessages includes six turns. Design bounded shared context, respecting model context limit and deletion. | Offline and online follow-up recall, corrected facts and context budget. |
+| A29 | Low | Brain.previewText/previewReply/previewId, acknowledgement(), speechQueued | No producer of previewReply or caller of acknowledgement visible within Brain; speechQueued assigned but not read. Search all references before quarantine; preview(text) itself is active. | No regression in live transcript or response latency; compile. |
+| A30 | Medium | Brain.clearMemory listener | Confirmation says saved conversations but ConversationMemory.clear clears all facts too. Clarify scope or separate actions; refresh any open transcript. | Confirm/cancel, fact-only and history-only behavior as designed. |
+| A31 | Medium | Brain.metric | Every metric rebuilds diagnostic text even when hidden; batch updates or render only when visible while retaining bounded log. | Export complete; fewer UI updates during inference. |
+| A32 | Low | NeonTab.onDraw, ChatGlyph.onDraw, ChatBubble | Drawing paths/rectangles allocated per redraw; unused Button imports in non-button views. Check ChatGlyph/ChatBubble call sites before deciding duplication. | Visual snapshots and click/accessibility behavior unchanged. |
+| A33 | Medium | WaveformView.onDraw | Software drawing with shadows and trigonometry at ~30 fps active and 4 fps idle; visibility checks already exist. Profile before changing; consider cached geometry and static idle. | Compare CPU/battery and visual responsiveness in all five styles. |
+| A34 | Medium | Brain.monitorSpeech | Waits until voice is no longer speaking before starting automatic recognition; true hands-free barge-in behavior unclear. Do not remove manual interruption; verify intended behavior. | Test speech interruption during playback and thinking. |
+
+A18 clarification: Brain constructor's Online brain dialog explicitly discloses sending microphone audio, messages and relevant saved memory to Groq, and offers Disable. Verify actual disable behavior and pending requests rather than assuming disclosure absent.
+
+Reviewed purposes: Brain orchestrates model import, encrypted cloud credentials, online/offline inference, memory, speech queue, hands-free state, chat and diagnostics. NeonTab draws navigation icons; ChatGlyph and ChatBubble draw chat controls; WaveformView draws animated microphone and audio state. Exact usage of legacy preview/acknowledgement fields and overlapping chat controls remains UNKNOWN pending reference scan.
+
+Reference for main-thread blocking assessment: https://developer.android.com/topic/performance/issues/anr . Findings remain source-based; no device profiling yet.
