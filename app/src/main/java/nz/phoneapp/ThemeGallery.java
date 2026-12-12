@@ -16,6 +16,8 @@ final class ThemeGallery {
     private final Activity activity;
     private final File root;
     private boolean loading;
+    private volatile boolean closed;
+    void close(){closed=true;previews.shutdownNow();}
     interface Renderer { void render(JSONArray entries); }
     ThemeGallery(Activity a){activity=a;root=new File(a.getFilesDir(),"theme-gallery");}
     private byte[] read(InputStream in,int max)throws IOException{
@@ -30,7 +32,7 @@ final class ThemeGallery {
     private File cache(JSONObject e){return new File(root,e.optString("sha")+".zip");}
     private void save(File dest,byte[] data)throws Exception{File tmp=File.createTempFile("gallery-",".tmp",root);try{java.nio.file.Files.write(tmp.toPath(),data);java.nio.file.Files.move(tmp.toPath(),dest.toPath(),java.nio.file.StandardCopyOption.REPLACE_EXISTING);}finally{tmp.delete();}}
     void refresh(Renderer renderer,TextView status){
-        if(loading)return;loading=true;
+        if(loading||closed)return;loading=true;
         new Thread(()->{JSONArray result=new JSONArray();String message;
             try{if(!root.isDirectory()&&!root.mkdirs())throw new IOException("Cache unavailable");
                 HttpURLConnection c=connect(API);JSONArray source;try(InputStream in=c.getInputStream()){source=new JSONArray(new String(read(in,2*1024*1024),"UTF-8"));}finally{c.disconnect();}
@@ -57,14 +59,15 @@ final class ThemeGallery {
     }
     private final java.util.concurrent.ExecutorService previews=java.util.concurrent.Executors.newSingleThreadExecutor();
     void preview(JSONObject e,ImageView view){
-        previews.execute(()->{android.graphics.Bitmap bitmap=null;
+        if(closed)return;
+        previews.execute(()->{if(closed||Thread.currentThread().isInterrupted())return;android.graphics.Bitmap bitmap=null;
             try(ZipFile zip=new ZipFile(obtain(e))){
                 ZipEntry manifest=zip.getEntry("manifest.json");if(manifest==null)throw new IOException("Missing manifest");String path="theme-preview.png";
                 try(InputStream in=zip.getInputStream(manifest)){JSONObject m=new JSONObject(new String(read(in,65536),"UTF-8"));JSONObject assets=m.optJSONObject("assets");if(assets!=null)path=assets.optString("preview",path);}
                 ZipEntry entry=zip.getEntry(path);if(entry==null)entry=zip.getEntry("theme-preview.png");if(entry==null)entry=zip.getEntry("branding/theme-preview.png");
                 if(entry!=null){byte[] bytes;try(InputStream in=zip.getInputStream(entry)){bytes=read(in,4*1024*1024);}BitmapFactory.Options o=new BitmapFactory.Options();o.inJustDecodeBounds=true;BitmapFactory.decodeByteArray(bytes,0,bytes.length,o);if(o.outWidth>0&&o.outHeight>0&&o.outWidth<=4096&&o.outHeight<=4096&&(long)o.outWidth*o.outHeight<=12000000){o.inJustDecodeBounds=false;o.inSampleSize=Math.max(1,Math.max(o.outWidth/528,o.outHeight/1056));bitmap=BitmapFactory.decodeByteArray(bytes,0,bytes.length,o);}}
             }catch(Exception ignored){}
-            final android.graphics.Bitmap image=bitmap;activity.runOnUiThread(()->{if(!activity.isDestroyed()&&!activity.isFinishing()&&image!=null)view.setImageBitmap(image);});
+            final android.graphics.Bitmap image=bitmap;activity.runOnUiThread(()->{if(!closed&&!activity.isDestroyed()&&!activity.isFinishing()&&image!=null)view.setImageBitmap(image);});
         });
     }
     void install(JSONObject e,Button online,Button local,TextView status){
