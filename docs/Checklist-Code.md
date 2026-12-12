@@ -169,3 +169,6 @@ GitHub is the authoritative storage for source, documentation, build archives an
 
 ### P24 complete / I24 started
 Independent archive readback run 48973516353 succeeded, including download, SHA-256 and size checks. P24 100%; R24 implementation complete; I24 initial review underway. Audit findings: legacy Drive artwork URLs must migrate to verified artwork-library ZIPs; candidate discovery pagination/API rate limits and exact workflow path; installer lock released before Android confirmation; stable asset URL exactness; build numbering rerun ordering. Resolve and re-review before M. No phone tests in I.
+
+### I24 checkpoint — source inspection
+Inspected workflow, Gradle, manifest, DevelopmentUpdates, stable updater, ArtworkController, ThemeDownloadController and ThemeStore. Draft corrections 9824e62 (exact workflow path and allocated code validation; detached UI guard) and 20c675e (exact stable asset URL). Found four legacy artwork references (workflow, Gradle branding, Neon and legacy artwork downloader). New pinned ZIPs have different checksums/layout; do not blindly substitute. Independent theme inspection workflow 0e01bd9 on project-docs checks SHA-256, ZIP entries and manifests. Pending results and compatible migration; installer session lock and discovery pagination/rate limit review remain. No device testing yet. I24 estimated 35%.
