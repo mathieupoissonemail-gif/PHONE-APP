@@ -1,0 +1,38 @@
+name: R26 I26 checkpoint
+on:
+  push:
+    branches: [draft-v1.0.26]
+    paths: [docs/RI26-Checkpoint.md]
+permissions:
+  contents: write
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Verify source and artwork
+        run: |
+          echo '296bbe6ca6450a7b11be378cde3fc878c62377a86c9a5c5a1d27f6674465fee7  artwork/launcher/Sophie-V26-Launcher-Approved.png' | sha256sum -c -
+          git show eae3f27fe562b6993e8403a6119c08e2b317943e:app/src/main/java/nz/phoneapp/DevelopmentHistory.java | cmp - quarantine/v26/DevelopmentHistory.java.txt
+          git show eae3f27fe562b6993e8403a6119c08e2b317943e:app/src/main/assets/development-history.md | cmp - quarantine/v26/development-history.md
+          test ! -e app/src/main/java/nz/phoneapp/DevelopmentHistory.java
+          test ! -e app/src/main/assets/development-history.md
+          git fetch origin artwork-library
+          python - <<'PY'
+          import subprocess, zipfile, io
+          names = subprocess.check_output(['git','ls-tree','-r','--name-only','FETCH_HEAD','themes'],text=True).splitlines()
+          wanted = {'icon_brain.png','icon_voice.png','icon_language.png','icon_clear_brain.png'}
+          for name in names:
+              if not name.endswith('.zip'): continue
+              with zipfile.ZipFile(io.BytesIO(subprocess.check_output(['git','show','FETCH_HEAD:'+name]))) as z:
+                  found = {n.rsplit('/',1)[-1] for n in z.namelist()}
+                  print(name, 'missing:', sorted(wanted-found))
+          PY
+      - name: Archive exact source
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git tag -a "checkpoint-ri26-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" "$GITHUB_SHA" -m "R26 I26 source archive"
+          git push origin "refs/tags/checkpoint-ri26-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
