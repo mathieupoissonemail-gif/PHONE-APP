@@ -53,3 +53,12 @@ Name references only; not proof of runtime reachability.
 - AlbaTokens: no internal class names detected; 29 lines.
 - ArtworkController: ThemeStore; 45 lines.
 - AvatarExpression: no internal class names detected; 19 lines.
+
+## Static reference audit batch 2
+- Brain: AlbaSophieVoice, ConversationMemory, SophieVoice, VoskInput; 525 lines.
+- ChatBubble: MainActivity; 29 lines.
+- ChatGlyph: MainActivity; 33 lines.
+- ConversationMemory: no internal class names detected; 141 lines.
+- DevelopmentHistory: no internal class names detected; 42 lines.
+- DevelopmentUpdates: MainActivity; 154 lines.
+- DiagnosticsController: Brain; 38 lines.
