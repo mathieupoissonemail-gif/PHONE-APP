@@ -54,3 +54,6 @@ Four compact settings icons are permanent app resources, not theme assets. Andro
 
 ## M26 definitive visual acceptance reference
 Owner reconfirmed original Sophie Settings screenshot (2026-12-13): dark navy rounded panel, gear/header, glowing blue divider, original neon brain/waveform/translation/broom artwork, vertical separators, white labels, outlined status pills with symbols, bottom four-state legend. Add only fifth Groq online brain control in matching style. Permanent app artwork independent of themes. Preserve actual state and existing handlers; no generic Android icons in normal display. Match reference visually on phone before acceptance. Artwork extraction/integration and corrected build remain pending.
+
+## M26 device acceptance update
+Owner reports title/spacing, main background and avatar working correctly on V26. Exact installed build code not supplied. Remaining: corrected five-control Settings panel with original permanent neon artwork and live status pills/legend; launcher icon/name; offline brain, Groq, voice and language controls; Clear Brain confirmation (cancel to preserve memory); theme tools and switching; home conversation history, updater and data preservation. Rebuild requested after Settings corrections; publication not authorized.
