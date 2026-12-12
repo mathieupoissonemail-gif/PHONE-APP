@@ -80,7 +80,16 @@ jobs:
           if [ "$BUILD_STATUS" = success ]; then
             test -s phone-app.apk
             sha256sum phone-app.apk > phone-app.apk.sha256
-            assets+=(phone-app.apk phone-app.apk.sha256)
+            # Candidate metadata is archived with the exact signed APK, not a mutable latest release.
+            code=$(sed -n 's/.*versionCode = \([0-9]*\).*/\1/p' app/build.gradle.kts)
+            version=$(sed -n 's/.*versionName = "\([^"]*\)".*/\1/p' app/build.gradle.kts)
+            test -n "$code" && test -n "$version"
+            digest=$(sha256sum phone-app.apk | cut -d ' ' -f1)
+            size=$(stat -c%s phone-app.apk)
+            cert=$("$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs phone-app.apk | sed -n 's/^Signer #1 certificate SHA-256 digest: //p')
+            test -n "$cert"
+            jq -n --arg version "$version" --argjson code "$code" --arg commit "$GITHUB_SHA" --arg ref "$GITHUB_REF" --arg tag "$tag" --arg sha256 "$digest" --argjson size "$size" --arg cert "$cert" --arg builtAt "$(date -u +%FT%TZ)" '{schema:1,versionName:$version,versionCode:$code,commit:$commit,ref:$ref,tag:$tag,sha256:$sha256,size:$size,signingCertificateSha256:$cert,builtAt:$builtAt,packageId:"nz.phoneapp",status:"signed",asset:"phone-app.apk"}' > build-manifest.json
+            assets+=(phone-app.apk phone-app.apk.sha256 build-manifest.json)
           fi
           gh release create "$tag" "${assets[@]}" --verify-tag --prerelease --latest=false --title "Build archive $GITHUB_RUN_ID attempt $GITHUB_RUN_ATTEMPT" --notes "Permanent build checkpoint; not a stable update."
       - name: Publish verified update
