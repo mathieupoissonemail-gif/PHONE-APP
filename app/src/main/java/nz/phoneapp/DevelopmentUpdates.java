@@ -42,6 +42,10 @@ final class DevelopmentUpdates {
         check.setOnClickListener(v->discover());
         install.setOnClickListener(v->{JSONObject selected=candidate;if(selected!=null)new AlertDialog.Builder(activity).setTitle("Install test build?").setMessage(selected.optString("versionName")+" / "+selected.optInt("versionCode")).setPositiveButton("Continue",(d,w)->download(selected)).setNegativeButton("Cancel",null).show();});
         if(enabled.isChecked())discover();
+        screen.addOnAttachStateChangeListener(new android.view.View.OnAttachStateChangeListener(){
+            public void onViewAttachedToWindow(android.view.View v){if(enabled()&&!BUSY.get())discover();}
+            public void onViewDetachedFromWindow(android.view.View v){}
+        });
     }
     private boolean enabled(){return activity.getSharedPreferences("update_channel",0).getBoolean("development",false);}
     private void ui(Runnable r){activity.runOnUiThread(()->{if(!activity.isFinishing()&&!activity.isDestroyed())r.run();});}
