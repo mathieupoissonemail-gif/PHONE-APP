@@ -14,3 +14,7 @@ Carry unresolved items forward; close after user/device verification. Cross-refe
 | APP-005 | V23 | Anime avatar no longer appears | Screenshot confirms Neon calm avatar visible, Classic conversation avatar blank; investigate Classic assets/rendering rather than global avatar failure | V24 | Open | Pending |
 | APP-006 | V23 | Expand Diagnostics tab consistently | Show actionable lifecycle/crash, recognition, AI, TTS, theme and resource status; privacy-safe export; distinguish observed errors from inferred causes | V24 | Open — enhancement | Pending |
 | APP-007 | V23 | Conversation response visibly clipped at bottom above input | Ensure latest text remains readable and scrollable; verify on phone | V24 | Open | Pending |
+
+
+### R24 checkpoint — Development channel
+Draft commits 36474e54 (signed manifest), 987df3f8 (UI attachment), 2d257da4 (opt-in discovery/install), 255c557f and 818931e6 (shared operation lock). Stable remains default. Candidate checks: bounded metadata, archive tag/ref, package, version, certificate, size and SHA-256; explicit Android installation. P24 archive workflow and docs workflow passed, independent download and Drive readback pending. R24 open: stable updater hardening, automatic discovery lifecycle, candidate eligibility/unique versionCode allocation, compilation and device security tests. No device verification claimed. Existing APP-001–007 and other audit findings retained. User preference: only discuss publication when approaching explicit approval.
