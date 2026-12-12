@@ -163,3 +163,7 @@ Canonical living documentation is on project-docs: START-HERE.md, docs/Sophie-ma
 
 ## 15. Automatic documentation checkpoint archive
 On project-docs changes, archive-project-docs.yml validates the five living documents and creates an immutable-by-convention Git tag docs-checkpoint-<commit SHA> plus a checksummed downloadable archive. Never move these tags. Canonical updates must be committed to project-docs first at each PRIME stage; record version/stage in register. Version branches should reference the exact checkpoint tag and retain their own stage snapshots. Automation does not infer user feedback or synchronize conflicting edits, does not modify app branches, and does not replace Drive backup. Workflow execution must be verified before claiming operational status.
+
+
+## 16. Permanent build recovery (mandatory from V24)
+Before each build, tag exact source with run ID and attempt. Archive every verified signed APK, checksum and build provenance as a non-latest GitHub prerelease; never overwrite archives or change stable channel. Failed attempts retain source tag and sanitized failure metadata; raw Actions logs expire unless separately exported after completion. Preserve artwork hashes and dependency inputs; full external dependency mirroring and historical APK reconciliation remain open. Recovery uses approved source and a higher unique versionCode with original signing identity; verify data preservation. Do not store secrets. Archive verification is required before promotion.

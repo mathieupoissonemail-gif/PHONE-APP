@@ -11,3 +11,5 @@ Living history and roadmap. Record versionName, versionCode, baseline and exact 
 | V24 | 35 proposed | Planned: single-app development updates, prioritize both checklists, archive builds and preserve data | Branch not created; verify code allocation |
 
 Future versions: assign scope after review of both checklists and user approval; do not discard open items. Older versions and permanent APK archives still need reconciliation.
+
+P24: branch created from approved V23 main 1b20db50ba7a709e494fb3b53e5b663d196d33e2; archive implementation committed 88a074d8a4d213df5a787a624728ae7523673e63; verification pending.
