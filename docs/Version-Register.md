@@ -132,3 +132,6 @@ User approved discovery of all current and future compatible theme ZIPs. Three r
 
 ### V26 — planned only (after V25 acceptance)
 User objective: remove everything unnecessary from the app. Audit dead/duplicate code, unused dependencies and assets, redundant caches, timers and background tasks; measure APK size, startup, RAM and responsiveness before/after. Preserve working functionality, user data, voice/AI, themes and updater. No speculative deletion; verify references and regression tests. PRIME: create dedicated V26 draft from verified accepted V25 baseline before implementation; retain prior builds. No V26 implementation or branch creation yet.
+
+
+V26 scope refinement: user wants to declutter the app by quarantining unnecessary features, not merely removing dead code. Inventory visible features and classify keep/simplify/quarantine/remove obsolete/review. Obtain user approval for feature removals; archive source, assets, dependencies, restoration instructions and baseline commit outside active APK; preserve user data and prior builds. Verify remaining features and measure size/performance. Planning only until V25 accepted.
