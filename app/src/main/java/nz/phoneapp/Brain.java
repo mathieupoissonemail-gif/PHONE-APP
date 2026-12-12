@@ -100,18 +100,18 @@ public class Brain {
  private final String[] acknowledgements={"Let me think.","One moment.","Good question.","Give me a second.","Let me work that out.","Okay, let's see."};
  private int lastAck=-1;
  private String acknowledgement(){int i;do{i=java.util.concurrent.ThreadLocalRandom.current().nextInt(acknowledgements.length);}while(i==lastAck);lastAck=i;return acknowledgements[i];}
- boolean listening; boolean handsFree; android.widget.TextView chatTranscript;
- void toggleListening(){if(voice.isSpeaking()||(!send.isEnabled()&&!listening)){listen();return;}if(handsFree){handsFree=false;vosk.stop();listening=false;++turn;voice.stop();busy(false);status.setText("Ready");}else{handsFree=true;listen();}}
+ boolean listening; boolean handsFree; private int recognitionEpoch; android.widget.TextView chatTranscript;
+ void toggleListening(){if(voice.isSpeaking()||(!send.isEnabled()&&!listening)){listen();return;}if(handsFree){handsFree=false;++recognitionEpoch;vosk.stop();listening=false;++turn;voice.stop();busy(false);status.setText("Ready");}else{handsFree=true;listen();}}
  void openChat(){android.widget.LinearLayout panel=new android.widget.LinearLayout(a);panel.setOrientation(1);int pad=(int)(16*a.getResources().getDisplayMetrics().density);panel.setPadding(pad,pad,pad,pad);android.widget.ScrollView scroll=new android.widget.ScrollView(a);chatTranscript=new TextView(a);chatTranscript.setText(memory.history());scroll.addView(chatTranscript);panel.addView(scroll,new LinearLayout.LayoutParams(-1,0,1));EditText entry=new EditText(a);entry.setHint("Type your message");panel.addView(entry);Button submit=new Button(a);submit.setText("Send");panel.addView(submit);submit.setOnClickListener(v->{if(!send.isEnabled())return;question.setText(entry.getText());entry.setText("");send.performClick();});android.app.AlertDialog dialog=new android.app.AlertDialog.Builder(a).setTitle("Chat with Sophie").setView(panel).setNegativeButton("Close",null).create();dialog.setOnDismissListener(d->chatTranscript=null);dialog.show();dialog.getWindow().setLayout(-1,(int)(a.getResources().getDisplayMetrics().heightPixels*.75));}
 
  int waveformState(){if(voice.isSpeaking())return 3;if(!send.isEnabled()&&status.getText().toString().toLowerCase(java.util.Locale.ROOT).contains("think"))return 2;if(listening)return 1;return 0;}
  void listen(){
  handsFree=true;
- if(closed)return;if(listening){vosk.stop();listening=false;}
+ if(closed)return;final int recognitionToken=++recognitionEpoch;if(listening){vosk.stop();listening=false;}
  if(!vosk.ready()){status.setText("Import English speech ZIP first");return;}
  if(a.checkSelfPermission(android.Manifest.permission.RECORD_AUDIO)!=android.content.pm.PackageManager.PERMISSION_GRANTED){a.requestPermissions(new String[]{android.Manifest.permission.RECORD_AUDIO},602);return;}
  ++turn;voice.stop();final long listeningStart=now();metric("Microphone listening started");listening=true;busy(true);status.setText(groqKey.isEmpty()?"Listening offline...":"Listening...");
- try{vosk.cloudKey=groqKey;vosk.start((text,error)->{metric("Recognition completed in "+(now()-listeningStart)+" ms; error="+(error!=null));listening=false;busy(false);if(error!=null)status.setText(error);else if(text!=null&&!text.trim().isEmpty()){question.setText(text.trim());send.performClick();}else status.setText("No speech recognized");},()->{},this::preview);}
+ try{vosk.cloudKey=groqKey;vosk.start((text,error)->{if(closed||recognitionToken!=recognitionEpoch)return;metric("Recognition completed in "+(now()-listeningStart)+" ms; error="+(error!=null));listening=false;busy(false);if(error!=null)status.setText(error);else if(text!=null&&!text.trim().isEmpty()){question.setText(text.trim());send.performClick();}else status.setText("No speech recognized");},()->{},this::preview);}
  catch(Exception | LinkageError e){vosk.stop();listening=false;busy(false);status.setText("Speech error: "+e.getMessage());}
  }
  private final Runnable resumeListening=()->monitorSpeech();
