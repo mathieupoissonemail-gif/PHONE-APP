@@ -126,3 +126,26 @@ val generateLauncher = tasks.register("generateR26Launcher") {
 }
 android.sourceSets.getByName("main").res.srcDir(launcherRes)
 tasks.named("preBuild") { dependsOn(generateLauncher) }
+
+ // Permanent R26 settings artwork, independent of themes.
+val settingsArt = layout.buildDirectory.dir("generated/r26-settings")
+val extractSettingsArt = tasks.register("extractR26SettingsArt") {
+ val archive = rootProject.file("Sophie-V26-five-icons.zip")
+ inputs.file(archive)
+ outputs.dir(settingsArt)
+ doLast {
+  ZipFile(archive).use { zip ->
+   for (name in listOf("brain","groq","voice","language","clear_brain")) {
+    val filename = "icon_${name}.png"
+    val entries = zip.entries().asSequence().filter { !it.isDirectory && it.name.substringAfterLast('/') == filename }.toList()
+    require(entries.size == 1) { "Missing or duplicate settings artwork: $filename" }
+    val target = File(settingsArt.get().asFile, "settings/$filename")
+    target.parentFile.mkdirs()
+    zip.getInputStream(entries.single()).use { input -> target.outputStream().use { input.copyTo(it) } }
+    require(javax.imageio.ImageIO.read(target) != null) { "Invalid settings artwork: $filename" }
+   }
+  }
+ }
+}
+android.sourceSets.getByName("main").assets.srcDir(settingsArt)
+tasks.named("preBuild") { dependsOn(extractSettingsArt) }
