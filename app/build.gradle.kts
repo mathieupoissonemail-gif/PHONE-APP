@@ -1,3 +1,6 @@
+import java.awt.image.BufferedImage
+import java.awt.RenderingHints
+
 import java.security.MessageDigest
 import java.io.File
 import java.net.URI
@@ -111,9 +114,9 @@ val generateLauncher = tasks.register("generateR26Launcher") {
   val image = javax.imageio.ImageIO.read(source)
   val side = minOf(image.width, image.height)
   val crop = image.getSubimage((image.width-side)/2, 0, side, side)
-  val output = java.awt.image.BufferedImage(192,192,java.awt.image.BufferedImage.TYPE_INT_ARGB)
+  val output = BufferedImage(192,192,BufferedImage.TYPE_INT_ARGB)
   val graphics = output.createGraphics()
-  graphics.setRenderingHint(java.awt.RenderingHints.KEY_INTERPOLATION,java.awt.RenderingHints.VALUE_INTERPOLATION_BICUBIC)
+  graphics.setRenderingHint(RenderingHints.KEY_INTERPOLATION,RenderingHints.VALUE_INTERPOLATION_BICUBIC)
   graphics.drawImage(crop,0,0,192,192,null)
   graphics.dispose()
   val target = File(launcherRes.get().asFile,"drawable-nodpi/sophie_launcher.png")
