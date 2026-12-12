@@ -121,7 +121,7 @@ final class ThemeStore {
                 }
                 if(m.getInt("schema")!=1||m.getString("name").trim().isEmpty())throw new IOException("Unsupported theme schema");
                 JSONObject assets=m.getJSONObject("assets");
-                String[][] optional={{"button.close","button-close.png"},{"button.send","button-send.png"},{"preview","theme-preview.png"}};
+                String[][] optional={{"button.close","button-close.png"},{"button.send","button-send.png"},{"preview","theme-preview.png"},{"icon.brain","icon_brain.png"},{"icon.voice","icon_voice.png"},{"icon.language","icon_language.png"},{"icon.clear_brain","icon_clear_brain.png"}};
                 for(String[] pair:optional)if(!assets.has(pair[0])&&new File(stage,pair[1]).isFile())assets.put(pair[0],pair[1]);
                 Files.write(new File(stage,"manifest.json").toPath(),m.toString().getBytes(java.nio.charset.StandardCharsets.UTF_8));
                 int backgrounds=0,avatars=0;
