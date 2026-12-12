@@ -9,6 +9,7 @@ import android.widget.TextView;
 /** Coordinates the main screen, app lifecycle, and feature modules. */
 public class MainActivity extends Activity {
  private Brain brain;
+ private final AlbaImportController albaImportController = new AlbaImportController(this);
  private final ThemePresentation themePresentation = new ThemePresentation(this);
  private final DiagnosticsController diagnosticsController = new DiagnosticsController(this);
  private final ArtworkController artworkController = new ArtworkController(this);
@@ -121,10 +122,7 @@ public class MainActivity extends Activity {
   android.net.Uri uri=data.getData();importThemeButton.setEnabled(false);onlineThemeButton.setEnabled(false);themeStatusView.setText("Validating theme...");
   new Thread(()->{String message;boolean success=false;try(java.io.InputStream in=getContentResolver().openInputStream(uri)){if(in==null)throw new java.io.IOException("Cannot open ZIP");new ThemeStore(this).install(in);message="Theme installed. Available offline.";success=true;}catch(Exception e){message="Theme installation failed: "+e.getMessage();}final String status=message;final boolean installed=success;runOnUiThread(()->{if(isFinishing()||isDestroyed())return;importThemeButton.setEnabled(true);onlineThemeButton.setEnabled(true);themeStatusView.setText(status);refreshThemeName();if(installed){refreshThemeArtwork.run();applyThemeVisuals();themePresentation.playThemeSound();}});},"theme-install").start();
  }
- private android.net.Uri albaModelUri;
- private void pickAlba(int request){android.content.Intent i=new android.content.Intent(android.content.Intent.ACTION_OPEN_DOCUMENT);i.addCategory(android.content.Intent.CATEGORY_OPENABLE);i.setType("*/*");startActivityForResult(i,request);}
- private void albaSelected(int request,int result,android.content.Intent data){if(result!=RESULT_OK||data==null||data.getData()==null){albaModelUri=null;return;}if(request==605){albaModelUri=data.getData();android.widget.Toast.makeText(this,"Now select the Alba .onnx.json configuration",android.widget.Toast.LENGTH_LONG).show();pickAlba(606);return;}android.net.Uri model=albaModelUri,config=data.getData();albaModelUri=null;if(model==null)return;new Thread(()->{String message;try{new AlbaModelStore(this).importFiles(model,config);message="Alba files imported; initializing voice";}catch(Exception e){message="Alba import failed: "+e.getMessage();}final String status=message;runOnUiThread(()->{if(!isFinishing()&&!isDestroyed()){android.widget.Toast.makeText(this,status,android.widget.Toast.LENGTH_LONG).show();if(status.startsWith("Alba files imported")&&brain!=null&&brain.voice instanceof AlbaSophieVoice)((AlbaSophieVoice)brain.voice).reloadVoice();}});},"alba-import").start();}
- @Override protected void onActivityResult(int request,int result,android.content.Intent data){super.onActivityResult(request,result,data);if(request==607){if(result==RESULT_OK)importTheme(data);return;}if(request==605||request==606){albaSelected(request,result,data);return;}if(request==604){if(result==RESULT_OK)diagnosticsController.saveDiagnostics(brain, data);diagnosticsController.clearPendingExport();return;}if(request==601 && result==RESULT_OK && brain!=null)brain.selected(data);if(request==603 && result==RESULT_OK && brain!=null)brain.importSpeech(data);}
+ @Override protected void onActivityResult(int request,int result,android.content.Intent data){super.onActivityResult(request,result,data);if(request==607){if(result==RESULT_OK)importTheme(data);return;}if(request==605||request==606){albaImportController.albaSelected(request,result,data, () -> brain);return;}if(request==604){if(result==RESULT_OK)diagnosticsController.saveDiagnostics(brain, data);diagnosticsController.clearPendingExport();return;}if(request==601 && result==RESULT_OK && brain!=null)brain.selected(data);if(request==603 && result==RESULT_OK && brain!=null)brain.importSpeech(data);}
 
  @Override public void onCreate(Bundle savedState) {
   setTheme(android.R.style.Theme_Material_NoActionBar);
@@ -170,7 +168,7 @@ public class MainActivity extends Activity {
   screen.setPadding(padding, padding, padding, padding);
   TextView title = new TextView(this);
   title.setText("Sophie settings");
-  Button importAlba=new Button(this);importAlba.setText("Import Alba offline voice");screen.addView(importAlba);importAlba.setOnClickListener(v->{android.widget.Toast.makeText(this,"Select en_GB-alba-medium.onnx first",android.widget.Toast.LENGTH_LONG).show();pickAlba(605);});
+  Button importAlba=new Button(this);importAlba.setText("Import Alba offline voice");screen.addView(importAlba);importAlba.setOnClickListener(v->{android.widget.Toast.makeText(this,"Select en_GB-alba-medium.onnx first",android.widget.Toast.LENGTH_LONG).show();albaImportController.pickAlba(605);});
   title.setTextSize(28);
   screen.addView(title);
   TextView version = new TextView(this);
