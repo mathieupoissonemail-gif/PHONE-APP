@@ -98,6 +98,11 @@ final class DevelopmentUpdates {
                 try{m=new JSONObject(new String(read(base+"build-manifest.json",16384),"UTF-8"));}catch(Exception e){continue;}
                 int code=m.optInt("versionCode",-1);long size=m.optLong("size",-1);
                 if(m.optInt("schema")!=1||!"signed".equals(m.optString("status"))||!tag.equals(m.optString("tag"))||!m.optString("ref").matches("refs/heads/draft-v1\\.0\\.[0-9]+")||!m.optString("commit").matches("[0-9a-f]{40}")||!m.optString("versionName").matches("[0-9]+\\.[0-9]+\\.[0-9]+")||!activity.getPackageName().equals(m.optString("packageId"))||!"phone-app.apk".equals(m.optString("asset"))||!cert.equalsIgnoreCase(m.optString("signingCertificateSha256"))||!m.optString("sha256").matches("[0-9a-f]{64}")||size<=0||size>LIMIT||size!=apk.optLong("size")||code<=current)continue;
+                String[] parts=tag.split("-");
+                JSONObject run;
+                try{run=new JSONObject(new String(read(API+"actions/runs/"+parts[2]+"/attempts/"+parts[3],65536),"UTF-8"));}catch(Exception e){continue;}
+                if(!"completed".equals(run.optString("status"))||!"success".equals(run.optString("conclusion"))||!m.optString("commit").equals(run.optString("head_sha"))||!m.optString("ref").equals("refs/heads/"+run.optString("head_branch"))||!run.optString("path").startsWith(".github/workflows/step-1-1-build.yml")||code<100000)continue;
+                if(!("sha256:"+m.optString("sha256")).equals(apk.optString("digest")))continue;
                 if(best==null||code>best.optInt("versionCode"))best=m;
             }
             JSONObject found=best;ui(()->{if(!enabled())return;candidate=found;status.setText(found==null?"No newer verified development build found":"Development "+found.optString("versionName")+" (build "+found.optInt("versionCode")+")\nCommit: "+found.optString("commit")+"\nBuilt: "+found.optString("builtAt")+"\nSigned candidate");install.setEnabled(found!=null);});
