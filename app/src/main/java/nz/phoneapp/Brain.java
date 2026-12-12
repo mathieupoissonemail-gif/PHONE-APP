@@ -101,7 +101,7 @@ public class Brain {
  private int lastAck=-1;
  private String acknowledgement(){int i;do{i=java.util.concurrent.ThreadLocalRandom.current().nextInt(acknowledgements.length);}while(i==lastAck);lastAck=i;return acknowledgements[i];}
  boolean listening; boolean handsFree; android.widget.TextView chatTranscript;
- void toggleListening(){if(handsFree){handsFree=false;vosk.stop();listening=false;++turn;voice.stop();busy(false);status.setText("Ready");}else{handsFree=true;listen();}}
+ void toggleListening(){if(voice.isSpeaking()||(!send.isEnabled()&&!listening)){listen();return;}if(handsFree){handsFree=false;vosk.stop();listening=false;++turn;voice.stop();busy(false);status.setText("Ready");}else{handsFree=true;listen();}}
  void openChat(){android.widget.LinearLayout panel=new android.widget.LinearLayout(a);panel.setOrientation(1);int pad=(int)(16*a.getResources().getDisplayMetrics().density);panel.setPadding(pad,pad,pad,pad);android.widget.ScrollView scroll=new android.widget.ScrollView(a);chatTranscript=new TextView(a);chatTranscript.setText(memory.history());scroll.addView(chatTranscript);panel.addView(scroll,new LinearLayout.LayoutParams(-1,0,1));EditText entry=new EditText(a);entry.setHint("Type your message");panel.addView(entry);Button submit=new Button(a);submit.setText("Send");panel.addView(submit);submit.setOnClickListener(v->{if(!send.isEnabled())return;question.setText(entry.getText());entry.setText("");send.performClick();});android.app.AlertDialog dialog=new android.app.AlertDialog.Builder(a).setTitle("Chat with Sophie").setView(panel).setNegativeButton("Close",null).create();dialog.setOnDismissListener(d->chatTranscript=null);dialog.show();dialog.getWindow().setLayout(-1,(int)(a.getResources().getDisplayMetrics().heightPixels*.75));}
 
  int waveformState(){if(voice.isSpeaking())return 3;if(!send.isEnabled()&&status.getText().toString().toLowerCase(java.util.Locale.ROOT).contains("think"))return 2;if(listening)return 1;return 0;}
@@ -114,11 +114,13 @@ public class Brain {
  try{vosk.cloudKey=groqKey;vosk.start((text,error)->{metric("Recognition completed in "+(now()-listeningStart)+" ms; error="+(error!=null));listening=false;busy(false);if(error!=null)status.setText(error);else if(text!=null&&!text.trim().isEmpty()){question.setText(text.trim());send.performClick();}else status.setText("No speech recognized");},()->{},this::preview);}
  catch(Exception | LinkageError e){vosk.stop();listening=false;busy(false);status.setText("Speech error: "+e.getMessage());}
  }
+ private final Runnable resumeListening=()->monitorSpeech();
  void monitorSpeech(){
  if(closed||!handsFree||listening||!vosk.ready()||a.checkSelfPermission(android.Manifest.permission.RECORD_AUDIO)!=android.content.pm.PackageManager.PERMISSION_GRANTED)return;
+ if(voice.isSpeaking()||!send.isEnabled()){previewHandler.removeCallbacks(resumeListening);previewHandler.postDelayed(resumeListening,200);return;}
  listening=true;
  final boolean[] interrupted={false};
- try{vosk.cloudKey=groqKey;vosk.start((text,error)->{listening=false;if(closed)return;if(interrupted[0]){busy(false);if(error==null&&text!=null&&!text.trim().isEmpty()){question.setText(text.trim());send.performClick();}else status.setText("Ready");}else {mic.setEnabled(true);if(handsFree)monitorSpeech();}},()->{if(!interrupted[0]&&!closed){interrupted[0]=true;++turn;voice.stop();status.setText(groqKey.isEmpty()?"Listening offline...":"Listening...");}},this::preview);}
+ try{vosk.cloudKey=groqKey;vosk.start((text,error)->{listening=false;if(closed)return;if(interrupted[0]){busy(false);if(error==null&&text!=null&&!text.trim().isEmpty()){question.setText(text.trim());send.performClick();}else {status.setText("Ready");if(handsFree)monitorSpeech();}}else {mic.setEnabled(true);if(handsFree)monitorSpeech();}},()->{if(!interrupted[0]&&!closed){interrupted[0]=true;++turn;voice.stop();status.setText(groqKey.isEmpty()?"Listening offline...":"Listening...");}},this::preview);}
  catch(Exception|LinkageError e){vosk.stop();listening=false;mic.setEnabled(true);}
  }
  void importSpeech(Intent data){if(data==null||data.getData()==null)return;vosk.reset();busy(true);status.setText("Installing English speech...");
