@@ -195,3 +195,5 @@ Stable size/SHA-256 enforcement f83a53f1; development eligibility requires exact
 
 ### Storage policy correction — user instruction
 GitHub is the authoritative storage for source, documentation, build archives and all theme/artwork assets. Google Drive is no longer used; remove Drive backup/readback as a PRIME gate. Existing Drive references in source/workflows are migration defects, not approved dependencies. P24 independent GitHub APK archive readback remains outstanding. Inspect and migrate legacy artwork URLs to verified GitHub assets, preserving artwork and checksums; do not claim migration complete until verified.
+
+**Artwork upload:** `artwork-library/themes/` contains Standard-Theme.zip (3,294,931 bytes) and Neon-Theme.zip (441,810 bytes), verified by Git tree. For large ZIPs upload ordered 450,000-byte parts, reassemble via `.github/workflows/assemble-artwork.yml`, validate ZIP/checksum and retain final ZIP. Binary contents not independently read back in this check.
