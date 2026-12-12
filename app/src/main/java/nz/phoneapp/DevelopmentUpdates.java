@@ -18,6 +18,7 @@ final class DevelopmentUpdates {
     private TextView status;
     private Button check, install;
     private JSONObject candidate;
+    private android.net.ConnectivityManager.NetworkCallback networkCallback;
     DevelopmentUpdates(Activity activity){this.activity=activity;}
     void attach(LinearLayout screen){
         Switch enabled=new Switch(activity);
@@ -42,10 +43,25 @@ final class DevelopmentUpdates {
         check.setOnClickListener(v->discover());
         install.setOnClickListener(v->{JSONObject selected=candidate;if(selected!=null)new AlertDialog.Builder(activity).setTitle("Install test build?").setMessage(selected.optString("versionName")+" / "+selected.optInt("versionCode")).setPositiveButton("Continue",(d,w)->download(selected)).setNegativeButton("Cancel",null).show();});
         if(enabled.isChecked())discover();
+        if(screen.isAttachedToWindow())registerNetwork();
         screen.addOnAttachStateChangeListener(new android.view.View.OnAttachStateChangeListener(){
-            public void onViewAttachedToWindow(android.view.View v){if(enabled()&&!BUSY.get())discover();}
-            public void onViewDetachedFromWindow(android.view.View v){}
+            public void onViewAttachedToWindow(android.view.View v){if(enabled()&&!BUSY.get())discover(); registerNetwork();}
+            public void onViewDetachedFromWindow(android.view.View v){unregisterNetwork();}
         });
+    }
+    private void registerNetwork(){
+        if(networkCallback!=null)return;
+        android.net.ConnectivityManager cm=(android.net.ConnectivityManager)activity.getSystemService(Context.CONNECTIVITY_SERVICE);
+        if(cm==null)return;
+        networkCallback=new android.net.ConnectivityManager.NetworkCallback(){
+            @Override public void onAvailable(android.net.Network network){ui(()->{if(enabled()&&!BUSY.get())discover();});}
+        };
+        try{cm.registerDefaultNetworkCallback(networkCallback);}catch(RuntimeException e){networkCallback=null;}
+    }
+    private void unregisterNetwork(){
+        if(networkCallback==null)return;
+        android.net.ConnectivityManager cm=(android.net.ConnectivityManager)activity.getSystemService(Context.CONNECTIVITY_SERVICE);
+        try{if(cm!=null)cm.unregisterNetworkCallback(networkCallback);}catch(RuntimeException ignored){}finally{networkCallback=null;}
     }
     private boolean enabled(){return activity.getSharedPreferences("update_channel",0).getBoolean("development",false);}
     private void ui(Runnable r){activity.runOnUiThread(()->{if(!activity.isFinishing()&&!activity.isDestroyed())r.run();});}
