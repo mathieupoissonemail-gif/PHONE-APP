@@ -43,21 +43,7 @@ public class MainActivity extends Activity {
   TextView hint=new TextView(this);hint.setText(test?(new java.io.File(getFilesDir(),"gallery-neon-r22.zip").isFile()?"Tap to apply offline":"Tap to download and apply"):"Tap to restore original");hint.setGravity(android.view.Gravity.CENTER_HORIZONTAL);card.addView(hint);
   card.setBackgroundColor(0xFF102B45);card.setFocusable(true);card.setContentDescription(name+". "+hint.getText());card.setOnClickListener(v->{if(!onlineThemeButton.isEnabled()||!importThemeButton.isEnabled())return;if(test)applyGalleryV2();else try{new ThemeStore(this).reset();getSharedPreferences("theme_visuals",MODE_PRIVATE).edit().remove("waveStyle").apply();recreate();}catch(Exception e){themeStatusView.setText(e.getMessage());}});parent.addView(card,new LinearLayout.LayoutParams(-1,-2));
  }
- private void applyGalleryV2(){
-  onlineThemeButton.setEnabled(false);importThemeButton.setEnabled(false);themeStatusView.setText("Preparing Neon theme...");
-  new Thread(()->{String error=null;java.io.File cache=new java.io.File(getFilesDir(),"gallery-neon-r22.zip"),temp=null;java.net.HttpURLConnection conn=null;
-   try{java.io.File source=cache;if(!cache.isFile()){
-    temp=java.io.File.createTempFile("gallery-v2-", ".zip",getFilesDir());source=temp;
-    conn=(java.net.HttpURLConnection)new java.net.URL("https://drive.google.com/uc?export=download&id=16Xu5_JtUSHz_GF593US9q0xcPTHSfmer").openConnection();conn.setConnectTimeout(15000);conn.setReadTimeout(30000);
-    try(java.io.InputStream in=conn.getInputStream();java.io.OutputStream out=new java.io.FileOutputStream(temp)){byte[] b=new byte[32768];long size=0;int n;while((n=in.read(b))!=-1){if((size+=n)>110L*1024*1024)throw new java.io.IOException("ZIP too large");out.write(b,0,n);}}
-   }
-   ThemeStore store=new ThemeStore(this);try(java.io.InputStream in=new java.io.FileInputStream(source)){store.install(in);}
-   if(temp!=null)java.nio.file.Files.move(temp.toPath(),cache.toPath(),java.nio.file.StandardCopyOption.REPLACE_EXISTING);
- 
-   }catch(Exception e){error=e.getMessage();}finally{if(conn!=null)conn.disconnect();if(temp!=null)temp.delete();}
-   final String failure=error;runOnUiThread(()->{if(isFinishing()||isDestroyed())return;onlineThemeButton.setEnabled(true);importThemeButton.setEnabled(true);if(failure==null){getSharedPreferences("theme_visuals",MODE_PRIVATE).edit().remove("waveStyle").apply();recreate();}else themeStatusView.setText("Neon installation failed: "+failure);});
-  },"gallery-v2").start();
- }
+ private void applyGalleryV2() { themeDownloadController.applyGalleryV2(onlineThemeButton, importThemeButton, themeStatusView); }
  private TextView themeStatusView,activeThemeView;
  private Button importThemeButton;
  private Runnable refreshThemeArtwork=()->{};
