@@ -72,16 +72,17 @@ final class ThemeDownloadController {
         importThemeButton.setEnabled(false);
         themeStatusView.setText("Preparing Neon theme...");
         new Thread(()->{
-            String error=null;java.io.File cache=new java.io.File(activity.getFilesDir(),"gallery-neon-r22.zip"),temp=null;java.net.HttpURLConnection conn=null;
+            String error=null;java.io.File cache=new java.io.File(activity.getFilesDir(),"gallery-neon-github-v1.zip"),temp=null;java.net.HttpURLConnection conn=null;
             try{
                 java.io.File source=cache;if(!cache.isFile()){
                     temp=java.io.File.createTempFile("gallery-v2-", ".zip",activity.getFilesDir());source=temp;
-                    conn=(java.net.HttpURLConnection)new java.net.URL("https://drive.google.com/uc?export=download&id=16Xu5_JtUSHz_GF593US9q0xcPTHSfmer").openConnection();conn.setConnectTimeout(15000);conn.setReadTimeout(30000);
+                    conn=(java.net.HttpURLConnection)new java.net.URL("https://raw.githubusercontent.com/mathieupoissonemail-gif/PHONE-APP/cbb47a928ac3a0a1dd3e44cc8511e4deb06860b9/themes/Neon-Theme.zip").openConnection();conn.setConnectTimeout(15000);conn.setReadTimeout(30000);
                     try(java.io.InputStream in=conn.getInputStream();java.io.OutputStream out=new java.io.FileOutputStream(temp)){
                         byte[] b=new byte[32768];long size=0;int n;while((n=in.read(b))!=-1){
                             if((size+=n)>110L*1024*1024)throw new java.io.IOException("ZIP too large");out.write(b,0,n);}
                     }
                 }
+                StringBuilder hash=new StringBuilder();for(byte x:java.security.MessageDigest.getInstance("SHA-256").digest(java.nio.file.Files.readAllBytes(source.toPath())))hash.append(String.format(java.util.Locale.ROOT,"%02x",x&255));if(!hash.toString().equals("8305317337f5728df1523b63b5306cd355d1311dfa180ca9bc4d1bcf6e18681e")){if(source.equals(cache))cache.delete();throw new java.io.IOException("Neon checksum mismatch");}
                 ThemeStore store=new ThemeStore(activity);try(java.io.InputStream in=new java.io.FileInputStream(source)){
                     store.install(in);}
                 if(temp!=null)java.nio.file.Files.move(temp.toPath(),cache.toPath(),java.nio.file.StandardCopyOption.REPLACE_EXISTING);
