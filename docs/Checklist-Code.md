@@ -247,3 +247,7 @@ P25 complete. R25 source implementation and readback complete at exact draft hea
 
 ### R25 performance follow-up — open, not repair authorization
 R25-PERF-01: slideshow polls every second even when hidden or unfocused; image rotation itself is gated. Inspect lifecycle cancellation and measure idle battery/CPU; consider scheduling only while visible. R25-PERF-02: background drawable decoding occurs on UI thread; measure frame drops, peak memory and battery on Galaxy A05; consider sampled off-thread decoding if warranted. Cross-reference A06/A11. Keep open until measured; no unrelated repair authorized.
+
+
+### Revised I25 source inspection checkpoint
+R25 closed for source scope: archive run 48981318919 succeeded; permanent tag docs-checkpoint-62823f9d80a539e45ef5e31d17c2591eaf0a3160 verified; artifact 16618689581 present (38970 bytes, not expired), archive bytes not independently extracted. I25 supplemental source inspection at 000a5d3a01b989b6d09e8283bc4d0e45d00b0b77: only MainActivity.java changed since prior I25; proportional title, theme reload, manifest resolver, sequential rotation and fallback paths reviewed. Actual title fit, subtitle artwork content, theme switching, image decoding, memory and battery remain device tests; performance follow-ups remain open. No compilation or publication yet. Revised I25 documentation archive verification pending; M25 build only after checkpoint. Earlier stage tags preserved.
