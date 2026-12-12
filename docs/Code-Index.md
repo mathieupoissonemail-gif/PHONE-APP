@@ -1,0 +1,42 @@
+# Code Index — V26
+
+Baseline eae3f27fe562b6993e8403a6119c08e2b317943e. P26 initial inventory; purposes inferred from names, not yet verified by source audit. Consult before editing; update paths, entry points, dependencies, status and tests with every change and PRIME checkpoint. No feature removal without approval.
+
+| Component / path (under app/src/main/java/nz/phoneapp/) | Provisional purpose | Entry points / dependencies | Status |
+|---|---|---|---|
+| MainActivity.java | UI and orchestration | Source audit pending | Active; retain pending review |
+| AlbaEngine.java | Offline voice engine | Source audit pending | Active; retain pending review |
+| AlbaImportController.java | Voice import | Source audit pending | Active; retain pending review |
+| AlbaModelStore.java | Voice model storage | Source audit pending | Active; retain pending review |
+| AlbaSophieVoice.java | Alba voice adapter | Source audit pending | Active; retain pending review |
+| AlbaTokens.java | Voice token processing | Source audit pending | Active; retain pending review |
+| ArtworkController.java | Artwork loading | Source audit pending | Active; retain pending review |
+| AvatarExpression.java | Avatar expressions | Source audit pending | Active; retain pending review |
+| Brain.java | AI bridge | Source audit pending | Active; retain pending review |
+| ChatBubble.java | Chat display | Source audit pending | Active; retain pending review |
+| ChatGlyph.java | Chat icon rendering | Source audit pending | Active; retain pending review |
+| ConversationMemory.java | Conversation persistence | Source audit pending | Active; retain pending review |
+| DevelopmentHistory.java | Build history | Source audit pending | Active; retain pending review |
+| DevelopmentUpdates.java | Development updater | Source audit pending | Active; retain pending review |
+| DiagnosticsController.java | Diagnostics | Source audit pending | Active; retain pending review |
+| NeonTab.java | Tab rendering | Source audit pending | Active; retain pending review |
+| SophieVoice.java | Voice output | Source audit pending | Active; retain pending review |
+| ThemeDownloadController.java | Theme downloads | Source audit pending | Active; retain pending review |
+| ThemeGallery.java | Theme discovery | Source audit pending | Active; retain pending review |
+| ThemePresentation.java | Theme presentation | Source audit pending | Active; retain pending review |
+| ThemePreviewController.java | Theme preview | Source audit pending | Active; retain pending review |
+| ThemeStore.java | Theme storage | Source audit pending | Active; retain pending review |
+| ThemeStyling.java | Theme styling | Source audit pending | Active; retain pending review |
+| VoskInput.java | Offline recognition | Source audit pending | Active; retain pending review |
+| WaveformView.java | Audio visualization | Source audit pending | Active; retain pending review |
+
+## Other components
+- app/src/main/cpp/brain.cpp and CMakeLists.txt — native AI; audit JNI and build dependencies.
+- app/src/main/AndroidManifest.xml — permissions and Android entry points.
+- app/build.gradle.kts, build.gradle.kts, settings.gradle.kts, gradle.properties — build and dependency configuration.
+- app/src/main/assets/ and res/ — bundled resources; inventory references before pruning.
+- .github/workflows/ — CI, signing, archive and update; preserve.
+- quarantine/ — excluded source archive; see Quarantine-Index.md.
+
+## Audit gates
+Record exact callers, dependencies, resource references, data impact and regression tests before changing each component. Measure APK size against V25 47,216,385 bytes; runtime measurements pending.
