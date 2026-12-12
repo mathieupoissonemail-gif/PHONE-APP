@@ -130,17 +130,23 @@ public class MainActivity extends Activity {
         label.setGravity(android.view.Gravity.CENTER_HORIZONTAL);
         card.addView(label);
         TextView hint=new TextView(this);
-        hint.setText(test?(new java.io.File(getFilesDir(),"gallery-neon-github-v1.zip").isFile()?"Tap to apply offline":"Tap to download and apply"):"Tap to restore original");
+        hint.setText(test?(new java.io.File(getFilesDir(),"gallery-neon-github-v1.zip").isFile()?"Tap to apply offline":"Tap to download and apply"):"Tap to apply Standard theme");
         hint.setGravity(android.view.Gravity.CENTER_HORIZONTAL);
         card.addView(hint);
         card.setBackgroundColor(0xFF102B45);
         card.setFocusable(true);
         card.setContentDescription(name+". "+hint.getText());
         card.setOnClickListener(v->{
-            if(!onlineThemeButton.isEnabled()||!importThemeButton.isEnabled())return;if(test)applyGalleryV2();else try{
-                new ThemeStore(this).reset();getSharedPreferences("theme_visuals",MODE_PRIVATE).edit().remove("waveStyle").apply();recreate();}
-            catch(Exception e){
-                themeStatusView.setText(e.getMessage());}
+            if(!onlineThemeButton.isEnabled()||!importThemeButton.isEnabled())return;
+            if(test)applyGalleryV2();
+            else {
+                importThemeButton.setEnabled(false);
+                artworkController.downloadArtwork(themeStatusView,onlineThemeButton,()->{
+                    importThemeButton.setEnabled(true);
+                    getSharedPreferences("theme_visuals",MODE_PRIVATE).edit().remove("waveStyle").apply();
+                    recreate();
+                },()->importThemeButton.setEnabled(true));
+            }
         }
         );
         parent.addView(card,new LinearLayout.LayoutParams(-1,-2));
@@ -639,13 +645,13 @@ public class MainActivity extends Activity {
             catch(java.io.IOException ignored){
             }
         }
-        android.graphics.drawable.Drawable fallback=portrait.getDrawable();
+        android.graphics.drawable.Drawable fallback=getDrawable(nz.phoneapp.R.drawable.anime_avatar);
         portrait.post(new Runnable(){
             String previous="",candidate="",spokenMood="calm";int lastMode=-1;long candidateSince=0,changed=0;public void run(){
                 if(isFinishing()||isDestroyed())return;long now=android.os.SystemClock.uptimeMillis();int mode=brain.waveformState();if(mode==3&&lastMode!=3)spokenMood=AvatarExpression.expressionFor(brain.answer.getText().toString().toLowerCase(java.util.Locale.ROOT));String mood=mode==3?spokenMood:mode==1?"listening":mode==2?"thoughtful":"calm";lastMode=mode;if(!mood.equals(candidate)){
                     candidate=mood;candidateSince=now;}
                 if(previous.isEmpty()||portrait.getDrawable()==null||(!candidate.equals(previous)&&now-candidateSince>=1800&&now-changed>=6000)){
-                    android.graphics.drawable.Drawable face=faces.get(candidate);if(face==null)face=faces.get("calm");if(face==null)face=fallback;android.graphics.drawable.Drawable old=portrait.getDrawable();if(old instanceof android.graphics.drawable.TransitionDrawable)old=((android.graphics.drawable.TransitionDrawable)old).getDrawable(1);if(old!=null&&face!=null&&old!=face){
+                    android.graphics.drawable.Drawable face=faces.get(candidate);if(face==null)face=faces.get("calm");if(face==null)face=portrait.getDrawable();if(face instanceof android.graphics.drawable.TransitionDrawable)face=((android.graphics.drawable.TransitionDrawable)face).getDrawable(1);if(face==null)face=fallback;android.graphics.drawable.Drawable old=portrait.getDrawable();if(old instanceof android.graphics.drawable.TransitionDrawable)old=((android.graphics.drawable.TransitionDrawable)old).getDrawable(1);if(old!=null&&face!=null&&old!=face){
                         android.graphics.drawable.TransitionDrawable transition=new android.graphics.drawable.TransitionDrawable(new android.graphics.drawable.Drawable[]{
                             old,face}
                         );transition.setCrossFadeEnabled(true);portrait.setImageDrawable(transition);transition.startTransition(900);}
