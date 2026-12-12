@@ -109,29 +109,21 @@ public class MainActivity extends Activity {
         int pad=(int)(12*getResources().getDisplayMetrics().density);
         card.setPadding(pad,pad,pad,pad);
         android.widget.ImageView preview=new android.widget.ImageView(this);
-        preview.setScaleType(android.widget.ImageView.ScaleType.FIT_CENTER);
-        try{
-            if(test){
-                java.io.File f=new java.io.File(getFilesDir(),"gallery-neon-preview");
-                if(f.isFile())preview.setImageDrawable(android.graphics.drawable.Drawable.createFromPath(f.getPath()));
-                else try(java.io.InputStream in=getAssets().open("gallery-neon-preview.jpg")){
-                    preview.setImageDrawable(android.graphics.drawable.Drawable.createFromStream(in,null));
-                }
-            }
-            else {
-                java.io.File f=new java.io.File(getFilesDir(),"gallery-classic-preview");
-                if(f.isFile())preview.setImageDrawable(android.graphics.drawable.Drawable.createFromPath(f.getPath()));
-                else preview.setContentDescription("Classic preview downloads when online");
-            }
-        }
-        catch(Exception ignored){
-        }
+        preview.setScaleType(android.widget.ImageView.ScaleType.CENTER_CROP);
+        preview.setContentDescription(name+" theme preview");
+        android.widget.FrameLayout frame=new android.widget.FrameLayout(this);
+        android.graphics.drawable.GradientDrawable border=new android.graphics.drawable.GradientDrawable();
+        border.setColor(0xFF102B45);border.setStroke(2,0xFF80CFFF);
+        frame.setBackground(border);frame.setPadding(2,2,2,2);
+        TextView missing=new TextView(this);missing.setText("Preview unavailable");missing.setGravity(android.view.Gravity.CENTER);missing.setTextColor(0xFFBBDDEE);
+        frame.addView(missing,new android.widget.FrameLayout.LayoutParams(-1,-1));
+        frame.addView(preview,new android.widget.FrameLayout.LayoutParams(-1,-1));
         if(test)themePreviewController.neonPreview=preview;
         else themePreviewController.classicPreview=preview;
-        preview.setAdjustViewBounds(false);
-        LinearLayout.LayoutParams previewParams=new LinearLayout.LayoutParams(-1,(int)(264*getResources().getDisplayMetrics().density+.5f));
+        int width=(int)(132*getResources().getDisplayMetrics().density+.5f);
+        LinearLayout.LayoutParams previewParams=new LinearLayout.LayoutParams(width,width*2);
         previewParams.gravity=android.view.Gravity.CENTER_HORIZONTAL;
-        card.addView(preview,previewParams);
+        card.addView(frame,previewParams);
         TextView label=new TextView(this);
         label.setText(name);
         label.setTextSize(20);
