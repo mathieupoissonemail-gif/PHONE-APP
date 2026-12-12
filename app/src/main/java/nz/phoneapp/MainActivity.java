@@ -409,26 +409,31 @@ public class MainActivity extends Activity {
                             status.setText("Already up to date."); progress.setVisibility(android.view.View.GONE); update.setEnabled(true);}
                         ); return; }
                     org.json.JSONArray assets = release.getJSONArray("assets");
-                    String url = null;
+                    String url = null; long expectedSize=-1; String expectedDigest="";
                     for(int i=0;i<assets.length();i++){
-                        org.json.JSONObject a=assets.getJSONObject(i);if(a.getString("name").equals("phone-app.apk")) url=a.getString("browser_download_url");}
+                        org.json.JSONObject a=assets.getJSONObject(i);if(a.getString("name").equals("phone-app.apk")) {url=a.getString("browser_download_url");expectedSize=a.optLong("size",-1);expectedDigest=a.optString("digest","");}}
                     if(url==null || !url.startsWith("https://github.com/mathieupoissonemail-gif/PHONE-APP/releases/download/")) throw new java.io.IOException("Update asset unavailable");
+                    if(expectedSize<=0||expectedSize>200L*1024*1024||!expectedDigest.matches("sha256:[0-9a-f]{64}"))throw new java.io.IOException("Missing stable APK integrity metadata");
+                    java.security.MessageDigest digest=java.security.MessageDigest.getInstance("SHA-256");
                     runOnUiThread(() -> status.setText("Downloading update..."));
                     apk = java.io.File.createTempFile("stable-",".apk",getCacheDir());
                     java.net.HttpURLConnection d=(java.net.HttpURLConnection)new java.net.URL(url).openConnection();
                     d.setConnectTimeout(15000);d.setReadTimeout(30000);
                     try(java.io.InputStream in=d.getInputStream();java.io.FileOutputStream out=new java.io.FileOutputStream(apk)){
                         byte[] b=new byte[8192];int n;long total=0;int last=-1;long size=d.getContentLengthLong();while((n=in.read(b))!=-1){
-                            total+=n;if(total>200L*1024*1024)throw new java.io.IOException("Update too large");out.write(b,0,n);if(size>0){
+                            total+=n;if(total>expectedSize)throw new java.io.IOException("Update too large");digest.update(b,0,n);out.write(b,0,n);if(size>0){
                                 int percent=(int)Math.min(100,total*100/size);if(percent!=last){
                                     last=percent;runOnUiThread(()->{
                                         progress.setIndeterminate(false);progress.setProgress(percent);status.setText("Downloading update: "+percent+"%");}
                                     );}
                             }
                         }
+                        if(total!=expectedSize)throw new java.io.IOException("APK size mismatch");
                     }
                     finally{
                         d.disconnect();}
+                    StringBuilder actualDigest=new StringBuilder("sha256:");for(byte x:digest.digest())actualDigest.append(String.format(java.util.Locale.ROOT,"%02x",x&255));
+                    if(!expectedDigest.equals(actualDigest.toString()))throw new java.io.IOException("APK checksum mismatch");
                     runOnUiThread(()->{
                         progress.setIndeterminate(true);status.setText("Verifying signed update...");}
                     );
