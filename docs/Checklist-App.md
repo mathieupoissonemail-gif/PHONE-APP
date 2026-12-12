@@ -66,3 +66,6 @@ Independent run 48975835926 completed successfully: downloaded exact V23 and V24
 
 ### V24 phone test — user report
 Development channel visible after in-place V24 installation. APP-002 remains critical: when Sophie starts responding to speech, activity leaves foreground; user must reopen it. APP-001 remains critical: Sophie mute; text interaction also appears nonfunctional. Alba suspected by user, not confirmed. Record separately from update-only scope; no voice/text fixes authorized in V24. Memory retention not yet confirmed because conversation interaction is blocked. Actual development-to-development installation still unverified. M24 remains 70%.
+
+### M24 second development build
+Triggered update-only test build at e354f3b28fe516a8e5568f6c90ad589de1597d15 on draft-v1.0.24; source versionCode 36 (CI allocates actual higher code). No functional changes. Await signed archive and user in-app discovery/install test. M24 remains 70%.
