@@ -208,3 +208,6 @@ Triggered update-only test build at e354f3b28fe516a8e5568f6c90ad589de1597d15 on 
 
 ### V24 phone acceptance / V25 scope
 User confirms checking and installing the second development build through the in-app channel succeeded. Update-only goal accepted on phone; M24 complete for updater functionality. Memory retention remains unconfirmed, and existing conversation/voice issues remain deferred. V25 user-defined scope strictly aesthetics: avatar visibility/appearance, title artwork, aligned theme previews, button styling, visual layout. Preserve functionality, settings and memory; no AI, speech or conversation changes. Before implementation create dedicated V25 draft from explicitly approved baseline; reconcile V24 test commit e354f3b28fe516a8e5568f6c90ad589de1597d15 and deferred artwork branch without merging unrelated changes. No V25 implementation yet.
+
+### V25 avatar visual requirement
+User specifies animated avatar positioned immediately above the conversation text input box. Include in aesthetics-only scope: visible avatar, existing expression/animation assets and consistent placement across themes; no changes to speech/AI logic. Verify on phone during M25. Animation implementation details to be decided during P25.
