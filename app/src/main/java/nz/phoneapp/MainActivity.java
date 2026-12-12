@@ -9,6 +9,7 @@ import android.widget.TextView;
 /** Coordinates the main screen, app lifecycle, and feature modules. */
 public class MainActivity extends Activity {
  private Brain brain;
+ private final DiagnosticsController diagnosticsController = new DiagnosticsController(this);
  private final ArtworkController artworkController = new ArtworkController(this);
  private static final int ICE_BLUE=0xFF9DDEFF;
  private void applyAccents(android.view.View view){
@@ -19,9 +20,6 @@ public class MainActivity extends Activity {
   if(view instanceof android.widget.ProgressBar)((android.widget.ProgressBar)view).setProgressTintList(android.content.res.ColorStateList.valueOf(ICE_BLUE));
   if(view instanceof android.view.ViewGroup){android.view.ViewGroup group=(android.view.ViewGroup)view;for(int i=0;i<group.getChildCount();i++)applyAccents(group.getChildAt(i));}
  }
- private String pendingDiagnosticExport;
- private void exportDiagnostics(){if(brain==null)return;pendingDiagnosticExport="Sophie diagnostics\n"+brain.metrics.toString();android.content.Intent i=new android.content.Intent(android.content.Intent.ACTION_CREATE_DOCUMENT);i.addCategory(android.content.Intent.CATEGORY_OPENABLE);i.setType("text/plain");i.putExtra(android.content.Intent.EXTRA_TITLE,"sophie-diagnostics.txt");startActivityForResult(i,604);}
- private void saveDiagnostics(android.content.Intent data){if(data==null||data.getData()==null||pendingDiagnosticExport==null)return;try(java.io.OutputStream out=getContentResolver().openOutputStream(data.getData(),"wt")){if(out==null)throw new java.io.IOException("Cannot open destination");out.write(pendingDiagnosticExport.getBytes(java.nio.charset.StandardCharsets.UTF_8));android.widget.Toast.makeText(this,"Diagnostics exported",android.widget.Toast.LENGTH_SHORT).show();}catch(Exception e){if(brain!=null)brain.metric("Export error: "+e.getClass().getSimpleName());android.widget.Toast.makeText(this,"Export failed",android.widget.Toast.LENGTH_SHORT).show();}finally{pendingDiagnosticExport=null;}}
  @Override public void onRequestPermissionsResult(int request,String[] permissions,int[] results){super.onRequestPermissionsResult(request,permissions,results);if(request==602&&brain!=null){if(results.length>0&&results[0]==android.content.pm.PackageManager.PERMISSION_GRANTED)brain.listen();else brain.status.setText("Microphone permission denied");}}
  private static final String[] WAVE_STYLES={"Neon bars","Smooth waveform","Neural pulse","Digital spectrum","Minimal waveform"};
  private int waveStyle=0; private WaveformView liveWave;
@@ -133,7 +131,7 @@ public class MainActivity extends Activity {
  private android.net.Uri albaModelUri;
  private void pickAlba(int request){android.content.Intent i=new android.content.Intent(android.content.Intent.ACTION_OPEN_DOCUMENT);i.addCategory(android.content.Intent.CATEGORY_OPENABLE);i.setType("*/*");startActivityForResult(i,request);}
  private void albaSelected(int request,int result,android.content.Intent data){if(result!=RESULT_OK||data==null||data.getData()==null){albaModelUri=null;return;}if(request==605){albaModelUri=data.getData();android.widget.Toast.makeText(this,"Now select the Alba .onnx.json configuration",android.widget.Toast.LENGTH_LONG).show();pickAlba(606);return;}android.net.Uri model=albaModelUri,config=data.getData();albaModelUri=null;if(model==null)return;new Thread(()->{String message;try{new AlbaModelStore(this).importFiles(model,config);message="Alba files imported; initializing voice";}catch(Exception e){message="Alba import failed: "+e.getMessage();}final String status=message;runOnUiThread(()->{if(!isFinishing()&&!isDestroyed()){android.widget.Toast.makeText(this,status,android.widget.Toast.LENGTH_LONG).show();if(status.startsWith("Alba files imported")&&brain!=null&&brain.voice instanceof AlbaSophieVoice)((AlbaSophieVoice)brain.voice).reloadVoice();}});},"alba-import").start();}
- @Override protected void onActivityResult(int request,int result,android.content.Intent data){super.onActivityResult(request,result,data);if(request==607){if(result==RESULT_OK)importTheme(data);return;}if(request==605||request==606){albaSelected(request,result,data);return;}if(request==604){if(result==RESULT_OK)saveDiagnostics(data);pendingDiagnosticExport=null;return;}if(request==601 && result==RESULT_OK && brain!=null)brain.selected(data);if(request==603 && result==RESULT_OK && brain!=null)brain.importSpeech(data);}
+ @Override protected void onActivityResult(int request,int result,android.content.Intent data){super.onActivityResult(request,result,data);if(request==607){if(result==RESULT_OK)importTheme(data);return;}if(request==605||request==606){albaSelected(request,result,data);return;}if(request==604){if(result==RESULT_OK)diagnosticsController.saveDiagnostics(brain, data);pendingDiagnosticExport=null;return;}if(request==601 && result==RESULT_OK && brain!=null)brain.selected(data);if(request==603 && result==RESULT_OK && brain!=null)brain.importSpeech(data);}
 
  @Override public void onCreate(Bundle savedState) {
   setTheme(android.R.style.Theme_Material_NoActionBar);
@@ -155,7 +153,7 @@ public class MainActivity extends Activity {
   int dp=(int)(16*getResources().getDisplayMetrics().density); diagnostics.setPadding(dp,dp,dp,dp);
   TextView diagnosticTitle=new TextView(this); diagnosticTitle.setText("Diagnostics"); diagnosticTitle.setTextSize(24); diagnostics.addView(diagnosticTitle);
   Button speedTest=new Button(this);speedTest.setText("Run AI speed test");diagnostics.addView(speedTest);
-  Button exportLogs=new Button(this);exportLogs.setText("Export diagnostic logs");diagnostics.addView(exportLogs);exportLogs.setOnClickListener(v->exportDiagnostics());speedTest.setOnClickListener(v->{if(brain!=null)brain.speedTest(speedTest);});
+  Button exportLogs=new Button(this);exportLogs.setText("Export diagnostic logs");diagnostics.addView(exportLogs);exportLogs.setOnClickListener(v->diagnosticsController.exportDiagnostics(brain));speedTest.setOnClickListener(v->{if(brain!=null)brain.speedTest(speedTest);});
   TextView diagnosticStatus=new TextView(this); diagnosticStatus.setText("Performance measurements are not connected yet."); diagnostics.addView(diagnosticStatus);
   android.widget.ScrollView diagnosticScroll=new android.widget.ScrollView(this); diagnosticScroll.addView(diagnostics);
   LinearLayout themes=new LinearLayout(this);themes.setOrientation(1);themes.setPadding(dp,dp,dp,dp);
