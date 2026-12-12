@@ -9,6 +9,7 @@ import android.widget.TextView;
 /** Coordinates the main screen, app lifecycle, and feature modules. */
 public class MainActivity extends Activity {
  private Brain brain;
+ private final ThemeDownloadController themeDownloadController = new ThemeDownloadController(this);
  private final ThemePreviewController themePreviewController = new ThemePreviewController(this);
  private final AlbaImportController albaImportController = new AlbaImportController(this);
  private final ThemePresentation themePresentation = new ThemePresentation(this);
@@ -30,19 +31,8 @@ public class MainActivity extends Activity {
  private int themeColor(org.json.JSONObject v,String key,int fallback){try{return android.graphics.Color.parseColor(v.getString(key));}catch(Exception e){return fallback;}}
  private void recoverTheme(boolean reset){if(!importThemeButton.isEnabled()||!onlineThemeButton.isEnabled())return;new android.app.AlertDialog.Builder(this).setTitle(reset?"Restore original Sophie?":"Restore previous theme?").setNegativeButton("Cancel",null).setPositiveButton("Restore",(d,w)->{try{ThemeStore store=new ThemeStore(this);if(reset)store.reset();else store.rollback();getSharedPreferences("theme_visuals",MODE_PRIVATE).edit().remove("waveStyle").apply();recreate();}catch(Exception e){themeStatusView.setText(e.getMessage());}}).show();}
  private Button onlineThemeButton;
- private void downloadTheme(){
-  android.widget.EditText url=new android.widget.EditText(this);url.setHint("https://.../theme.zip");url.setInputType(android.text.InputType.TYPE_CLASS_TEXT|android.text.InputType.TYPE_TEXT_VARIATION_URI);url.setText(getSharedPreferences("theme_visuals",MODE_PRIVATE).getString("themeUrl",""));
-  new android.app.AlertDialog.Builder(this).setTitle("Download theme ZIP").setView(url).setNegativeButton("Cancel",null).setPositiveButton("Download",(dialog,which)->{
-   String address=url.getText().toString().trim();if(!address.startsWith("https://")){themeStatusView.setText("An HTTPS ZIP link is required.");return;}
-   onlineThemeButton.setEnabled(false);importThemeButton.setEnabled(false);themeStatusView.setText("Downloading and validating theme...");
-   new Thread(()->{String message;boolean success=false;java.net.HttpURLConnection connection=null;try{
-    java.net.URL target=new java.net.URL(address);for(int redirects=0;;redirects++){if(!"https".equalsIgnoreCase(target.getProtocol())||redirects>5)throw new java.io.IOException("Unsafe redirect");connection=(java.net.HttpURLConnection)target.openConnection();connection.setInstanceFollowRedirects(false);connection.setConnectTimeout(15000);connection.setReadTimeout(30000);int code=connection.getResponseCode();if(code>=300&&code<400){String location=connection.getHeaderField("Location");connection.disconnect();if(location==null)throw new java.io.IOException("Missing redirect");target=new java.net.URL(target,location);continue;}if(code!=200)throw new java.io.IOException("HTTP "+code);break;}
-    if(connection.getContentLengthLong()>110L*1024*1024)throw new java.io.IOException("ZIP too large");
-    try(java.io.InputStream raw=connection.getInputStream();java.io.InputStream in=new java.io.FilterInputStream(raw){long count;private void check(int n)throws java.io.IOException{if(n>0&&(count+=n)>110L*1024*1024)throw new java.io.IOException("Download too large");}public int read()throws java.io.IOException{int n=super.read();check(n<0?0:1);return n;}public int read(byte[] b,int o,int l)throws java.io.IOException{int n=super.read(b,o,l);check(n);return n;}}){new ThemeStore(this).install(in);}
-    getSharedPreferences("theme_visuals",MODE_PRIVATE).edit().putString("themeUrl",address).apply();success=true;message="Theme installed. Available offline.";
-   }catch(Exception e){message="Download failed: "+e.getMessage();}finally{if(connection!=null)connection.disconnect();}
-   final String status=message;final boolean installed=success;runOnUiThread(()->{if(isFinishing()||isDestroyed())return;onlineThemeButton.setEnabled(true);importThemeButton.setEnabled(true);onlineThemeButton.setEnabled(true);themeStatusView.setText(status);refreshThemeName();if(installed){refreshThemeArtwork.run();applyThemeVisuals();themePresentation.playThemeSound();}});},"theme-download").start();
-  }).show();
+ private void downloadTheme() {
+    themeDownloadController.downloadTheme(onlineThemeButton, importThemeButton, themeStatusView, this::refreshThemeName, () -> { refreshThemeArtwork.run(); applyThemeVisuals(); themePresentation.playThemeSound(); });
  }
  private void addGalleryCard(LinearLayout parent,String name,boolean test){
   LinearLayout card=new LinearLayout(this);card.setOrientation(1);int pad=(int)(12*getResources().getDisplayMetrics().density);card.setPadding(pad,pad,pad,pad);
