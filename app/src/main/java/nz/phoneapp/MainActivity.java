@@ -693,6 +693,8 @@ public class MainActivity extends Activity {
         java.util.List<String> scenes=new java.util.ArrayList<>();
         final int[] sceneIndex={0};
         final long[] nextScene={0};
+        final int[] sceneGeneration={0};
+        final java.util.concurrent.atomic.AtomicBoolean sceneLoading=new java.util.concurrent.atomic.AtomicBoolean(false);
         artwork.postDelayed(new Runnable(){
             public void run(){
                 if(isFinishing()||isDestroyed())return;
@@ -701,10 +703,16 @@ public class MainActivity extends Activity {
                 else if(nextScene[0]==0){nextScene[0]=now+10000;}
                 else if(now>=nextScene[0]){
                     nextScene[0]=now+10000;
-                    if(scenes.size()>1){
-                        sceneIndex[0]=(sceneIndex[0]+1)%scenes.size();
-                        try(java.io.InputStream in=artworkController.openArtwork(scenes.get(sceneIndex[0]))){
+                    if(scenes.size()>1&&sceneLoading.compareAndSet(false,true)){
+                        final int candidate=(sceneIndex[0]+1)%scenes.size();
+                        final String scene=scenes.get(candidate);
+                        final int generation=sceneGeneration[0];
+                        new Thread(()->{
+                        try(java.io.InputStream in=artworkController.openArtwork(scene)){
                             android.graphics.drawable.Drawable incoming=android.graphics.drawable.Drawable.createFromStream(in,null);
+                            runOnUiThread(()->{
+                            if(isDestroyed()||isFinishing()||generation!=sceneGeneration[0]||!artwork.isShown()||incoming==null)return;
+                            sceneIndex[0]=candidate;
                             android.graphics.drawable.Drawable old=artwork.getDrawable();
                             if(old instanceof android.graphics.drawable.TransitionDrawable)old=((android.graphics.drawable.TransitionDrawable)old).getDrawable(1);
                             if(incoming!=null){
@@ -713,13 +721,16 @@ public class MainActivity extends Activity {
                                     transition.setCrossFadeEnabled(true);artwork.setImageDrawable(transition);transition.startTransition(1000);
                                 }else artwork.setImageDrawable(incoming);
                             }
-                        }catch(java.io.IOException ignored){}
+                        });
+                        }catch(java.io.IOException ignored){}finally{sceneLoading.set(false);}
+                        },"SophieSceneDecode").start();
                     }
                 }
                 artwork.postDelayed(this,artwork.isShown()&&hasWindowFocus()?1000:5000);
             }
         },1000);
         Runnable reload=()->{
+            sceneGeneration[0]++;
             refreshChatButtons();
             faces.clear();
             try(java.io.InputStream in=artworkController.openArtwork("sophie-title.jpg")){
