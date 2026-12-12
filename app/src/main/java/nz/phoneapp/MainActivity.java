@@ -113,7 +113,9 @@ public class MainActivity extends Activity {
             refreshThemeArtwork.run(); applyThemeVisuals(); themePresentation.playThemeSound(); }
         );
     }
-    private void addGalleryCard(LinearLayout parent,String name,boolean test){
+    private ThemeGallery dynamicGallery;
+    private void addGalleryCard(LinearLayout parent,org.json.JSONObject entry){
+        String name=entry.optString("name").replaceFirst("(?i)\\.zip$", "").replace('-', ' ');
         LinearLayout card=new LinearLayout(this);
         card.setOrientation(1);
         int pad=(int)(12*getResources().getDisplayMetrics().density);
@@ -128,8 +130,7 @@ public class MainActivity extends Activity {
         TextView missing=new TextView(this);missing.setText("Preview unavailable");missing.setGravity(android.view.Gravity.CENTER);missing.setTextColor(0xFFBBDDEE);
         frame.addView(missing,new android.widget.FrameLayout.LayoutParams(-1,-1));
         frame.addView(preview,new android.widget.FrameLayout.LayoutParams(-1,-1));
-        if(test)themePreviewController.neonPreview=preview;
-        else themePreviewController.classicPreview=preview;
+        dynamicGallery.preview(entry,preview);
         int width=(int)(132*getResources().getDisplayMetrics().density+.5f);
         LinearLayout.LayoutParams previewParams=new LinearLayout.LayoutParams(width,width*2);
         previewParams.gravity=android.view.Gravity.CENTER_HORIZONTAL;
@@ -140,7 +141,7 @@ public class MainActivity extends Activity {
         label.setGravity(android.view.Gravity.CENTER_HORIZONTAL);
         card.addView(label);
         TextView hint=new TextView(this);
-        hint.setText(test?(new java.io.File(getFilesDir(),"gallery-neon-github-v1.zip").isFile()?"Tap to apply offline":"Tap to download and apply"):"Tap to apply Standard theme");
+        hint.setText("Tap to apply theme");
         hint.setGravity(android.view.Gravity.CENTER_HORIZONTAL);
         card.addView(hint);
         card.setBackgroundColor(0xFF102B45);
@@ -148,15 +149,7 @@ public class MainActivity extends Activity {
         card.setContentDescription(name+". "+hint.getText());
         card.setOnClickListener(v->{
             if(!onlineThemeButton.isEnabled()||!importThemeButton.isEnabled())return;
-            if(test)applyGalleryV2();
-            else {
-                importThemeButton.setEnabled(false);
-                artworkController.downloadArtwork(themeStatusView,onlineThemeButton,()->{
-                    importThemeButton.setEnabled(true);
-                    getSharedPreferences("theme_visuals",MODE_PRIVATE).edit().remove("waveStyle").apply();
-                    recreate();
-                },()->importThemeButton.setEnabled(true));
-            }
+            dynamicGallery.install(entry,onlineThemeButton,importThemeButton,themeStatusView);
         }
         );
         parent.addView(card,new LinearLayout.LayoutParams(-1,-2));
@@ -271,8 +264,12 @@ public class MainActivity extends Activity {
         TextView themeInfo=new TextView(this);
         themeInfo.setText("Themes change artwork and appearance only. Installed artwork remains available offline. Voice, AI and conversation memory are kept separate.");
         themes.addView(themeInfo);
-        addGalleryCard(themes,"Classic Sophie (V1)",false);
-        addGalleryCard(themes,"Sophie Neon Test",true);
+        dynamicGallery=new ThemeGallery(this);
+        LinearLayout gallery=new LinearLayout(this);gallery.setOrientation(1);themes.addView(gallery);
+        TextView galleryStatus=new TextView(this);themes.addView(galleryStatus);
+        Button refreshGallery=new Button(this);refreshGallery.setText("Refresh themes");themes.addView(refreshGallery);
+        Runnable loadGallery=()->dynamicGallery.refresh(entries->{gallery.removeAllViews();for(int k=0;k<entries.length();k++){org.json.JSONObject entry=entries.optJSONObject(k);if(entry!=null)addGalleryCard(gallery,entry);}},galleryStatus);
+        refreshGallery.setOnClickListener(v->loadGallery.run());
         Button downloadTheme=new Button(this);
         downloadTheme.setText("Download new theme");
         onlineThemeButton=downloadTheme;
@@ -339,7 +336,7 @@ public class MainActivity extends Activity {
                 for(int j=0;j<views.length;j++){
                     views[j].setVisibility(j==index?android.view.View.VISIBLE:android.view.View.GONE);tabs.getChildAt(j).setSelected(j==index);}
                 applyAccents(tabs);if(index==4){
-                    themePreviewController.refreshNeonPreview();themePreviewController.refreshClassicPreview();}
+                    loadGallery.run();}
             }
             );
         }
