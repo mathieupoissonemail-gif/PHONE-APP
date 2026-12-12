@@ -205,3 +205,6 @@ Development channel visible after in-place V24 installation. APP-002 remains cri
 
 ### M24 second development build
 Triggered update-only test build at e354f3b28fe516a8e5568f6c90ad589de1597d15 on draft-v1.0.24; source versionCode 36 (CI allocates actual higher code). No functional changes. Await signed archive and user in-app discovery/install test. M24 remains 70%.
+
+### V24 phone acceptance / V25 scope
+User confirms checking and installing the second development build through the in-app channel succeeded. Update-only goal accepted on phone; M24 complete for updater functionality. Memory retention remains unconfirmed, and existing conversation/voice issues remain deferred. V25 user-defined scope strictly aesthetics: avatar visibility/appearance, title artwork, aligned theme previews, button styling, visual layout. Preserve functionality, settings and memory; no AI, speech or conversation changes. Before implementation create dedicated V25 draft from explicitly approved baseline; reconcile V24 test commit e354f3b28fe516a8e5568f6c90ad589de1597d15 and deferred artwork branch without merging unrelated changes. No V25 implementation yet.
