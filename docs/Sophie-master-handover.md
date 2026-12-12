@@ -309,3 +309,7 @@ P26 planning archive run 49037330685 passed at 36bb60b5371e22bb14531623bec9fb74d
 
 ### M26 build checkpoint
 P26 archive run 49037330685 and R/I source archive run 49039295937 passed. Owner clarified compact settings icons are permanent Android resources independent of themes; missing ZIP icons no longer block V26. Launcher Gradle AWT import fix committed 164b7e7d. Latest draft c14c176ea03ae99dadaff4c76b0ed6265875d957, build run 49039513114. Device approval and development update availability not yet verified. Preserve V25 and stable channel.
+
+
+### Future enhancement (candidate V27)
+Owner requests separate permanent compact settings icons for offline local AI brain and online Groq brain, independent of themes. Proposed: respective settings actions and distinct installed/configured/connectivity status; verify existing provider wiring before implementation. Do not change current V26 build.
