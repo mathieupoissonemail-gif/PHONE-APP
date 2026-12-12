@@ -135,3 +135,6 @@ User objective: remove everything unnecessary from the app. Audit dead/duplicate
 
 
 V26 scope refinement: user wants to declutter the app by quarantining unnecessary features, not merely removing dead code. Inventory visible features and classify keep/simplify/quarantine/remove obsolete/review. Obtain user approval for feature removals; archive source, assets, dependencies, restoration instructions and baseline commit outside active APK; preserve user data and prior builds. Verify remaining features and measure size/performance. Planning only until V25 accepted.
+
+
+V26 mandatory code organization: reuse existing quarantine/ (verified quarantine/v23/README.md and SophieMemory.java.txt); do not create competing archive. During P26 establish Code Index (component, purpose, path, dependencies, entry points, status) and Quarantine Index (feature, original paths, version/commit, reason, dependencies/assets, data impact, restoration and tests). Consult indexes before modifications; update with each change and verify at PRIME checkpoints. Keep active code modular, descriptive, free of archived/commented-out implementations; exclude quarantine from APK. Planning only.
