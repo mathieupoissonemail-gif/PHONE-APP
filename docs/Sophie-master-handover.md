@@ -167,3 +167,11 @@ On project-docs changes, archive-project-docs.yml validates the five living docu
 
 ## 16. Permanent build recovery (mandatory from V24)
 Before each build, tag exact source with run ID and attempt. Archive every verified signed APK, checksum and build provenance as a non-latest GitHub prerelease; never overwrite archives or change stable channel. Failed attempts retain source tag and sanitized failure metadata; raw Actions logs expire unless separately exported after completion. Preserve artwork hashes and dependency inputs; full external dependency mirroring and historical APK reconciliation remain open. Recovery uses approved source and a higher unique versionCode with original signing identity; verify data preservation. Do not store secrets. Archive verification is required before promotion.
+
+
+## Starting a New Conversation — PRIME restart instruction
+Whenever the user asks for the Sophie restart link or new-conversation instructions, provide this reusable prompt:
+
+> Read all documents linked from https://github.com/mathieupoissonemail-gif/PHONE-APP/blob/project-docs/START-HERE.md. Follow PRIME, verify current GitHub branches, releases and build checkpoints, review both checklists and the version register, and resume from the latest verified development checkpoint. Do not assume a version or publish without authorization.
+
+This link is version-independent. Read START-HERE for current priorities rather than hardcoding a version. Include this instruction in future handover snapshots.
