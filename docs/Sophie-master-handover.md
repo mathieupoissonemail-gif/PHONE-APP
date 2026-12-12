@@ -203,3 +203,6 @@ Independent archive readback run 48973516353 succeeded, including download, SHA-
 
 ### I24 checkpoint — source inspection
 Inspected workflow, Gradle, manifest, DevelopmentUpdates, stable updater, ArtworkController, ThemeDownloadController and ThemeStore. Draft corrections 9824e62 (exact workflow path and allocated code validation; detached UI guard) and 20c675e (exact stable asset URL). Found four legacy artwork references (workflow, Gradle branding, Neon and legacy artwork downloader). New pinned ZIPs have different checksums/layout; do not blindly substitute. Independent theme inspection workflow 0e01bd9 on project-docs checks SHA-256, ZIP entries and manifests. Pending results and compatible migration; installer session lock and discovery pagination/rate limit review remain. No device testing yet. I24 estimated 35%.
+
+### I24 — authoritative artwork decision
+User confirms renamed GitHub artwork packages are authoritative and take precedence over conflicting legacy names, layouts and versions. Adapt app and build references to pinned GitHub Standard-Theme.zip and Neon-Theme.zip; preserve historical archives and existing installed user data. Validate manifests, asset mapping and checksums before integration. Do not revert artwork to satisfy old code.
