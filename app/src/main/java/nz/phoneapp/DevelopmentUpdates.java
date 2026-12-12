@@ -13,7 +13,7 @@ final class DevelopmentUpdates {
     private static final String API="https://api.github.com/repos/mathieupoissonemail-gif/PHONE-APP/";
     private static final String DOWNLOAD="https://github.com/mathieupoissonemail-gif/PHONE-APP/releases/download/";
     private static final long LIMIT=200L*1024*1024;
-    private static final java.util.concurrent.atomic.AtomicBoolean BUSY=new java.util.concurrent.atomic.AtomicBoolean();
+    static final java.util.concurrent.atomic.AtomicBoolean BUSY=new java.util.concurrent.atomic.AtomicBoolean();
     private final Activity activity;
     private TextView status;
     private Button check, install;
@@ -59,7 +59,8 @@ final class DevelopmentUpdates {
         return hex(MessageDigest.getInstance("SHA-256").digest(p.signatures[0].toByteArray()));
     }
     private void discover(){
-        if(!enabled()||!BUSY.compareAndSet(false,true))return;
+        if(!enabled())return;
+        if(!BUSY.compareAndSet(false,true)){status.setText("Another update operation is running. Try again shortly.");return;}
         candidate=null;check.setEnabled(false);install.setEnabled(false);status.setText("Checking signed development builds...");
         new Thread(()->{try{
             JSONArray releases=new JSONArray(new String(read(API+"releases?per_page=30",2*1024*1024),"UTF-8"));
@@ -85,7 +86,7 @@ final class DevelopmentUpdates {
     private void download(JSONObject m){
         if(!enabled())return;
         if(!activity.getPackageManager().canRequestPackageInstalls()){activity.startActivity(new Intent(android.provider.Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,android.net.Uri.parse("package:"+activity.getPackageName())));return;}
-        if(!BUSY.compareAndSet(false,true))return;
+        if(!BUSY.compareAndSet(false,true)){status.setText("Another update operation is running. Try again shortly.");return;}
         check.setEnabled(false);install.setEnabled(false);status.setText("Downloading development build...");
         new Thread(()->{File file=null;int sessionId=-1;PackageInstaller installer=activity.getPackageManager().getPackageInstaller();try{
             int code=m.getInt("versionCode");if(code<=installed())throw new IOException("Build is not newer");
