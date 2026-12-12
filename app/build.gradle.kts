@@ -12,7 +12,7 @@ android {
   applicationId = "nz.phoneapp"
   minSdk = 26
   targetSdk = 34
-  versionCode = 31
+  versionCode = 32
   versionName = "1.0.20"
   ndk { abiFilters += "arm64-v8a" }
  }
