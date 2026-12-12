@@ -1,7 +1,7 @@
 name: Step 1.2 - Verify permanent signing and build APK
 on:
   push:
-    branches: [main, v0.9.1-vosk, draft-v1.0.15, draft-v1.0.16, draft-v1.0.17, draft-v1.0.19, draft-v1.0.22, draft-v1.0.23]
+    branches: [main, v0.9.1-vosk, draft-v1.0.15, draft-v1.0.16, draft-v1.0.17, draft-v1.0.19, draft-v1.0.22, draft-v1.0.23, 'draft-v1.0.*']
   workflow_dispatch:
 permissions:
   contents: write
@@ -10,6 +10,14 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Preserve source checkpoint
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          tag="source-run-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          git tag "$tag" "$GITHUB_SHA"
+          git push origin "refs/tags/$tag"
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -58,6 +66,23 @@ jobs:
           name: phone-app-signed
           path: phone-app.apk
           if-no-files-found: error
+      - name: Permanently archive build attempt
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BUILD_STATUS: ${{ job.status }}
+        run: |
+          set -euo pipefail
+          tag="source-run-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          git rev-parse "$tag" >/dev/null
+          printf 'commit=%s\nrun=%s\nattempt=%s\nstatus=%s\nref=%s\n' "$GITHUB_SHA" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "$BUILD_STATUS" "$GITHUB_REF" > build-provenance.txt
+          assets=(build-provenance.txt)
+          if [ "$BUILD_STATUS" = success ]; then
+            test -s phone-app.apk
+            sha256sum phone-app.apk > phone-app.apk.sha256
+            assets+=(phone-app.apk phone-app.apk.sha256)
+          fi
+          gh release create "$tag" "${assets[@]}" --verify-tag --prerelease --latest=false --title "Build archive $GITHUB_RUN_ID attempt $GITHUB_RUN_ATTEMPT" --notes "Permanent build checkpoint; not a stable update."
       - name: Publish verified update
         if: github.ref == 'refs/heads/main'
         env:
