@@ -224,3 +224,6 @@ Development updater now rejects semantic version downgrades even if CI versionCo
 
 ### I24 final source inspection
 Version ordering reviewed: shared workflow code 100000+run_number*100+attempt, attempt <100, monotonic for new runs; reruns of older runs cannot supersede a higher installed code. Both stable and development paths reject semantic downgrades. Development candidates must match current draft head at discovery, download start and immediately before installer commit (d7dfb493); stable semantic guard 77298b5b. Readback confirmed guards. Strict head policy means wait for newest commit to build rather than install stale candidate. Source inspection complete; I24 100%, M24 compilation and device retention tests pending. Artwork runtime migration remains deferred. No additional scope.
+
+### M24 — update-only build
+Exact draft commit 77298b5b run 48975534148 completed compile, signing v2/v3, archive successfully. V24 versionCode 118001, APK 47404881 bytes, SHA256 9de9efea0f722c6531da8aff8db5e4e16853dfe0a9fac255e33613d230b59b25. Independent V23/V24 certificate and package comparison workflow verify-v24-apk.yml queued; device installation and retention tests pending. M24 estimated 40%. Do not uninstall existing app.
