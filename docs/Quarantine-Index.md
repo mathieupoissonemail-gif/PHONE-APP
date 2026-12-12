@@ -14,3 +14,9 @@ Use existing root quarantine/ only. Never compile quarantined source or bundle a
 ID; feature; original paths; archive paths; version and exact source commit; reason and approval; dependencies and assets; data impact; exclusion verification; restoration steps; regression tests and results; status.
 
 No V26 features quarantined yet.
+
+## P26 planned entries (not yet quarantined)
+Q26-001 History UI: MainActivity history container/navigation/populate, DevelopmentHistory.java, app/src/main/assets/development-history.md. Preserve Brain/ConversationMemory and DevelopmentUpdates. Restore from V25 baseline; test home transcript, memory and updater.
+Q26-002 Theme redundant controls: MainActivity theme controls; retain unique refresh, URL download, ZIP import, previous/original restore via compact menu; replace shared Button locking before removal. Restore from V25; test all paths and concurrent install guard.
+Q26-003 Oversized settings controls: preserve underlying actions and busy guards; archive replaced UI only. Test model/voice/language installation and confirmed memory clear.
+Existing Q23-001 README confirms legacy memory unused at a9bc973, Brain uses ConversationMemory, no user data archived; incompatible turn schemas require review before restoration.
