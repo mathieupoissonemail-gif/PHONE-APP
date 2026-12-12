@@ -22,7 +22,15 @@ jobs:
             unzip -Z1 "$f"
             unzip -p "$f" manifest.json | jq .
           done
+          curl -fLsS 'https://raw.githubusercontent.com/mathieupoissonemail-gif/PHONE-APP/artwork-library/themes/New%20standard-Theme.zip' -o new-standard.zip
+          test "$(git hash-object new-standard.zip)" = 094b1eee9cf30563b16ae76a6984c3be4a921113
+          unzip -tq new-standard.zip
+          unzip -Z1 new-standard.zip
+          unzip -p new-standard.zip manifest.json | jq .
+          python -c 'import zipfile,json; z=zipfile.ZipFile("new-standard.zip"); m=json.loads(z.read("manifest.json")); assert m["schema"]==1; assert all(p in z.namelist() for p in m["assets"].values()); assert all(p in z.namelist() for p in ("button-close.png","button-send.png","theme-preview.png"))'
           mkdir -p reports
+          unzip -Z1 new-standard.zip > reports/new-standard-entries.txt
+          unzip -p new-standard.zip manifest.json > reports/new-standard-manifest.json
           unzip -Z1 standard.zip > reports/standard-entries.txt
           unzip -Z1 neon.zip > reports/neon-entries.txt
           unzip -p standard.zip manifest.json > reports/standard-manifest.json
