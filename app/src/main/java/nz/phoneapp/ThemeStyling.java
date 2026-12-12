@@ -15,4 +15,6 @@ final class ThemeStyling {
   if(view instanceof android.widget.ProgressBar)((android.widget.ProgressBar)view).setProgressTintList(android.content.res.ColorStateList.valueOf(ICE_BLUE));
   if(view instanceof android.view.ViewGroup){android.view.ViewGroup group=(android.view.ViewGroup)view;for(int i=0;i<group.getChildCount();i++)applyAccents(group.getChildAt(i), themeFont, themeAccent, themeText);}
  }
+
+ static void refreshThemeIcons(android.content.Context context, android.widget.LinearLayout themeTabs){if(themeTabs==null)return;String[] keys={"home","settings","chat","diagnostics","themes"};for(int i=0;i<themeTabs.getChildCount()&&i<keys.length;i++){android.view.View child=themeTabs.getChildAt(i);if(child instanceof NeonTab){NeonTab tab=(NeonTab)child;tab.art=null;java.io.File f=new ThemeStore(context).asset("icon."+keys[i]);if(f!=null)try{android.graphics.BitmapFactory.Options bounds=new android.graphics.BitmapFactory.Options();bounds.inJustDecodeBounds=true;android.graphics.BitmapFactory.decodeFile(f.getPath(),bounds);if(bounds.outWidth>0&&bounds.outHeight>0&&bounds.outWidth<=1024&&bounds.outHeight<=1024)tab.art=android.graphics.BitmapFactory.decodeFile(f.getPath());}catch(Exception ignored){}tab.invalidate();}}}
 }
