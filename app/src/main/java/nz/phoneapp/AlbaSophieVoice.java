@@ -4,66 +4,139 @@ import android.media.*;
 import java.util.concurrent.*;
 import java.util.concurrent.atomic.*;
 import java.util.function.IntConsumer;
-
 final class AlbaSophieVoice implements SophieVoice {
- private final Context context;
- private final AndroidSophieVoice fallback;
- private final ExecutorService worker=Executors.newSingleThreadExecutor();
- private final AtomicInteger epoch=new AtomicInteger(), pending=new AtomicInteger();
- private volatile boolean closed, failed;
- private volatile String status="Alba not yet tested";
- String status(){return status;}
- void reloadVoice(){stop();worker.execute(()->{if(closed)return;if(engine!=null){engine.close();engine=null;}failed=false;try{engine=new AlbaEngine(context);status="Alba initialized; awaiting speech";}catch(Exception|LinkageError e){failed=true;status="Alba initialization failed: "+e.getClass().getSimpleName()+"; Android fallback";android.util.Log.e("SophieAlba",status,e);}});}
- private volatile float level;
- private volatile AudioTrack track;
- private AlbaEngine engine;
- AlbaSophieVoice(Context c){context=c.getApplicationContext();fallback=new AndroidSophieVoice(c);}
- private boolean useAlba(){return !closed&&!failed&&new AlbaModelStore(context).installed();}
- public boolean available(){return useAlba()||fallback.available();}
- public boolean isSpeaking(){return pending.get()>0||fallback.isSpeaking();}
- public float amplitude(){return pending.get()>0?level:fallback.amplitude();}
- public void speak(String s,boolean interrupt){speak(s,interrupt,null);}
- public void speak(String s,boolean interrupt,Runnable started){if(interrupt)stop();enqueue(s,started,null);}
- public void speakProgress(String s,IntConsumer progress){enqueue(s,null,progress);}
- private void enqueue(String s,Runnable started,IntConsumer progress){
-  if(closed||s==null||s.trim().isEmpty())return;
-  if(!useAlba()){status=failed?status:"Alba not installed; Android offline fallback";if(progress!=null)fallback.speakProgress(s,progress);else fallback.speak(s,false,started);return;}
-  final int token=epoch.get();pending.incrementAndGet();
-  try{worker.execute(()->{
-   boolean began=false;
-   try{
-    if(closed||epoch.get()!=token)return;
-    if(engine==null)engine=new AlbaEngine(context);
-    com.k2fsa.sherpa.onnx.GeneratedAudio audio=engine.generate(s);
-    if(closed||epoch.get()!=token)return;
-    float[] samples=audio.getSamples();int rate=audio.getSampleRate();
-    if(samples==null||samples.length==0||rate<=0)throw new IllegalStateException("Empty Alba audio");
-    int buffer=AudioTrack.getMinBufferSize(rate,AudioFormat.CHANNEL_OUT_MONO,AudioFormat.ENCODING_PCM_16BIT);
-    if(buffer<=0)throw new IllegalStateException("Invalid audio buffer");
-    AudioTrack local=new AudioTrack.Builder().setAudioAttributes(new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_VOICE_COMMUNICATION).setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build()).setAudioFormat(new AudioFormat.Builder().setSampleRate(rate).setChannelMask(AudioFormat.CHANNEL_OUT_MONO).setEncoding(AudioFormat.ENCODING_PCM_16BIT).build()).setBufferSizeInBytes(buffer).setTransferMode(AudioTrack.MODE_STREAM).build();
-    try{
-     track=local;if(epoch.get()!=token||closed)return;
-     if(local.getState()!=AudioTrack.STATE_INITIALIZED)throw new IllegalStateException("AudioTrack initialization failed");
-     local.play();status="Alba speaking";began=true;if(started!=null)started.run();
-     short[] pcm=new short[512];int pos=0;
-     while(pos<samples.length&&epoch.get()==token&&!closed){
-      int n=Math.min(pcm.length,samples.length-pos);double sum=0;
-      for(int i=0;i<n;i++){float x=Math.max(-1,Math.min(1,samples[pos+i]));pcm[i]=(short)(x*32767);sum+=x*x;}
-      int written=local.write(pcm,0,n,AudioTrack.WRITE_BLOCKING);
-      if(written<=0)throw new IllegalStateException("Audio write failed");
-      pos+=written;level=(float)Math.min(1,Math.sqrt(sum/n)*4);
-      if(progress!=null)progress.accept((int)Math.min(s.length(),(long)local.getPlaybackHeadPosition()*s.length()/samples.length));
-     }
-     long deadline=android.os.SystemClock.elapsedRealtime()+Math.max(5000L,1000L*pos/rate+3000L);
-     while(epoch.get()==token&&!closed&&local.getPlaybackHeadPosition()<pos){if(android.os.SystemClock.elapsedRealtime()>deadline)throw new IllegalStateException("Audio playback stalled");Thread.sleep(20);}
-     if(epoch.get()==token&&!closed)status="Alba playback completed";
-     if(progress!=null&&epoch.get()==token&&!closed)progress.accept(s.length());
-    }finally{track=null;level=0;try{local.stop();}catch(Exception ignored){}local.release();}
-   }catch(Exception|LinkageError e){
-    if(epoch.get()==token&&!closed){failed=true;status="Alba failed: "+e.getClass().getSimpleName()+"; Android offline fallback";android.util.Log.e("SophieAlba","Alba unavailable",e);if(progress!=null)fallback.speakProgress(s,progress);else fallback.speak(s,false,began?null:started);}
-   }finally{pending.decrementAndGet();}
-  });}catch(RejectedExecutionException e){pending.decrementAndGet();}
- }
- public void stop(){epoch.incrementAndGet();level=0;fallback.stop();AudioTrack t=track;if(t!=null)try{t.pause();t.flush();}catch(Exception ignored){}}
- public void close(){closed=true;stop();worker.execute(()->{if(engine!=null)engine.close();});worker.shutdown();fallback.close();}
+    private final Context context;
+    private final AndroidSophieVoice fallback;
+    private final ExecutorService worker=Executors.newSingleThreadExecutor();
+    private final AtomicInteger epoch=new AtomicInteger(), pending=new AtomicInteger();
+    private volatile boolean closed, failed;
+    private volatile String status="Alba not yet tested";
+    String status(){
+        return status;
+    }
+    void reloadVoice(){
+        stop();
+        worker.execute(()->{
+            if(closed)return;if(engine!=null){
+                engine.close();engine=null;}
+            failed=false;try{
+                engine=new AlbaEngine(context);status="Alba initialized; awaiting speech";}
+            catch(Exception|LinkageError e){
+                failed=true;status="Alba initialization failed: "+e.getClass().getSimpleName()+"; Android fallback";android.util.Log.e("SophieAlba",status,e);}
+        }
+        );
+    }
+    private volatile float level;
+    private volatile AudioTrack track;
+    private AlbaEngine engine;
+    AlbaSophieVoice(Context c){
+        context=c.getApplicationContext();
+        fallback=new AndroidSophieVoice(c);
+    }
+    private boolean useAlba(){
+        return !closed&&!failed&&new AlbaModelStore(context).installed();
+    }
+    public boolean available(){
+        return useAlba()||fallback.available();
+    }
+    public boolean isSpeaking(){
+        return pending.get()>0||fallback.isSpeaking();
+    }
+    public float amplitude(){
+        return pending.get()>0?level:fallback.amplitude();
+    }
+    public void speak(String s,boolean interrupt){
+        speak(s,interrupt,null);
+    }
+    public void speak(String s,boolean interrupt,Runnable started){
+        if(interrupt)stop();
+        enqueue(s,started,null);
+    }
+    public void speakProgress(String s,IntConsumer progress){
+        enqueue(s,null,progress);
+    }
+    private void enqueue(String s,Runnable started,IntConsumer progress){
+        if(closed||s==null||s.trim().isEmpty())return;
+        if(!useAlba()){
+            status=failed?status:"Alba not installed; Android offline fallback";
+            if(progress!=null)fallback.speakProgress(s,progress);
+            else fallback.speak(s,false,started);
+            return;
+        }
+        final int token=epoch.get();
+        pending.incrementAndGet();
+        try{
+            worker.execute(()->{
+                boolean began=false;
+                try{
+                    if(closed||epoch.get()!=token)return;
+                    if(engine==null)engine=new AlbaEngine(context);
+                    com.k2fsa.sherpa.onnx.GeneratedAudio audio=engine.generate(s);
+                    if(closed||epoch.get()!=token)return;
+                    float[] samples=audio.getSamples();int rate=audio.getSampleRate();
+                    if(samples==null||samples.length==0||rate<=0)throw new IllegalStateException("Empty Alba audio");
+                    int buffer=AudioTrack.getMinBufferSize(rate,AudioFormat.CHANNEL_OUT_MONO,AudioFormat.ENCODING_PCM_16BIT);
+                    if(buffer<=0)throw new IllegalStateException("Invalid audio buffer");
+                    AudioTrack local=new AudioTrack.Builder().setAudioAttributes(new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_VOICE_COMMUNICATION).setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build()).setAudioFormat(new AudioFormat.Builder().setSampleRate(rate).setChannelMask(AudioFormat.CHANNEL_OUT_MONO).setEncoding(AudioFormat.ENCODING_PCM_16BIT).build()).setBufferSizeInBytes(buffer).setTransferMode(AudioTrack.MODE_STREAM).build();
+                    try{
+                        track=local;if(epoch.get()!=token||closed)return;
+                        if(local.getState()!=AudioTrack.STATE_INITIALIZED)throw new IllegalStateException("AudioTrack initialization failed");
+                        local.play();status="Alba speaking";began=true;if(started!=null)started.run();
+                        short[] pcm=new short[512];int pos=0;
+                        while(pos<samples.length&&epoch.get()==token&&!closed){
+                            int n=Math.min(pcm.length,samples.length-pos);double sum=0;
+                            for(int i=0;i<n;i++){
+                                float x=Math.max(-1,Math.min(1,samples[pos+i]));pcm[i]=(short)(x*32767);sum+=x*x;}
+                            int written=local.write(pcm,0,n,AudioTrack.WRITE_BLOCKING);
+                            if(written<=0)throw new IllegalStateException("Audio write failed");
+                            pos+=written;level=(float)Math.min(1,Math.sqrt(sum/n)*4);
+                            if(progress!=null)progress.accept((int)Math.min(s.length(),(long)local.getPlaybackHeadPosition()*s.length()/samples.length));
+                        }
+                        long deadline=android.os.SystemClock.elapsedRealtime()+Math.max(5000L,1000L*pos/rate+3000L);
+                        while(epoch.get()==token&&!closed&&local.getPlaybackHeadPosition()<pos){
+                            if(android.os.SystemClock.elapsedRealtime()>deadline)throw new IllegalStateException("Audio playback stalled");Thread.sleep(20);}
+                        if(epoch.get()==token&&!closed)status="Alba playback completed";
+                        if(progress!=null&&epoch.get()==token&&!closed)progress.accept(s.length());
+                    }
+                    finally{
+                        track=null;level=0;try{
+                            local.stop();}
+                        catch(Exception ignored){
+                        }
+                        local.release();}
+                }
+                catch(Exception|LinkageError e){
+                    if(epoch.get()==token&&!closed){
+                        failed=true;status="Alba failed: "+e.getClass().getSimpleName()+"; Android offline fallback";android.util.Log.e("SophieAlba","Alba unavailable",e);if(progress!=null)fallback.speakProgress(s,progress);else fallback.speak(s,false,began?null:started);}
+                }
+                finally{
+                    pending.decrementAndGet();}
+            }
+            );
+        }
+        catch(RejectedExecutionException e){
+            pending.decrementAndGet();
+        }
+    }
+    public void stop(){
+        epoch.incrementAndGet();
+        level=0;
+        fallback.stop();
+        AudioTrack t=track;
+        if(t!=null)try{
+            t.pause();
+            t.flush();
+        }
+        catch(Exception ignored){
+        }
+    }
+    public void close(){
+        closed=true;
+        stop();
+        worker.execute(()->{
+            if(engine!=null)engine.close();}
+        );
+        worker.shutdown();
+        fallback.close();
+    }
 }

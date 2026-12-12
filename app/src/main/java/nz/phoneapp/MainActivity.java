@@ -1,225 +1,748 @@
 package nz.phoneapp;
-
 import android.app.Activity;
 import android.os.Bundle;
 import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.TextView;
-
 /** Coordinates the main screen, app lifecycle, and feature modules. */
 public class MainActivity extends Activity {
- private Brain brain;
- private final ThemeDownloadController themeDownloadController = new ThemeDownloadController(this);
- private final ThemePreviewController themePreviewController = new ThemePreviewController(this);
- private final AlbaImportController albaImportController = new AlbaImportController(this);
- private final ThemePresentation themePresentation = new ThemePresentation(this);
- private final DiagnosticsController diagnosticsController = new DiagnosticsController(this);
- private final ArtworkController artworkController = new ArtworkController(this);
- private static final int ICE_BLUE=0xFF9DDEFF;
- private void applyAccents(android.view.View view) {
-    ThemeStyling.applyAccents(view, themeFont, themeAccent, themeText);
- }
- @Override public void onRequestPermissionsResult(int request,String[] permissions,int[] results){super.onRequestPermissionsResult(request,permissions,results);if(request==602&&brain!=null){if(results.length>0&&results[0]==android.content.pm.PackageManager.PERMISSION_GRANTED)brain.listen();else brain.status.setText("Microphone permission denied");}}
- private static final String[] WAVE_STYLES={"Neon bars","Smooth waveform","Neural pulse","Digital spectrum","Minimal waveform"};
- private int waveStyle=0; private WaveformView liveWave;
- private void selectWave(int style){waveStyle=style;getSharedPreferences("theme_visuals",MODE_PRIVATE).edit().putInt("waveStyle",style).apply();if(liveWave!=null){liveWave.style=style;liveWave.invalidate();}}
- private void chooseWave(){new android.app.AlertDialog.Builder(this).setTitle("Voice waveform").setSingleChoiceItems(WAVE_STYLES,waveStyle,(dialog,which)->{selectWave(which);dialog.dismiss();}).setNegativeButton("Cancel",null).show();}
- private LinearLayout themeRoot,themeTabs;
- private void refreshThemeIcons() { ThemeStyling.refreshThemeIcons(this, themeTabs); }
- private int themeAccent=ICE_BLUE,themeText=0xFFE1EAF0; private android.graphics.Typeface themeFont; private int themeMic=0;
- private void applyThemeVisuals(){refreshThemeIcons();try{org.json.JSONObject m=new ThemeStore(this).manifest();org.json.JSONObject v=m.optJSONObject("visuals");if(v==null)return;themeAccent=themeColor(v,"accent",ICE_BLUE);themeMic=Math.max(0,Math.min(3,v.optInt("microphone",0)));themeFont=null;java.io.File font=new ThemeStore(this).asset("font");if(font!=null)try{themeFont=android.graphics.Typeface.createFromFile(font);}catch(Exception ignored){}themeText=themeColor(v,"text",0xFFE1EAF0);if(themeRoot!=null){themeRoot.setBackgroundColor(themeColor(v,"background",0xFF071225));applyAccents(themeRoot);}if(v.has("waveform"))selectWave(Math.max(0,Math.min(4,v.optInt("waveform",0))));if(liveWave!=null){liveWave.accent=themeAccent;liveWave.micStyle=themeMic;liveWave.invalidate();}}catch(Exception ignored){}}
- private int themeColor(org.json.JSONObject v,String key,int fallback){try{return android.graphics.Color.parseColor(v.getString(key));}catch(Exception e){return fallback;}}
- private void recoverTheme(boolean reset){if(!importThemeButton.isEnabled()||!onlineThemeButton.isEnabled())return;new android.app.AlertDialog.Builder(this).setTitle(reset?"Restore original Sophie?":"Restore previous theme?").setNegativeButton("Cancel",null).setPositiveButton("Restore",(d,w)->{try{ThemeStore store=new ThemeStore(this);if(reset)store.reset();else store.rollback();getSharedPreferences("theme_visuals",MODE_PRIVATE).edit().remove("waveStyle").apply();recreate();}catch(Exception e){themeStatusView.setText(e.getMessage());}}).show();}
- private Button onlineThemeButton;
- private void downloadTheme() {
-    themeDownloadController.downloadTheme(onlineThemeButton, importThemeButton, themeStatusView, this::refreshThemeName, () -> { refreshThemeArtwork.run(); applyThemeVisuals(); themePresentation.playThemeSound(); });
- }
- private void addGalleryCard(LinearLayout parent,String name,boolean test){
-  LinearLayout card=new LinearLayout(this);card.setOrientation(1);int pad=(int)(12*getResources().getDisplayMetrics().density);card.setPadding(pad,pad,pad,pad);
-  android.widget.ImageView preview=new android.widget.ImageView(this);preview.setScaleType(android.widget.ImageView.ScaleType.FIT_CENTER);
-  try{if(test){java.io.File f=new java.io.File(getFilesDir(),"gallery-neon-preview");if(f.isFile())preview.setImageDrawable(android.graphics.drawable.Drawable.createFromPath(f.getPath()));else try(java.io.InputStream in=getAssets().open("gallery-neon-preview.jpg")){preview.setImageDrawable(android.graphics.drawable.Drawable.createFromStream(in,null));}}else {java.io.File f=new java.io.File(getFilesDir(),"gallery-classic-preview");if(f.isFile())preview.setImageDrawable(android.graphics.drawable.Drawable.createFromPath(f.getPath()));else preview.setContentDescription("Classic preview downloads when online");}}catch(Exception ignored){}
-  if(test)themePreviewController.neonPreview=preview;else themePreviewController.classicPreview=preview;
-  preview.setAdjustViewBounds(false); LinearLayout.LayoutParams previewParams=new LinearLayout.LayoutParams(-1,(int)(264*getResources().getDisplayMetrics().density+.5f));previewParams.gravity=android.view.Gravity.CENTER_HORIZONTAL;card.addView(preview,previewParams);TextView label=new TextView(this);label.setText(name);label.setTextSize(20);label.setGravity(android.view.Gravity.CENTER_HORIZONTAL);card.addView(label);
-  TextView hint=new TextView(this);hint.setText(test?(new java.io.File(getFilesDir(),"gallery-neon-r22.zip").isFile()?"Tap to apply offline":"Tap to download and apply"):"Tap to restore original");hint.setGravity(android.view.Gravity.CENTER_HORIZONTAL);card.addView(hint);
-  card.setBackgroundColor(0xFF102B45);card.setFocusable(true);card.setContentDescription(name+". "+hint.getText());card.setOnClickListener(v->{if(!onlineThemeButton.isEnabled()||!importThemeButton.isEnabled())return;if(test)applyGalleryV2();else try{new ThemeStore(this).reset();getSharedPreferences("theme_visuals",MODE_PRIVATE).edit().remove("waveStyle").apply();recreate();}catch(Exception e){themeStatusView.setText(e.getMessage());}});parent.addView(card,new LinearLayout.LayoutParams(-1,-2));
- }
- private void applyGalleryV2() { themeDownloadController.applyGalleryV2(onlineThemeButton, importThemeButton, themeStatusView); }
- private TextView themeStatusView,activeThemeView;
- private Button importThemeButton;
- private Runnable refreshThemeArtwork=()->{};
- private void refreshThemeName(){try{activeThemeView.setText("Current theme: "+new ThemeStore(this).manifest().getString("name"));}catch(Exception e){activeThemeView.setText("Current theme: Original Sophie");}}
- private void importTheme(android.content.Intent data) {
-    themeDownloadController.importTheme(data, importThemeButton, onlineThemeButton, themeStatusView, this::refreshThemeName, () -> { refreshThemeArtwork.run(); applyThemeVisuals(); themePresentation.playThemeSound(); });
- }
- @Override protected void onActivityResult(int request,int result,android.content.Intent data){super.onActivityResult(request,result,data);if(request==607){if(result==RESULT_OK)importTheme(data);return;}if(request==605||request==606){albaImportController.albaSelected(request,result,data, () -> brain);return;}if(request==604){if(result==RESULT_OK)diagnosticsController.saveDiagnostics(brain, data);diagnosticsController.clearPendingExport();return;}if(request==601 && result==RESULT_OK && brain!=null)brain.selected(data);if(request==603 && result==RESULT_OK && brain!=null)brain.importSpeech(data);}
-
- @Override public void onCreate(Bundle savedState) {
-  setTheme(android.R.style.Theme_Material_NoActionBar);
-  super.onCreate(savedState);waveStyle=Math.max(0,Math.min(4,getSharedPreferences("theme_visuals",MODE_PRIVATE).getInt("waveStyle",0)));
-  getWindow().setStatusBarColor(android.graphics.Color.BLACK);
-  getWindow().setNavigationBarColor(android.graphics.Color.BLACK);
-  getWindow().getDecorView().setSystemUiVisibility(0);
-  LinearLayout root = new LinearLayout(this);themeRoot=root; root.setOrientation(LinearLayout.VERTICAL); root.setBackground(new android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM,new int[]{0xFF020711,0xFF071225,0xFF03040D}));
-  LinearLayout tabs = new LinearLayout(this);themeTabs=tabs; root.addView(tabs);
-  android.widget.FrameLayout pages = new android.widget.FrameLayout(this); root.addView(pages,new LinearLayout.LayoutParams(-1,0,1));
-  LinearLayout screen = new LinearLayout(this);
-  LinearLayout home = new LinearLayout(this); home.setOrientation(1);home.setPadding(4,0,4,4);getWindow().setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
-  LinearLayout logs = new LinearLayout(this); logs.setOrientation(1);
-  LinearLayout history = new LinearLayout(this); history.setOrientation(1);
-  android.widget.ScrollView settingsScroll=new android.widget.ScrollView(this); settingsScroll.addView(screen);
-  android.widget.ScrollView logScroll=new android.widget.ScrollView(this); logScroll.addView(logs);
-  android.widget.ScrollView historyScroll=new android.widget.ScrollView(this); historyScroll.addView(history);
-  LinearLayout diagnostics=new LinearLayout(this); diagnostics.setOrientation(1);
-  int dp=(int)(16*getResources().getDisplayMetrics().density); diagnostics.setPadding(dp,dp,dp,dp);
-  TextView diagnosticTitle=new TextView(this); diagnosticTitle.setText("Diagnostics"); diagnosticTitle.setTextSize(24); diagnostics.addView(diagnosticTitle);
-  Button speedTest=new Button(this);speedTest.setText("Run AI speed test");diagnostics.addView(speedTest);
-  Button exportLogs=new Button(this);exportLogs.setText("Export diagnostic logs");diagnostics.addView(exportLogs);exportLogs.setOnClickListener(v->diagnosticsController.exportDiagnostics(brain));speedTest.setOnClickListener(v->{if(brain!=null)brain.speedTest(speedTest);});
-  TextView diagnosticStatus=new TextView(this); diagnosticStatus.setText("Performance measurements are not connected yet."); diagnostics.addView(diagnosticStatus);
-  android.widget.ScrollView diagnosticScroll=new android.widget.ScrollView(this); diagnosticScroll.addView(diagnostics);
-  LinearLayout themes=new LinearLayout(this);themes.setOrientation(1);themes.setPadding(dp,dp,dp,dp);
-  TextView themeTitle=new TextView(this);themeTitle.setText("Themes");themeTitle.setTextSize(28);themes.addView(themeTitle);
-  TextView activeTheme=new TextView(this);activeTheme.setText("Current theme: Original Sophie");themes.addView(activeTheme);activeThemeView=activeTheme;refreshThemeName();
-  TextView themeInfo=new TextView(this);themeInfo.setText("Themes change artwork and appearance only. Installed artwork remains available offline. Voice, AI and conversation memory are kept separate.");themes.addView(themeInfo);
-  addGalleryCard(themes,"Classic Sophie (V1)",false);addGalleryCard(themes,"Sophie Neon Test",true);
-  Button downloadTheme=new Button(this);downloadTheme.setText("Download new theme");onlineThemeButton=downloadTheme;themes.addView(downloadTheme);downloadTheme.setOnClickListener(v->downloadTheme());
-  TextView themeStatus=new TextView(this);themeStatus.setText("Install a local ZIP or enter a direct HTTPS theme link.");themes.addView(themeStatus);themeStatusView=themeStatus;importThemeButton=new Button(this);importThemeButton.setText("Install theme ZIP");themes.addView(importThemeButton);Button previousTheme=new Button(this);previousTheme.setText("Restore previous theme");themes.addView(previousTheme);previousTheme.setOnClickListener(v->recoverTheme(false));Button resetTheme=new Button(this);resetTheme.setText("Restore original Sophie");themes.addView(resetTheme);resetTheme.setOnClickListener(v->recoverTheme(true));importThemeButton.setOnClickListener(v->{android.content.Intent i=new android.content.Intent(android.content.Intent.ACTION_OPEN_DOCUMENT);i.addCategory(android.content.Intent.CATEGORY_OPENABLE);i.setType("*/*");startActivityForResult(i,607);});
-  Button waveChoice=new Button(this);waveChoice.setText("Voice waveform style");themes.addView(waveChoice);android.widget.Switch sounds=new android.widget.Switch(this);sounds.setText("Theme notification sounds");sounds.setChecked(getSharedPreferences("theme_visuals",MODE_PRIVATE).getBoolean("sounds",false));sounds.setOnCheckedChangeListener((b,on)->{getSharedPreferences("theme_visuals",MODE_PRIVATE).edit().putBoolean("sounds",on).apply();if(on)themePresentation.playThemeSound();else themePresentation.close();});themes.addView(sounds);waveChoice.setOnClickListener(v->chooseWave());
-  android.widget.ScrollView themeScroll=new android.widget.ScrollView(this);themeScroll.addView(themes);
-  android.view.View[] views={home,settingsScroll,historyScroll,diagnosticScroll,themeScroll};
-  String[] names={"Home","Sophie","Conversations","Diagnostics","Themes"};
-  String[] glyphs={"⌂","⚙","≡","◷","⌁"};
-  for(int i=0;i<views.length;i++){final int index=i; Button tab=new NeonTab(this,i<2?i:i+1);tab.setText("");tab.setContentDescription(names[i]);tab.setTooltipText(names[i]);tab.setAllCaps(false);tab.setTextSize(19);tab.setMinWidth(0);tab.setMinimumWidth(0);tab.setPadding(0,0,0,0);LinearLayout.LayoutParams tp=new LinearLayout.LayoutParams(0,(int)(54*getResources().getDisplayMetrics().density),1);tp.setMargins(5,5,5,5);tabs.addView(tab,tp);pages.addView(views[i],new android.widget.FrameLayout.LayoutParams(-1,-1));views[i].setVisibility(i==0?android.view.View.VISIBLE:android.view.View.GONE);tab.setSelected(i==0);tab.setOnClickListener(v->{for(int j=0;j<views.length;j++){views[j].setVisibility(j==index?android.view.View.VISIBLE:android.view.View.GONE);tabs.getChildAt(j).setSelected(j==index);}applyAccents(tabs);if(index==4){themePreviewController.refreshNeonPreview();themePreviewController.refreshClassicPreview();}});}
-
-  screen.setOrientation(LinearLayout.VERTICAL);
-  int inset=(int)(16*getResources().getDisplayMetrics().density);
-  logs.setPadding(inset,inset,inset,inset);history.setPadding(inset,inset,inset,inset);
-  int padding = (int)(24 * getResources().getDisplayMetrics().density);
-  screen.setPadding(padding, padding, padding, padding);
-  TextView title = new TextView(this);
-  title.setText("Sophie settings");
-  Button importAlba=new Button(this);importAlba.setText("Import Alba offline voice");screen.addView(importAlba);importAlba.setOnClickListener(v->{android.widget.Toast.makeText(this,"Select en_GB-alba-medium.onnx first",android.widget.Toast.LENGTH_LONG).show();albaImportController.pickAlba(605);});
-  title.setTextSize(28);
-  screen.addView(title);
-  TextView version = new TextView(this);
-  try { version.setText("Installed version: " + getPackageManager().getPackageInfo(getPackageName(), 0).versionName); }
-  catch (android.content.pm.PackageManager.NameNotFoundException e) { version.setText("Version unavailable"); }
-  screen.addView(version);
-  TextView status = new TextView(this);
-  status.setText("Ready to check for updates.");
-  screen.addView(status);
-  android.widget.ProgressBar progress = new android.widget.ProgressBar(this,null,android.R.attr.progressBarStyleHorizontal);
-  progress.setMax(100);
-  progress.setVisibility(android.view.View.GONE);
-  screen.addView(progress);
-  try {
-   int current=getPackageManager().getPackageInfo(getPackageName(),0).versionCode;
-   int previous=getPreferences(MODE_PRIVATE).getInt("seenVersion",0);
-   if(previous>0 && current>previous)status.setText("Update installed successfully.");
-   getPreferences(MODE_PRIVATE).edit().putInt("seenVersion",current).apply();
-  }catch(Exception ignored){}
-  Button update = new Button(this);
-  update.setText("Check for updates");
-  update.setOnClickListener(v -> {
-   if (!getPackageManager().canRequestPackageInstalls()) {
-    status.setText("Allow installs from this app, then tap Check for updates again.");
-    startActivity(new android.content.Intent(android.provider.Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, android.net.Uri.parse("package:" + getPackageName())));
-    return;
-   }
-   update.setEnabled(false);
-   status.setText("Checking GitHub...");
-   progress.setVisibility(android.view.View.VISIBLE);progress.setIndeterminate(true);
-   new Thread(() -> {
-    try {
-     java.net.HttpURLConnection c = (java.net.HttpURLConnection)new java.net.URL("https://api.github.com/repos/mathieupoissonemail-gif/PHONE-APP/releases/latest").openConnection();
-     c.setConnectTimeout(15000); c.setReadTimeout(15000);
-     c.setRequestProperty("Accept", "application/vnd.github+json");
-     String json;
-     try (java.io.InputStream in = c.getInputStream(); java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream()) {
-      byte[] b = new byte[8192]; int n; while ((n=in.read(b))!=-1) out.write(b,0,n);
-      json=out.toString("UTF-8");
-     } finally { c.disconnect(); }
-     org.json.JSONObject release = new org.json.JSONObject(json);
-     int next = Integer.parseInt(release.getString("tag_name").replace("build-", ""));
-     int current = getPackageManager().getPackageInfo(getPackageName(),0).versionCode;
-     if (next <= current) { runOnUiThread(() -> {status.setText("Already up to date."); progress.setVisibility(android.view.View.GONE); update.setEnabled(true);}); return; }
-     org.json.JSONArray assets = release.getJSONArray("assets");
-     String url = null;
-     for(int i=0;i<assets.length();i++){org.json.JSONObject a=assets.getJSONObject(i);if(a.getString("name").equals("phone-app.apk")) url=a.getString("browser_download_url");}
-     if(url==null || !url.startsWith("https://github.com/mathieupoissonemail-gif/PHONE-APP/releases/download/")) throw new java.io.IOException("Update asset unavailable");
-     runOnUiThread(() -> status.setText("Downloading update..."));
-     java.io.File apk = new java.io.File(getCacheDir(),"update.apk");
-     java.net.HttpURLConnection d=(java.net.HttpURLConnection)new java.net.URL(url).openConnection();
-     d.setConnectTimeout(15000);d.setReadTimeout(30000);
-     try(java.io.InputStream in=d.getInputStream();java.io.FileOutputStream out=new java.io.FileOutputStream(apk)){byte[] b=new byte[8192];int n;long total=0;int last=-1;long size=d.getContentLengthLong();while((n=in.read(b))!=-1){total+=n;if(total>200L*1024*1024)throw new java.io.IOException("Update too large");out.write(b,0,n);if(size>0){int percent=(int)Math.min(100,total*100/size);if(percent!=last){last=percent;runOnUiThread(()->{progress.setIndeterminate(false);progress.setProgress(percent);status.setText("Downloading update: "+percent+"%");});}}}}finally{d.disconnect();}
-     runOnUiThread(()->{progress.setIndeterminate(true);status.setText("Verifying signed update...");});
-     android.content.pm.PackageInfo candidate=getPackageManager().getPackageArchiveInfo(apk.getPath(),android.content.pm.PackageManager.GET_SIGNATURES);
-     android.content.pm.PackageInfo installed=getPackageManager().getPackageInfo(getPackageName(),android.content.pm.PackageManager.GET_SIGNATURES);
-     if(candidate==null || !getPackageName().equals(candidate.packageName) || candidate.versionCode!=next || !java.util.Arrays.equals(candidate.signatures,installed.signatures))throw new java.io.IOException("Update identity or signature mismatch");
-     android.content.pm.PackageInstaller installer=getPackageManager().getPackageInstaller();
-     android.content.pm.PackageInstaller.SessionParams params=new android.content.pm.PackageInstaller.SessionParams(android.content.pm.PackageInstaller.SessionParams.MODE_FULL_INSTALL);
-     params.setAppPackageName(getPackageName());
-     int sessionId=installer.createSession(params);
-     try(android.content.pm.PackageInstaller.Session session=installer.openSession(sessionId)){
-      try(java.io.InputStream in=new java.io.FileInputStream(apk);java.io.OutputStream out=session.openWrite("base.apk",0,apk.length())){byte[] b=new byte[8192];int n;while((n=in.read(b))!=-1)out.write(b,0,n);session.fsync(out);}
-      android.content.Intent callback=new android.content.Intent(this,InstallReceiver.class);
-      android.app.PendingIntent pending=android.app.PendingIntent.getBroadcast(this,sessionId,callback,android.app.PendingIntent.FLAG_UPDATE_CURRENT|android.app.PendingIntent.FLAG_MUTABLE);
-      session.commit(pending.getIntentSender());
-     }catch(Exception e){installer.abandonSession(sessionId);throw e;}
-     runOnUiThread(() -> {status.setText("Confirm installation, then tap Open or reopen Phone App.");progress.setVisibility(android.view.View.GONE);update.setEnabled(true);});
-    }catch(Exception e){runOnUiThread(() -> {status.setText("Update failed: "+e.getMessage());progress.setVisibility(android.view.View.GONE);update.setEnabled(true);});}
-   }).start();
-  });
-  screen.addView(update);
-  TextView artStatus=new TextView(this);screen.addView(artStatus);Button retryArt=new Button(this);retryArt.setText("Download artwork");screen.addView(retryArt);
-  android.widget.ImageView logo=new android.widget.ImageView(this);logo.setScaleType(android.widget.ImageView.ScaleType.FIT_CENTER);home.addView(logo,new LinearLayout.LayoutParams(-1,(int)(60*getResources().getDisplayMetrics().density))); logo.setContentDescription("SOPHIE"); TextView brandFallback=new TextView(this);brandFallback.setText("SOPHIE");brandFallback.setTextSize(32);brandFallback.setTypeface(null,1);brandFallback.setGravity(android.view.Gravity.CENTER);brandFallback.setTextColor(ICE_BLUE);home.addView(brandFallback,new LinearLayout.LayoutParams(-1,-2)); TextView brandExpansion=new TextView(this);brandExpansion.setText("Smart Offline Personal Hybrid Intelligence Engine");brandExpansion.setTextSize(11);brandExpansion.setGravity(android.view.Gravity.CENTER);brandExpansion.setTextColor(ICE_BLUE);home.addView(brandExpansion,new LinearLayout.LayoutParams(-1,-2));
-  WaveformView waveform=new WaveformView(this);liveWave=waveform;waveform.style=waveStyle;waveform.setOnLongClickListener(v->{selectWave((waveStyle+1)%WAVE_STYLES.length);android.widget.Toast.makeText(this,WAVE_STYLES[waveStyle],android.widget.Toast.LENGTH_SHORT).show();return true;});
-  android.widget.ImageView artwork=new android.widget.ImageView(this);artwork.setScaleType(android.widget.ImageView.ScaleType.FIT_CENTER);try(java.io.InputStream image=artworkController.openArtwork("sophie-scene-1.jpg")){artwork.setImageDrawable(android.graphics.drawable.Drawable.createFromStream(image,null));}catch(java.io.IOException e){try(java.io.InputStream image=artworkController.openArtwork("sophie-cyberpunk-banner.jpg")){artwork.setImageDrawable(android.graphics.drawable.Drawable.createFromStream(image,null));}catch(java.io.IOException ignored){artwork.setContentDescription("Artwork asset unavailable");}}home.addView(artwork,new LinearLayout.LayoutParams(-1,0,1.4f));
-  LinearLayout information=new LinearLayout(this);information.setOrientation(1);information.setPadding(4,4,4,4);
-  LinearLayout conversation=new LinearLayout(this);conversation.setOrientation(1);conversation.setPadding(inset,inset,inset,inset);
-  android.graphics.drawable.GradientDrawable border=new android.graphics.drawable.GradientDrawable();border.setColors(new int[]{0xFF101A31,0xFF080E20});border.setCornerRadius(inset);border.setStroke((int)(2*getResources().getDisplayMetrics().density),0xFFFF60EF);conversation.setBackground(border);conversation.setElevation(8*getResources().getDisplayMetrics().density);
-  android.view.View chat=new ChatGlyph(this);chat.setContentDescription("Open conversation");
-  LinearLayout.LayoutParams cp=new LinearLayout.LayoutParams(inset*3,inset*3);cp.setMargins(0,4,inset,4);cp.gravity=android.view.Gravity.END;home.addView(chat,cp);
-  LinearLayout header=new LinearLayout(this);header.setGravity(android.view.Gravity.CENTER_VERTICAL);android.widget.ImageView portrait=new android.widget.ImageView(this);portrait.setScaleType(android.widget.ImageView.ScaleType.CENTER_CROP);try(java.io.InputStream image=artworkController.openArtwork("sophie-v15-portrait.jpg")){portrait.setImageDrawable(android.graphics.drawable.Drawable.createFromStream(image,null));}catch(java.io.IOException ignored){}portrait.setOutlineProvider(new android.view.ViewOutlineProvider(){public void getOutline(android.view.View v,android.graphics.Outline o){o.setOval(0,0,v.getWidth(),v.getHeight());}});portrait.setClipToOutline(true);LinearLayout.LayoutParams portraitParams=new LinearLayout.LayoutParams(inset*3,inset*3);portraitParams.setMargins(0,0,inset/2,0);header.addView(portrait,portraitParams);TextView label=new TextView(this);label.setText("Conversation");label.setTextColor(ICE_BLUE);label.setTextSize(17);label.setTypeface(null,1);label.setShadowLayer(5,0,0,0xFF36CFFF);header.addView(label,new LinearLayout.LayoutParams(0,-2,1));Button close=new Button(this);close.setText("×");close.setContentDescription("Close conversation");close.setMinWidth(0);close.setMinimumWidth(0);close.setMinHeight(0);close.setMinimumHeight(0);close.setPadding(0,0,0,0);close.setGravity(android.view.Gravity.CENTER);close.setIncludeFontPadding(false);header.addView(close,new LinearLayout.LayoutParams(inset*3,inset*2));conversation.addView(header);
-  android.widget.ScrollView scroll=new android.widget.ScrollView(this);scroll.addView(information);conversation.addView(scroll,new LinearLayout.LayoutParams(-1,0,1));
-  LinearLayout.LayoutParams overlayParams=new LinearLayout.LayoutParams(-1,0,1f);overlayParams.setMargins(inset,4,inset,4);home.addView(conversation,overlayParams);conversation.setVisibility(android.view.View.VISIBLE);chat.setVisibility(android.view.View.GONE);
-  home.addView(waveform,new LinearLayout.LayoutParams(-1,(int)(100*getResources().getDisplayMetrics().density)));
-  brain=new Brain(this,screen,information,logs);
-  TextView albaStatus=new TextView(this);screen.addView(albaStatus);
-  TextView brainReady=new TextView(this),voskReady=new TextView(this);screen.addView(brainReady);screen.addView(voskReady);
-  albaStatus.post(new Runnable(){public void run(){if(isFinishing()||isDestroyed())return;if(brain.voice instanceof AlbaSophieVoice){AlbaSophieVoice v=(AlbaSophieVoice)brain.voice;boolean installed=new AlbaModelStore(MainActivity.this).installed();boolean played=installed&&v.status().equals("Alba playback completed");albaStatus.setText((installed?"✓ Alba files installed":"○ Alba not installed")+" — "+(played?"✓ Voice playback verified":v.status()));albaStatus.setTextColor(played?0xFF55CC77:installed?0xFFFFCC66:0xFFBBBBBB);}String modelPath=getPreferences(0).getString("brainPath","");boolean brainInstalled=!modelPath.isEmpty()&&new java.io.File(modelPath).isFile();boolean speechInstalled=new java.io.File(getFilesDir(),"vosk-en/am/final.mdl").isFile()&&new java.io.File(getFilesDir(),"vosk-en/conf/model.conf").isFile();brainReady.setText(brainInstalled?"✓ Offline brain file installed":"○ Offline brain not installed");brainReady.setTextColor(brainInstalled?0xFF55CC77:0xFFBBBBBB);voskReady.setText(speechInstalled?"✓ Vosk speech files installed":"○ Vosk speech not installed");voskReady.setTextColor(speechInstalled?0xFF55CC77:0xFFBBBBBB);albaStatus.postDelayed(this,1000);}});
-  TextView transcript=new TextView(this);information.addView(transcript,0);brain.chatTranscript=transcript;transcript.setText(brain.memory.history());brain.userCaption.setTextColor(ICE_BLUE);brain.answer.setTextColor(0xFFFFB5F3);brain.status.setVisibility(android.view.View.GONE);android.text.TextWatcher autoScroll=new android.text.TextWatcher(){public void beforeTextChanged(CharSequence s,int start,int count,int after){}public void onTextChanged(CharSequence s,int start,int before,int count){scroll.post(()->scroll.fullScroll(android.view.View.FOCUS_DOWN));}public void afterTextChanged(android.text.Editable e){}};transcript.addTextChangedListener(autoScroll);brain.userCaption.addTextChangedListener(autoScroll);brain.answer.addTextChangedListener(autoScroll);
-  LinearLayout composer=new LinearLayout(this);composer.setGravity(android.view.Gravity.CENTER_VERTICAL);composer.addView(brain.question,new LinearLayout.LayoutParams(0,-2,1));brain.send.setText("➤");brain.send.setContentDescription("Send message");brain.send.setMinWidth(0);brain.send.setMinimumWidth(0);brain.send.setMinHeight(0);brain.send.setMinimumHeight(0);brain.send.setPadding(0,0,0,0);brain.send.setGravity(android.view.Gravity.CENTER);brain.send.setIncludeFontPadding(false);composer.addView(brain.send,new LinearLayout.LayoutParams(inset*3,inset*2));conversation.addView(composer);
-  chat.setOnClickListener(v->{conversation.setVisibility(android.view.View.VISIBLE);chat.setVisibility(android.view.View.GONE);});close.setOnClickListener(v->{conversation.setVisibility(android.view.View.GONE);chat.setVisibility(android.view.View.VISIBLE);((android.view.inputmethod.InputMethodManager)getSystemService(INPUT_METHOD_SERVICE)).hideSoftInputFromWindow(brain.question.getWindowToken(),0);});
-  waveform.state=()->brain.waveformState();waveform.audio=()->brain.voice.amplitude();waveform.setOnClickListener(v->brain.toggleListening());waveform.setContentDescription("Toggle Sophie microphone");
-  java.util.Map<String,android.graphics.drawable.Drawable> faces=new java.util.HashMap<>();
-  for(String mood:new String[]{"calm","happy","playful","thoughtful","listening","mechanic","concerned","surprised","serious","confident","tired","caring"}){try(java.io.InputStream in=artworkController.openArtwork("sophie-face-"+mood+".jpg")){faces.put(mood,android.graphics.drawable.Drawable.createFromStream(in,null));}catch(java.io.IOException ignored){}}
-  android.graphics.drawable.Drawable fallback=portrait.getDrawable();
-  portrait.post(new Runnable(){String previous="",candidate="",spokenMood="calm";int lastMode=-1;long candidateSince=0,changed=0;public void run(){if(isFinishing()||isDestroyed())return;long now=android.os.SystemClock.uptimeMillis();int mode=brain.waveformState();if(mode==3&&lastMode!=3)spokenMood=AvatarExpression.expressionFor(brain.answer.getText().toString().toLowerCase(java.util.Locale.ROOT));String mood=mode==3?spokenMood:mode==1?"listening":mode==2?"thoughtful":"calm";lastMode=mode;if(!mood.equals(candidate)){candidate=mood;candidateSince=now;}if(previous.isEmpty()||portrait.getDrawable()==null||(!candidate.equals(previous)&&now-candidateSince>=1800&&now-changed>=6000)){android.graphics.drawable.Drawable face=faces.get(candidate);if(face==null)face=faces.get("calm");if(face==null)face=fallback;android.graphics.drawable.Drawable old=portrait.getDrawable();if(old instanceof android.graphics.drawable.TransitionDrawable)old=((android.graphics.drawable.TransitionDrawable)old).getDrawable(1);if(old!=null&&face!=null&&old!=face){android.graphics.drawable.TransitionDrawable transition=new android.graphics.drawable.TransitionDrawable(new android.graphics.drawable.Drawable[]{old,face});transition.setCrossFadeEnabled(true);portrait.setImageDrawable(transition);transition.startTransition(900);}else portrait.setImageDrawable(face);previous=candidate;changed=now;}portrait.postDelayed(this,350);}});
-  java.util.List<String> scenes=new java.util.ArrayList<>();
-  try{for(String asset:getAssets().list(""))if(asset.matches("sophie-scene-[0-9]+[.]jpg"))scenes.add(asset);}catch(java.io.IOException ignored){}
-  java.util.Random sceneRandom=new java.util.Random();
-  artwork.postDelayed(new Runnable(){String current="sophie-scene-1.jpg";long next=0;public void run(){if(isFinishing()||isDestroyed())return;long now=android.os.SystemClock.uptimeMillis();if(next==0)next=now+10000+sceneRandom.nextInt(10001);if(now>=next&&artwork.isShown()&&!scenes.isEmpty()){java.util.List<String> choices=new java.util.ArrayList<>(scenes);choices.remove(current);if(!choices.isEmpty()){String chosen=choices.get(sceneRandom.nextInt(choices.size()));try(java.io.InputStream in=artworkController.openArtwork(chosen)){android.graphics.drawable.Drawable incoming=android.graphics.drawable.Drawable.createFromStream(in,null);if(incoming!=null){android.graphics.drawable.Drawable old=artwork.getDrawable();if(old!=null){android.graphics.drawable.TransitionDrawable transition=new android.graphics.drawable.TransitionDrawable(new android.graphics.drawable.Drawable[]{old instanceof android.graphics.drawable.TransitionDrawable?((android.graphics.drawable.TransitionDrawable)old).getDrawable(1):old,incoming});transition.setCrossFadeEnabled(true);artwork.setImageDrawable(transition);transition.startTransition(1000);}else artwork.setImageDrawable(incoming);current=chosen;}}catch(java.io.IOException ignored){}}next=now+10000+sceneRandom.nextInt(10001);}artwork.postDelayed(this,1000);}},1000);
-  Runnable reload=()->{faces.clear();try(java.io.InputStream in=artworkController.openArtwork("sophie-title.jpg")){logo.setImageDrawable(android.graphics.drawable.Drawable.createFromStream(in,null));}catch(Exception ignored){logo.setImageDrawable(null);} boolean hasBrand=logo.getDrawable()!=null;logo.setVisibility(hasBrand?android.view.View.VISIBLE:android.view.View.GONE);brandFallback.setVisibility(hasBrand?android.view.View.GONE:android.view.View.VISIBLE);
-  try(java.io.InputStream in=artworkController.openArtwork("sophie-scene-1.jpg")){artwork.setImageDrawable(android.graphics.drawable.Drawable.createFromStream(in,null));}catch(Exception ignored){}
-  for(String mood:new String[]{"calm","happy","playful","thoughtful","listening","mechanic","concerned","surprised","serious","confident","tired","caring"}){try(java.io.InputStream in=artworkController.openArtwork("sophie-face-"+mood+".jpg")){faces.put(mood,android.graphics.drawable.Drawable.createFromStream(in,null));}catch(Exception ignored){}}
-  if(faces.containsKey("calm"))portrait.setImageDrawable(faces.get("calm"));scenes.clear();for(int i=1;i<=20;i++){String n="sophie-scene-"+i+".jpg";try(java.io.InputStream in=artworkController.openArtwork(n)){scenes.add(n);}catch(Exception ignored){}}};refreshThemeArtwork=reload;applyThemeVisuals();
-  reload.run();retryArt.setOnClickListener(v->artworkController.downloadArtwork(artStatus,retryArt,reload));artStatus.setText("Choose artwork in Themes.");
-  brain.diagnosticView=diagnosticStatus; diagnosticStatus.setText("No measurements yet. Ask Sophie a question.");
-  DevelopmentHistory.populate(this,history);
-  title.setTextColor(ICE_BLUE); diagnosticTitle.setTextColor(ICE_BLUE);
-  applyAccents(root);brain.userCaption.setTextColor(ICE_BLUE);brain.answer.setTextColor(0xFFE2B4FF);
-  setContentView(root);if(savedState==null)themePresentation.showThemeStartup();
- }
- @Override protected void onDestroy(){themePresentation.close();if(brain!=null)brain.close();super.onDestroy();}
- public static class InstallReceiver extends android.content.BroadcastReceiver {
-  @Override public void onReceive(android.content.Context context,android.content.Intent intent){
-   int status=intent.getIntExtra(android.content.pm.PackageInstaller.EXTRA_STATUS,-999);
-   if(status==android.content.pm.PackageInstaller.STATUS_PENDING_USER_ACTION){
-    android.content.Intent confirm=intent.getParcelableExtra(android.content.Intent.EXTRA_INTENT);
-    if(confirm!=null){confirm.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK);context.startActivity(confirm);}
-   }else if(status!=android.content.pm.PackageInstaller.STATUS_SUCCESS){
-    android.widget.Toast.makeText(context,"Installation not completed",android.widget.Toast.LENGTH_LONG).show();
-   }
-  }
- }
+    private Brain brain;
+    private final ThemeDownloadController themeDownloadController = new ThemeDownloadController(this);
+    private final ThemePreviewController themePreviewController = new ThemePreviewController(this);
+    private final AlbaImportController albaImportController = new AlbaImportController(this);
+    private final ThemePresentation themePresentation = new ThemePresentation(this);
+    private final DiagnosticsController diagnosticsController = new DiagnosticsController(this);
+    private final ArtworkController artworkController = new ArtworkController(this);
+    private static final int ICE_BLUE=0xFF9DDEFF;
+    private void applyAccents(android.view.View view) {
+        ThemeStyling.applyAccents(view, themeFont, themeAccent, themeText);
+    }
+    @Override public void onRequestPermissionsResult(int request,String[] permissions,int[] results){
+        super.onRequestPermissionsResult(request,permissions,results);
+        if(request==602&&brain!=null){
+            if(results.length>0&&results[0]==android.content.pm.PackageManager.PERMISSION_GRANTED)brain.listen();
+            else brain.status.setText("Microphone permission denied");
+        }
+    }
+    private static final String[] WAVE_STYLES={
+        "Neon bars","Smooth waveform","Neural pulse","Digital spectrum","Minimal waveform"}
+    ;
+    private int waveStyle=0;
+    private WaveformView liveWave;
+    private void selectWave(int style){
+        waveStyle=style;
+        getSharedPreferences("theme_visuals",MODE_PRIVATE).edit().putInt("waveStyle",style).apply();
+        if(liveWave!=null){
+            liveWave.style=style;
+            liveWave.invalidate();
+        }
+    }
+    private void chooseWave(){
+        new android.app.AlertDialog.Builder(this).setTitle("Voice waveform").setSingleChoiceItems(WAVE_STYLES,waveStyle,(dialog,which)->{
+            selectWave(which);dialog.dismiss();}
+        ).setNegativeButton("Cancel",null).show();
+    }
+    private LinearLayout themeRoot,themeTabs;
+    private void refreshThemeIcons() {
+        ThemeStyling.refreshThemeIcons(this, themeTabs);
+    }
+    private int themeAccent=ICE_BLUE,themeText=0xFFE1EAF0;
+    private android.graphics.Typeface themeFont;
+    private int themeMic=0;
+    private void applyThemeVisuals(){
+        refreshThemeIcons();
+        try{
+            org.json.JSONObject m=new ThemeStore(this).manifest();
+            org.json.JSONObject v=m.optJSONObject("visuals");
+            if(v==null)return;
+            themeAccent=themeColor(v,"accent",ICE_BLUE);
+            themeMic=Math.max(0,Math.min(3,v.optInt("microphone",0)));
+            themeFont=null;
+            java.io.File font=new ThemeStore(this).asset("font");
+            if(font!=null)try{
+                themeFont=android.graphics.Typeface.createFromFile(font);
+            }
+            catch(Exception ignored){
+            }
+            themeText=themeColor(v,"text",0xFFE1EAF0);
+            if(themeRoot!=null){
+                themeRoot.setBackgroundColor(themeColor(v,"background",0xFF071225));
+                applyAccents(themeRoot);
+            }
+            if(v.has("waveform"))selectWave(Math.max(0,Math.min(4,v.optInt("waveform",0))));
+            if(liveWave!=null){
+                liveWave.accent=themeAccent;
+                liveWave.micStyle=themeMic;
+                liveWave.invalidate();
+            }
+        }
+        catch(Exception ignored){
+        }
+    }
+    private int themeColor(org.json.JSONObject v,String key,int fallback){
+        try{
+            return android.graphics.Color.parseColor(v.getString(key));
+        }
+        catch(Exception e){
+            return fallback;
+        }
+    }
+    private void recoverTheme(boolean reset){
+        if(!importThemeButton.isEnabled()||!onlineThemeButton.isEnabled())return;
+        new android.app.AlertDialog.Builder(this).setTitle(reset?"Restore original Sophie?":"Restore previous theme?").setNegativeButton("Cancel",null).setPositiveButton("Restore",(d,w)->{
+            try{
+                ThemeStore store=new ThemeStore(this);if(reset)store.reset();else store.rollback();getSharedPreferences("theme_visuals",MODE_PRIVATE).edit().remove("waveStyle").apply();recreate();}
+            catch(Exception e){
+                themeStatusView.setText(e.getMessage());}
+        }
+        ).show();
+    }
+    private Button onlineThemeButton;
+    private void downloadTheme() {
+        themeDownloadController.downloadTheme(onlineThemeButton, importThemeButton, themeStatusView, this::refreshThemeName, () -> {
+            refreshThemeArtwork.run(); applyThemeVisuals(); themePresentation.playThemeSound(); }
+        );
+    }
+    private void addGalleryCard(LinearLayout parent,String name,boolean test){
+        LinearLayout card=new LinearLayout(this);
+        card.setOrientation(1);
+        int pad=(int)(12*getResources().getDisplayMetrics().density);
+        card.setPadding(pad,pad,pad,pad);
+        android.widget.ImageView preview=new android.widget.ImageView(this);
+        preview.setScaleType(android.widget.ImageView.ScaleType.FIT_CENTER);
+        try{
+            if(test){
+                java.io.File f=new java.io.File(getFilesDir(),"gallery-neon-preview");
+                if(f.isFile())preview.setImageDrawable(android.graphics.drawable.Drawable.createFromPath(f.getPath()));
+                else try(java.io.InputStream in=getAssets().open("gallery-neon-preview.jpg")){
+                    preview.setImageDrawable(android.graphics.drawable.Drawable.createFromStream(in,null));
+                }
+            }
+            else {
+                java.io.File f=new java.io.File(getFilesDir(),"gallery-classic-preview");
+                if(f.isFile())preview.setImageDrawable(android.graphics.drawable.Drawable.createFromPath(f.getPath()));
+                else preview.setContentDescription("Classic preview downloads when online");
+            }
+        }
+        catch(Exception ignored){
+        }
+        if(test)themePreviewController.neonPreview=preview;
+        else themePreviewController.classicPreview=preview;
+        preview.setAdjustViewBounds(false);
+        LinearLayout.LayoutParams previewParams=new LinearLayout.LayoutParams(-1,(int)(264*getResources().getDisplayMetrics().density+.5f));
+        previewParams.gravity=android.view.Gravity.CENTER_HORIZONTAL;
+        card.addView(preview,previewParams);
+        TextView label=new TextView(this);
+        label.setText(name);
+        label.setTextSize(20);
+        label.setGravity(android.view.Gravity.CENTER_HORIZONTAL);
+        card.addView(label);
+        TextView hint=new TextView(this);
+        hint.setText(test?(new java.io.File(getFilesDir(),"gallery-neon-r22.zip").isFile()?"Tap to apply offline":"Tap to download and apply"):"Tap to restore original");
+        hint.setGravity(android.view.Gravity.CENTER_HORIZONTAL);
+        card.addView(hint);
+        card.setBackgroundColor(0xFF102B45);
+        card.setFocusable(true);
+        card.setContentDescription(name+". "+hint.getText());
+        card.setOnClickListener(v->{
+            if(!onlineThemeButton.isEnabled()||!importThemeButton.isEnabled())return;if(test)applyGalleryV2();else try{
+                new ThemeStore(this).reset();getSharedPreferences("theme_visuals",MODE_PRIVATE).edit().remove("waveStyle").apply();recreate();}
+            catch(Exception e){
+                themeStatusView.setText(e.getMessage());}
+        }
+        );
+        parent.addView(card,new LinearLayout.LayoutParams(-1,-2));
+    }
+    private void applyGalleryV2() {
+        themeDownloadController.applyGalleryV2(onlineThemeButton, importThemeButton, themeStatusView);
+    }
+    private TextView themeStatusView,activeThemeView;
+    private Button importThemeButton;
+    private Runnable refreshThemeArtwork=()->{
+    }
+    ;
+    private void refreshThemeName(){
+        try{
+            activeThemeView.setText("Current theme: "+new ThemeStore(this).manifest().getString("name"));
+        }
+        catch(Exception e){
+            activeThemeView.setText("Current theme: Original Sophie");
+        }
+    }
+    private void importTheme(android.content.Intent data) {
+        themeDownloadController.importTheme(data, importThemeButton, onlineThemeButton, themeStatusView, this::refreshThemeName, () -> {
+            refreshThemeArtwork.run(); applyThemeVisuals(); themePresentation.playThemeSound(); }
+        );
+    }
+    @Override protected void onActivityResult(int request,int result,android.content.Intent data){
+        super.onActivityResult(request,result,data);
+        if(request==607){
+            if(result==RESULT_OK)importTheme(data);
+            return;
+        }
+        if(request==605||request==606){
+            albaImportController.albaSelected(request,result,data, () -> brain);
+            return;
+        }
+        if(request==604){
+            if(result==RESULT_OK)diagnosticsController.saveDiagnostics(brain, data);
+            diagnosticsController.clearPendingExport();
+            return;
+        }
+        if(request==601 && result==RESULT_OK && brain!=null)brain.selected(data);
+        if(request==603 && result==RESULT_OK && brain!=null)brain.importSpeech(data);
+    }
+    @Override public void onCreate(Bundle savedState) {
+        setTheme(android.R.style.Theme_Material_NoActionBar);
+        super.onCreate(savedState);
+        waveStyle=Math.max(0,Math.min(4,getSharedPreferences("theme_visuals",MODE_PRIVATE).getInt("waveStyle",0)));
+        getWindow().setStatusBarColor(android.graphics.Color.BLACK);
+        getWindow().setNavigationBarColor(android.graphics.Color.BLACK);
+        getWindow().getDecorView().setSystemUiVisibility(0);
+        LinearLayout root = new LinearLayout(this);
+        themeRoot=root;
+        root.setOrientation(LinearLayout.VERTICAL);
+        root.setBackground(new android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM,new int[]{
+            0xFF020711,0xFF071225,0xFF03040D}
+        ));
+        LinearLayout tabs = new LinearLayout(this);
+        themeTabs=tabs;
+        root.addView(tabs);
+        android.widget.FrameLayout pages = new android.widget.FrameLayout(this);
+        root.addView(pages,new LinearLayout.LayoutParams(-1,0,1));
+        LinearLayout screen = new LinearLayout(this);
+        LinearLayout home = new LinearLayout(this);
+        home.setOrientation(1);
+        home.setPadding(4,0,4,4);
+        getWindow().setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
+        LinearLayout logs = new LinearLayout(this);
+        logs.setOrientation(1);
+        LinearLayout history = new LinearLayout(this);
+        history.setOrientation(1);
+        android.widget.ScrollView settingsScroll=new android.widget.ScrollView(this);
+        settingsScroll.addView(screen);
+        android.widget.ScrollView logScroll=new android.widget.ScrollView(this);
+        logScroll.addView(logs);
+        android.widget.ScrollView historyScroll=new android.widget.ScrollView(this);
+        historyScroll.addView(history);
+        LinearLayout diagnostics=new LinearLayout(this);
+        diagnostics.setOrientation(1);
+        int dp=(int)(16*getResources().getDisplayMetrics().density);
+        diagnostics.setPadding(dp,dp,dp,dp);
+        TextView diagnosticTitle=new TextView(this);
+        diagnosticTitle.setText("Diagnostics");
+        diagnosticTitle.setTextSize(24);
+        diagnostics.addView(diagnosticTitle);
+        Button speedTest=new Button(this);
+        speedTest.setText("Run AI speed test");
+        diagnostics.addView(speedTest);
+        Button exportLogs=new Button(this);
+        exportLogs.setText("Export diagnostic logs");
+        diagnostics.addView(exportLogs);
+        exportLogs.setOnClickListener(v->diagnosticsController.exportDiagnostics(brain));
+        speedTest.setOnClickListener(v->{
+            if(brain!=null)brain.speedTest(speedTest);}
+        );
+        TextView diagnosticStatus=new TextView(this);
+        diagnosticStatus.setText("Performance measurements are not connected yet.");
+        diagnostics.addView(diagnosticStatus);
+        android.widget.ScrollView diagnosticScroll=new android.widget.ScrollView(this);
+        diagnosticScroll.addView(diagnostics);
+        LinearLayout themes=new LinearLayout(this);
+        themes.setOrientation(1);
+        themes.setPadding(dp,dp,dp,dp);
+        TextView themeTitle=new TextView(this);
+        themeTitle.setText("Themes");
+        themeTitle.setTextSize(28);
+        themes.addView(themeTitle);
+        TextView activeTheme=new TextView(this);
+        activeTheme.setText("Current theme: Original Sophie");
+        themes.addView(activeTheme);
+        activeThemeView=activeTheme;
+        refreshThemeName();
+        TextView themeInfo=new TextView(this);
+        themeInfo.setText("Themes change artwork and appearance only. Installed artwork remains available offline. Voice, AI and conversation memory are kept separate.");
+        themes.addView(themeInfo);
+        addGalleryCard(themes,"Classic Sophie (V1)",false);
+        addGalleryCard(themes,"Sophie Neon Test",true);
+        Button downloadTheme=new Button(this);
+        downloadTheme.setText("Download new theme");
+        onlineThemeButton=downloadTheme;
+        themes.addView(downloadTheme);
+        downloadTheme.setOnClickListener(v->downloadTheme());
+        TextView themeStatus=new TextView(this);
+        themeStatus.setText("Install a local ZIP or enter a direct HTTPS theme link.");
+        themes.addView(themeStatus);
+        themeStatusView=themeStatus;
+        importThemeButton=new Button(this);
+        importThemeButton.setText("Install theme ZIP");
+        themes.addView(importThemeButton);
+        Button previousTheme=new Button(this);
+        previousTheme.setText("Restore previous theme");
+        themes.addView(previousTheme);
+        previousTheme.setOnClickListener(v->recoverTheme(false));
+        Button resetTheme=new Button(this);
+        resetTheme.setText("Restore original Sophie");
+        themes.addView(resetTheme);
+        resetTheme.setOnClickListener(v->recoverTheme(true));
+        importThemeButton.setOnClickListener(v->{
+            android.content.Intent i=new android.content.Intent(android.content.Intent.ACTION_OPEN_DOCUMENT);i.addCategory(android.content.Intent.CATEGORY_OPENABLE);i.setType("*/*");startActivityForResult(i,607);}
+        );
+        Button waveChoice=new Button(this);
+        waveChoice.setText("Voice waveform style");
+        themes.addView(waveChoice);
+        android.widget.Switch sounds=new android.widget.Switch(this);
+        sounds.setText("Theme notification sounds");
+        sounds.setChecked(getSharedPreferences("theme_visuals",MODE_PRIVATE).getBoolean("sounds",false));
+        sounds.setOnCheckedChangeListener((b,on)->{
+            getSharedPreferences("theme_visuals",MODE_PRIVATE).edit().putBoolean("sounds",on).apply();if(on)themePresentation.playThemeSound();else themePresentation.close();}
+        );
+        themes.addView(sounds);
+        waveChoice.setOnClickListener(v->chooseWave());
+        android.widget.ScrollView themeScroll=new android.widget.ScrollView(this);
+        themeScroll.addView(themes);
+        android.view.View[] views={
+            home,settingsScroll,historyScroll,diagnosticScroll,themeScroll}
+        ;
+        String[] names={
+            "Home","Sophie","Conversations","Diagnostics","Themes"}
+        ;
+        String[] glyphs={
+            "⌂","⚙","≡","◷","⌁"}
+        ;
+        for(int i=0;i<views.length;i++){
+            final int index=i;
+            Button tab=new NeonTab(this,i<2?i:i+1);
+            tab.setText("");
+            tab.setContentDescription(names[i]);
+            tab.setTooltipText(names[i]);
+            tab.setAllCaps(false);
+            tab.setTextSize(19);
+            tab.setMinWidth(0);
+            tab.setMinimumWidth(0);
+            tab.setPadding(0,0,0,0);
+            LinearLayout.LayoutParams tp=new LinearLayout.LayoutParams(0,(int)(54*getResources().getDisplayMetrics().density),1);
+            tp.setMargins(5,5,5,5);
+            tabs.addView(tab,tp);
+            pages.addView(views[i],new android.widget.FrameLayout.LayoutParams(-1,-1));
+            views[i].setVisibility(i==0?android.view.View.VISIBLE:android.view.View.GONE);
+            tab.setSelected(i==0);
+            tab.setOnClickListener(v->{
+                for(int j=0;j<views.length;j++){
+                    views[j].setVisibility(j==index?android.view.View.VISIBLE:android.view.View.GONE);tabs.getChildAt(j).setSelected(j==index);}
+                applyAccents(tabs);if(index==4){
+                    themePreviewController.refreshNeonPreview();themePreviewController.refreshClassicPreview();}
+            }
+            );
+        }
+        screen.setOrientation(LinearLayout.VERTICAL);
+        int inset=(int)(16*getResources().getDisplayMetrics().density);
+        logs.setPadding(inset,inset,inset,inset);
+        history.setPadding(inset,inset,inset,inset);
+        int padding = (int)(24 * getResources().getDisplayMetrics().density);
+        screen.setPadding(padding, padding, padding, padding);
+        TextView title = new TextView(this);
+        title.setText("Sophie settings");
+        Button importAlba=new Button(this);
+        importAlba.setText("Import Alba offline voice");
+        screen.addView(importAlba);
+        importAlba.setOnClickListener(v->{
+            android.widget.Toast.makeText(this,"Select en_GB-alba-medium.onnx first",android.widget.Toast.LENGTH_LONG).show();albaImportController.pickAlba(605);}
+        );
+        title.setTextSize(28);
+        screen.addView(title);
+        TextView version = new TextView(this);
+        try {
+            version.setText("Installed version: " + getPackageManager().getPackageInfo(getPackageName(), 0).versionName);
+        }
+        catch (android.content.pm.PackageManager.NameNotFoundException e) {
+            version.setText("Version unavailable");
+        }
+        screen.addView(version);
+        TextView status = new TextView(this);
+        status.setText("Ready to check for updates.");
+        screen.addView(status);
+        android.widget.ProgressBar progress = new android.widget.ProgressBar(this,null,android.R.attr.progressBarStyleHorizontal);
+        progress.setMax(100);
+        progress.setVisibility(android.view.View.GONE);
+        screen.addView(progress);
+        try {
+            int current=getPackageManager().getPackageInfo(getPackageName(),0).versionCode;
+            int previous=getPreferences(MODE_PRIVATE).getInt("seenVersion",0);
+            if(previous>0 && current>previous)status.setText("Update installed successfully.");
+            getPreferences(MODE_PRIVATE).edit().putInt("seenVersion",current).apply();
+        }
+        catch(Exception ignored){
+        }
+        Button update = new Button(this);
+        update.setText("Check for updates");
+        update.setOnClickListener(v -> {
+            if (!getPackageManager().canRequestPackageInstalls()) {
+                status.setText("Allow installs from this app, then tap Check for updates again.");
+                startActivity(new android.content.Intent(android.provider.Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, android.net.Uri.parse("package:" + getPackageName())));
+                return;
+            }
+            update.setEnabled(false);
+            status.setText("Checking GitHub...");
+            progress.setVisibility(android.view.View.VISIBLE);progress.setIndeterminate(true);
+            new Thread(() -> {
+                try {
+                    java.net.HttpURLConnection c = (java.net.HttpURLConnection)new java.net.URL("https://api.github.com/repos/mathieupoissonemail-gif/PHONE-APP/releases/latest").openConnection();
+                    c.setConnectTimeout(15000); c.setReadTimeout(15000);
+                    c.setRequestProperty("Accept", "application/vnd.github+json");
+                    String json;
+                    try (java.io.InputStream in = c.getInputStream(); java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream()) {
+                        byte[] b = new byte[8192]; int n; while ((n=in.read(b))!=-1) out.write(b,0,n);
+                        json=out.toString("UTF-8");
+                    }
+                    finally {
+                        c.disconnect(); }
+                    org.json.JSONObject release = new org.json.JSONObject(json);
+                    int next = Integer.parseInt(release.getString("tag_name").replace("build-", ""));
+                    int current = getPackageManager().getPackageInfo(getPackageName(),0).versionCode;
+                    if (next <= current) {
+                        runOnUiThread(() -> {
+                            status.setText("Already up to date."); progress.setVisibility(android.view.View.GONE); update.setEnabled(true);}
+                        ); return; }
+                    org.json.JSONArray assets = release.getJSONArray("assets");
+                    String url = null;
+                    for(int i=0;i<assets.length();i++){
+                        org.json.JSONObject a=assets.getJSONObject(i);if(a.getString("name").equals("phone-app.apk")) url=a.getString("browser_download_url");}
+                    if(url==null || !url.startsWith("https://github.com/mathieupoissonemail-gif/PHONE-APP/releases/download/")) throw new java.io.IOException("Update asset unavailable");
+                    runOnUiThread(() -> status.setText("Downloading update..."));
+                    java.io.File apk = new java.io.File(getCacheDir(),"update.apk");
+                    java.net.HttpURLConnection d=(java.net.HttpURLConnection)new java.net.URL(url).openConnection();
+                    d.setConnectTimeout(15000);d.setReadTimeout(30000);
+                    try(java.io.InputStream in=d.getInputStream();java.io.FileOutputStream out=new java.io.FileOutputStream(apk)){
+                        byte[] b=new byte[8192];int n;long total=0;int last=-1;long size=d.getContentLengthLong();while((n=in.read(b))!=-1){
+                            total+=n;if(total>200L*1024*1024)throw new java.io.IOException("Update too large");out.write(b,0,n);if(size>0){
+                                int percent=(int)Math.min(100,total*100/size);if(percent!=last){
+                                    last=percent;runOnUiThread(()->{
+                                        progress.setIndeterminate(false);progress.setProgress(percent);status.setText("Downloading update: "+percent+"%");}
+                                    );}
+                            }
+                        }
+                    }
+                    finally{
+                        d.disconnect();}
+                    runOnUiThread(()->{
+                        progress.setIndeterminate(true);status.setText("Verifying signed update...");}
+                    );
+                    android.content.pm.PackageInfo candidate=getPackageManager().getPackageArchiveInfo(apk.getPath(),android.content.pm.PackageManager.GET_SIGNATURES);
+                    android.content.pm.PackageInfo installed=getPackageManager().getPackageInfo(getPackageName(),android.content.pm.PackageManager.GET_SIGNATURES);
+                    if(candidate==null || !getPackageName().equals(candidate.packageName) || candidate.versionCode!=next || !java.util.Arrays.equals(candidate.signatures,installed.signatures))throw new java.io.IOException("Update identity or signature mismatch");
+                    android.content.pm.PackageInstaller installer=getPackageManager().getPackageInstaller();
+                    android.content.pm.PackageInstaller.SessionParams params=new android.content.pm.PackageInstaller.SessionParams(android.content.pm.PackageInstaller.SessionParams.MODE_FULL_INSTALL);
+                    params.setAppPackageName(getPackageName());
+                    int sessionId=installer.createSession(params);
+                    try(android.content.pm.PackageInstaller.Session session=installer.openSession(sessionId)){
+                        try(java.io.InputStream in=new java.io.FileInputStream(apk);java.io.OutputStream out=session.openWrite("base.apk",0,apk.length())){
+                            byte[] b=new byte[8192];int n;while((n=in.read(b))!=-1)out.write(b,0,n);session.fsync(out);}
+                        android.content.Intent callback=new android.content.Intent(this,InstallReceiver.class);
+                        android.app.PendingIntent pending=android.app.PendingIntent.getBroadcast(this,sessionId,callback,android.app.PendingIntent.FLAG_UPDATE_CURRENT|android.app.PendingIntent.FLAG_MUTABLE);
+                        session.commit(pending.getIntentSender());
+                    }
+                    catch(Exception e){
+                        installer.abandonSession(sessionId);throw e;}
+                    runOnUiThread(() -> {
+                        status.setText("Confirm installation, then tap Open or reopen Phone App.");progress.setVisibility(android.view.View.GONE);update.setEnabled(true);}
+                    );
+                }
+                catch(Exception e){
+                    runOnUiThread(() -> {
+                        status.setText("Update failed: "+e.getMessage());progress.setVisibility(android.view.View.GONE);update.setEnabled(true);}
+                    );}
+            }
+            ).start();
+        }
+        );
+        screen.addView(update);
+        TextView artStatus=new TextView(this);
+        screen.addView(artStatus);
+        Button retryArt=new Button(this);
+        retryArt.setText("Download artwork");
+        screen.addView(retryArt);
+        android.widget.ImageView logo=new android.widget.ImageView(this);
+        logo.setScaleType(android.widget.ImageView.ScaleType.FIT_CENTER);
+        home.addView(logo,new LinearLayout.LayoutParams(-1,(int)(60*getResources().getDisplayMetrics().density)));
+        logo.setContentDescription("SOPHIE");
+        TextView brandFallback=new TextView(this);
+        brandFallback.setText("SOPHIE");
+        brandFallback.setTextSize(32);
+        brandFallback.setTypeface(null,1);
+        brandFallback.setGravity(android.view.Gravity.CENTER);
+        brandFallback.setTextColor(ICE_BLUE);
+        home.addView(brandFallback,new LinearLayout.LayoutParams(-1,-2));
+        TextView brandExpansion=new TextView(this);
+        brandExpansion.setText("Smart Offline Personal Hybrid Intelligence Engine");
+        brandExpansion.setTextSize(11);
+        brandExpansion.setGravity(android.view.Gravity.CENTER);
+        brandExpansion.setTextColor(ICE_BLUE);
+        home.addView(brandExpansion,new LinearLayout.LayoutParams(-1,-2));
+        WaveformView waveform=new WaveformView(this);
+        liveWave=waveform;
+        waveform.style=waveStyle;
+        waveform.setOnLongClickListener(v->{
+            selectWave((waveStyle+1)%WAVE_STYLES.length);android.widget.Toast.makeText(this,WAVE_STYLES[waveStyle],android.widget.Toast.LENGTH_SHORT).show();return true;}
+        );
+        android.widget.ImageView artwork=new android.widget.ImageView(this);
+        artwork.setScaleType(android.widget.ImageView.ScaleType.FIT_CENTER);
+        try(java.io.InputStream image=artworkController.openArtwork("sophie-scene-1.jpg")){
+            artwork.setImageDrawable(android.graphics.drawable.Drawable.createFromStream(image,null));
+        }
+        catch(java.io.IOException e){
+            try(java.io.InputStream image=artworkController.openArtwork("sophie-cyberpunk-banner.jpg")){
+                artwork.setImageDrawable(android.graphics.drawable.Drawable.createFromStream(image,null));
+            }
+            catch(java.io.IOException ignored){
+                artwork.setContentDescription("Artwork asset unavailable");
+            }
+        }
+        home.addView(artwork,new LinearLayout.LayoutParams(-1,0,1.4f));
+        LinearLayout information=new LinearLayout(this);
+        information.setOrientation(1);
+        information.setPadding(4,4,4,4);
+        LinearLayout conversation=new LinearLayout(this);
+        conversation.setOrientation(1);
+        conversation.setPadding(inset,inset,inset,inset);
+        android.graphics.drawable.GradientDrawable border=new android.graphics.drawable.GradientDrawable();
+        border.setColors(new int[]{
+            0xFF101A31,0xFF080E20}
+        );
+        border.setCornerRadius(inset);
+        border.setStroke((int)(2*getResources().getDisplayMetrics().density),0xFFFF60EF);
+        conversation.setBackground(border);
+        conversation.setElevation(8*getResources().getDisplayMetrics().density);
+        android.view.View chat=new ChatGlyph(this);
+        chat.setContentDescription("Open conversation");
+        LinearLayout.LayoutParams cp=new LinearLayout.LayoutParams(inset*3,inset*3);
+        cp.setMargins(0,4,inset,4);
+        cp.gravity=android.view.Gravity.END;
+        home.addView(chat,cp);
+        LinearLayout header=new LinearLayout(this);
+        header.setGravity(android.view.Gravity.CENTER_VERTICAL);
+        android.widget.ImageView portrait=new android.widget.ImageView(this);
+        portrait.setScaleType(android.widget.ImageView.ScaleType.CENTER_CROP);
+        try(java.io.InputStream image=artworkController.openArtwork("sophie-v15-portrait.jpg")){
+            portrait.setImageDrawable(android.graphics.drawable.Drawable.createFromStream(image,null));
+        }
+        catch(java.io.IOException ignored){
+        }
+        portrait.setOutlineProvider(new android.view.ViewOutlineProvider(){
+            public void getOutline(android.view.View v,android.graphics.Outline o){
+                o.setOval(0,0,v.getWidth(),v.getHeight());}
+        }
+        );
+        portrait.setClipToOutline(true);
+        LinearLayout.LayoutParams portraitParams=new LinearLayout.LayoutParams(inset*3,inset*3);
+        portraitParams.setMargins(0,0,inset/2,0);
+        header.addView(portrait,portraitParams);
+        TextView label=new TextView(this);
+        label.setText("Conversation");
+        label.setTextColor(ICE_BLUE);
+        label.setTextSize(17);
+        label.setTypeface(null,1);
+        label.setShadowLayer(5,0,0,0xFF36CFFF);
+        header.addView(label,new LinearLayout.LayoutParams(0,-2,1));
+        Button close=new Button(this);
+        close.setText("×");
+        close.setContentDescription("Close conversation");
+        close.setMinWidth(0);
+        close.setMinimumWidth(0);
+        close.setMinHeight(0);
+        close.setMinimumHeight(0);
+        close.setPadding(0,0,0,0);
+        close.setGravity(android.view.Gravity.CENTER);
+        close.setIncludeFontPadding(false);
+        header.addView(close,new LinearLayout.LayoutParams(inset*3,inset*2));
+        conversation.addView(header);
+        android.widget.ScrollView scroll=new android.widget.ScrollView(this);
+        scroll.addView(information);
+        conversation.addView(scroll,new LinearLayout.LayoutParams(-1,0,1));
+        LinearLayout.LayoutParams overlayParams=new LinearLayout.LayoutParams(-1,0,1f);
+        overlayParams.setMargins(inset,4,inset,4);
+        home.addView(conversation,overlayParams);
+        conversation.setVisibility(android.view.View.VISIBLE);
+        chat.setVisibility(android.view.View.GONE);
+        home.addView(waveform,new LinearLayout.LayoutParams(-1,(int)(100*getResources().getDisplayMetrics().density)));
+        brain=new Brain(this,screen,information,logs);
+        TextView albaStatus=new TextView(this);
+        screen.addView(albaStatus);
+        TextView brainReady=new TextView(this),voskReady=new TextView(this);
+        screen.addView(brainReady);
+        screen.addView(voskReady);
+        albaStatus.post(new Runnable(){
+            public void run(){
+                if(isFinishing()||isDestroyed())return;if(brain.voice instanceof AlbaSophieVoice){
+                    AlbaSophieVoice v=(AlbaSophieVoice)brain.voice;boolean installed=new AlbaModelStore(MainActivity.this).installed();boolean played=installed&&v.status().equals("Alba playback completed");albaStatus.setText((installed?"✓ Alba files installed":"○ Alba not installed")+" — "+(played?"✓ Voice playback verified":v.status()));albaStatus.setTextColor(played?0xFF55CC77:installed?0xFFFFCC66:0xFFBBBBBB);}
+                String modelPath=getPreferences(0).getString("brainPath","");boolean brainInstalled=!modelPath.isEmpty()&&new java.io.File(modelPath).isFile();boolean speechInstalled=new java.io.File(getFilesDir(),"vosk-en/am/final.mdl").isFile()&&new java.io.File(getFilesDir(),"vosk-en/conf/model.conf").isFile();brainReady.setText(brainInstalled?"✓ Offline brain file installed":"○ Offline brain not installed");brainReady.setTextColor(brainInstalled?0xFF55CC77:0xFFBBBBBB);voskReady.setText(speechInstalled?"✓ Vosk speech files installed":"○ Vosk speech not installed");voskReady.setTextColor(speechInstalled?0xFF55CC77:0xFFBBBBBB);albaStatus.postDelayed(this,1000);}
+        }
+        );
+        TextView transcript=new TextView(this);
+        information.addView(transcript,0);
+        brain.chatTranscript=transcript;
+        transcript.setText(brain.memory.history());
+        brain.userCaption.setTextColor(ICE_BLUE);
+        brain.answer.setTextColor(0xFFFFB5F3);
+        brain.status.setVisibility(android.view.View.GONE);
+        android.text.TextWatcher autoScroll=new android.text.TextWatcher(){
+            public void beforeTextChanged(CharSequence s,int start,int count,int after){
+            }
+            public void onTextChanged(CharSequence s,int start,int before,int count){
+                scroll.post(()->scroll.fullScroll(android.view.View.FOCUS_DOWN));
+            }
+            public void afterTextChanged(android.text.Editable e){
+            }
+        }
+        ;
+        transcript.addTextChangedListener(autoScroll);
+        brain.userCaption.addTextChangedListener(autoScroll);
+        brain.answer.addTextChangedListener(autoScroll);
+        LinearLayout composer=new LinearLayout(this);
+        composer.setGravity(android.view.Gravity.CENTER_VERTICAL);
+        composer.addView(brain.question,new LinearLayout.LayoutParams(0,-2,1));
+        brain.send.setText("➤");
+        brain.send.setContentDescription("Send message");
+        brain.send.setMinWidth(0);
+        brain.send.setMinimumWidth(0);
+        brain.send.setMinHeight(0);
+        brain.send.setMinimumHeight(0);
+        brain.send.setPadding(0,0,0,0);
+        brain.send.setGravity(android.view.Gravity.CENTER);
+        brain.send.setIncludeFontPadding(false);
+        composer.addView(brain.send,new LinearLayout.LayoutParams(inset*3,inset*2));
+        conversation.addView(composer);
+        chat.setOnClickListener(v->{
+            conversation.setVisibility(android.view.View.VISIBLE);chat.setVisibility(android.view.View.GONE);}
+        );
+        close.setOnClickListener(v->{
+            conversation.setVisibility(android.view.View.GONE);chat.setVisibility(android.view.View.VISIBLE);((android.view.inputmethod.InputMethodManager)getSystemService(INPUT_METHOD_SERVICE)).hideSoftInputFromWindow(brain.question.getWindowToken(),0);}
+        );
+        waveform.state=()->brain.waveformState();
+        waveform.audio=()->brain.voice.amplitude();
+        waveform.setOnClickListener(v->brain.toggleListening());
+        waveform.setContentDescription("Toggle Sophie microphone");
+        java.util.Map<String,android.graphics.drawable.Drawable> faces=new java.util.HashMap<>();
+        for(String mood:new String[]{
+            "calm","happy","playful","thoughtful","listening","mechanic","concerned","surprised","serious","confident","tired","caring"}
+        ){
+            try(java.io.InputStream in=artworkController.openArtwork("sophie-face-"+mood+".jpg")){
+                faces.put(mood,android.graphics.drawable.Drawable.createFromStream(in,null));
+            }
+            catch(java.io.IOException ignored){
+            }
+        }
+        android.graphics.drawable.Drawable fallback=portrait.getDrawable();
+        portrait.post(new Runnable(){
+            String previous="",candidate="",spokenMood="calm";int lastMode=-1;long candidateSince=0,changed=0;public void run(){
+                if(isFinishing()||isDestroyed())return;long now=android.os.SystemClock.uptimeMillis();int mode=brain.waveformState();if(mode==3&&lastMode!=3)spokenMood=AvatarExpression.expressionFor(brain.answer.getText().toString().toLowerCase(java.util.Locale.ROOT));String mood=mode==3?spokenMood:mode==1?"listening":mode==2?"thoughtful":"calm";lastMode=mode;if(!mood.equals(candidate)){
+                    candidate=mood;candidateSince=now;}
+                if(previous.isEmpty()||portrait.getDrawable()==null||(!candidate.equals(previous)&&now-candidateSince>=1800&&now-changed>=6000)){
+                    android.graphics.drawable.Drawable face=faces.get(candidate);if(face==null)face=faces.get("calm");if(face==null)face=fallback;android.graphics.drawable.Drawable old=portrait.getDrawable();if(old instanceof android.graphics.drawable.TransitionDrawable)old=((android.graphics.drawable.TransitionDrawable)old).getDrawable(1);if(old!=null&&face!=null&&old!=face){
+                        android.graphics.drawable.TransitionDrawable transition=new android.graphics.drawable.TransitionDrawable(new android.graphics.drawable.Drawable[]{
+                            old,face}
+                        );transition.setCrossFadeEnabled(true);portrait.setImageDrawable(transition);transition.startTransition(900);}
+                    else portrait.setImageDrawable(face);previous=candidate;changed=now;}
+                portrait.postDelayed(this,350);}
+        }
+        );
+        java.util.List<String> scenes=new java.util.ArrayList<>();
+        try{
+            for(String asset:getAssets().list(""))if(asset.matches("sophie-scene-[0-9]+[.]jpg"))scenes.add(asset);
+        }
+        catch(java.io.IOException ignored){
+        }
+        java.util.Random sceneRandom=new java.util.Random();
+        artwork.postDelayed(new Runnable(){
+            String current="sophie-scene-1.jpg";long next=0;public void run(){
+                if(isFinishing()||isDestroyed())return;long now=android.os.SystemClock.uptimeMillis();if(next==0)next=now+10000+sceneRandom.nextInt(10001);if(now>=next&&artwork.isShown()&&!scenes.isEmpty()){
+                    java.util.List<String> choices=new java.util.ArrayList<>(scenes);choices.remove(current);if(!choices.isEmpty()){
+                        String chosen=choices.get(sceneRandom.nextInt(choices.size()));try(java.io.InputStream in=artworkController.openArtwork(chosen)){
+                            android.graphics.drawable.Drawable incoming=android.graphics.drawable.Drawable.createFromStream(in,null);if(incoming!=null){
+                                android.graphics.drawable.Drawable old=artwork.getDrawable();if(old!=null){
+                                    android.graphics.drawable.TransitionDrawable transition=new android.graphics.drawable.TransitionDrawable(new android.graphics.drawable.Drawable[]{
+                                        old instanceof android.graphics.drawable.TransitionDrawable?((android.graphics.drawable.TransitionDrawable)old).getDrawable(1):old,incoming}
+                                    );transition.setCrossFadeEnabled(true);artwork.setImageDrawable(transition);transition.startTransition(1000);}
+                                else artwork.setImageDrawable(incoming);current=chosen;}
+                        }
+                        catch(java.io.IOException ignored){
+                        }
+                    }
+                    next=now+10000+sceneRandom.nextInt(10001);}
+                artwork.postDelayed(this,1000);}
+        }
+        ,1000);
+        Runnable reload=()->{
+            faces.clear();
+            try(java.io.InputStream in=artworkController.openArtwork("sophie-title.jpg")){
+                logo.setImageDrawable(android.graphics.drawable.Drawable.createFromStream(in,null));
+            }
+            catch(Exception ignored){
+                logo.setImageDrawable(null);
+            }
+            boolean hasBrand=logo.getDrawable()!=null;
+            logo.setVisibility(hasBrand?android.view.View.VISIBLE:android.view.View.GONE);
+            brandFallback.setVisibility(hasBrand?android.view.View.GONE:android.view.View.VISIBLE);
+            try(java.io.InputStream in=artworkController.openArtwork("sophie-scene-1.jpg")){
+                artwork.setImageDrawable(android.graphics.drawable.Drawable.createFromStream(in,null));
+            }
+            catch(Exception ignored){
+            }
+            for(String mood:new String[]{
+                "calm","happy","playful","thoughtful","listening","mechanic","concerned","surprised","serious","confident","tired","caring"}
+            ){
+                try(java.io.InputStream in=artworkController.openArtwork("sophie-face-"+mood+".jpg")){
+                    faces.put(mood,android.graphics.drawable.Drawable.createFromStream(in,null));
+                }
+                catch(Exception ignored){
+                }
+            }
+            if(faces.containsKey("calm"))portrait.setImageDrawable(faces.get("calm"));
+            scenes.clear();
+            for(int i=1;i<=20;i++){
+                String n="sophie-scene-"+i+".jpg";
+                try(java.io.InputStream in=artworkController.openArtwork(n)){
+                    scenes.add(n);
+                }
+                catch(Exception ignored){
+                }
+            }
+        }
+        ;
+        refreshThemeArtwork=reload;
+        applyThemeVisuals();
+        reload.run();
+        retryArt.setOnClickListener(v->artworkController.downloadArtwork(artStatus,retryArt,reload));
+        artStatus.setText("Choose artwork in Themes.");
+        brain.diagnosticView=diagnosticStatus;
+        diagnosticStatus.setText("No measurements yet. Ask Sophie a question.");
+        DevelopmentHistory.populate(this,history);
+        title.setTextColor(ICE_BLUE);
+        diagnosticTitle.setTextColor(ICE_BLUE);
+        applyAccents(root);
+        brain.userCaption.setTextColor(ICE_BLUE);
+        brain.answer.setTextColor(0xFFE2B4FF);
+        setContentView(root);
+        if(savedState==null)themePresentation.showThemeStartup();
+    }
+    @Override protected void onDestroy(){
+        themePresentation.close();
+        if(brain!=null)brain.close();
+        super.onDestroy();
+    }
+    public static class InstallReceiver extends android.content.BroadcastReceiver {
+        @Override public void onReceive(android.content.Context context,android.content.Intent intent){
+            int status=intent.getIntExtra(android.content.pm.PackageInstaller.EXTRA_STATUS,-999);
+            if(status==android.content.pm.PackageInstaller.STATUS_PENDING_USER_ACTION){
+                android.content.Intent confirm=intent.getParcelableExtra(android.content.Intent.EXTRA_INTENT);
+                if(confirm!=null){
+                    confirm.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK);
+                    context.startActivity(confirm);
+                }
+            }
+            else if(status!=android.content.pm.PackageInstaller.STATUS_SUCCESS){
+                android.widget.Toast.makeText(context,"Installation not completed",android.widget.Toast.LENGTH_LONG).show();
+            }
+        }
+    }
 }
