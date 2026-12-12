@@ -175,3 +175,7 @@ Whenever the user asks for the Sophie restart link or new-conversation instructi
 > Read all documents linked from https://github.com/mathieupoissonemail-gif/PHONE-APP/blob/project-docs/START-HERE.md. Follow PRIME, verify current GitHub branches, releases and build checkpoints, review both checklists and the version register, and resume from the latest verified development checkpoint. Do not assume a version or publish without authorization.
 
 This link is version-independent. Read START-HERE for current priorities rather than hardcoding a version. Include this instruction in future handover snapshots.
+
+
+## 17. Permanent PRIME progress dashboard
+User approved 13 December 2026 NZ: include a consistent visual five-stage PRIME progress chart in routine Sophie development progress reports, across versions and conversations. Show version, goal, P/R/I/M/E progress bars and status, installed/published/development versions separately and Android versionCode. Percentages are indicative checklist progress, not time estimates; use 100% only after mandatory verification. Clearly label blockers, failed attempts, pending device tests and next action. Keep chart synchronized with both checklists and Version Register; do not imply unverified progress. Preserve this convention in future handovers.
