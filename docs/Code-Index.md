@@ -43,3 +43,13 @@ Record exact callers, dependencies, resource references, data impact and regress
 
 ## P26 verified dependency findings
 MainActivity.java: navigation and gallery at lines 221–346; history populated at 766 by DevelopmentHistory.populate; home transcript uses Brain.memory.history at 605. ThemeGallery.install and ThemeDownloadController use online/import Button enabled state as mutual exclusion; replace with shared operation state before removing controls. Brain.clearMemory lines 141–175 clears saved conversations only, not model; retain confirmation and busy guard (502). MainActivity status polling 599, avatar 668, slideshow 697; lifecycle cleanup 775 onward. ThemeGallery caches ZIP by SHA without aggregate eviction; preserve offline installed themes and active operations. Remaining per-class dependency verification pending.
+
+## Static reference audit batch 1
+Name references only; not proof of runtime reachability.
+- AlbaEngine: AlbaModelStore; 52 lines.
+- AlbaImportController: AlbaModelStore, AlbaSophieVoice, Brain; 43 lines.
+- AlbaModelStore: AlbaTokens; 87 lines.
+- AlbaSophieVoice: AlbaEngine, AlbaModelStore, SophieVoice; 143 lines.
+- AlbaTokens: no internal class names detected; 29 lines.
+- ArtworkController: ThemeStore; 45 lines.
+- AvatarExpression: no internal class names detected; 19 lines.
