@@ -227,3 +227,6 @@ Version ordering reviewed: shared workflow code 100000+run_number*100+attempt, a
 
 ### M24 — update-only build
 Exact draft commit 77298b5b run 48975534148 completed compile, signing v2/v3, archive successfully. V24 versionCode 118001, APK 47404881 bytes, SHA256 9de9efea0f722c6531da8aff8db5e4e16853dfe0a9fac255e33613d230b59b25. Independent V23/V24 certificate and package comparison workflow verify-v24-apk.yml queued; device installation and retention tests pending. M24 estimated 40%. Do not uninstall existing app.
+
+### M24 compatibility verified
+Independent run 48975835926 completed successfully: downloaded exact V23 and V24 APKs, verified V24 SHA256, matching signing certificate and package nz.phoneapp, versionCode 118001/versionName 1.0.24, manifest commit. User offered direct archived APK for in-place installation. M24 70%; phone update and memory retention tests pending.
