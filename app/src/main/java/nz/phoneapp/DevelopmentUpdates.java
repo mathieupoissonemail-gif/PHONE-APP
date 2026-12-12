@@ -14,6 +14,7 @@ final class DevelopmentUpdates {
     private static final String DOWNLOAD="https://github.com/mathieupoissonemail-gif/PHONE-APP/releases/download/";
     private static final long LIMIT=200L*1024*1024;
     static final java.util.concurrent.atomic.AtomicBoolean BUSY=new java.util.concurrent.atomic.AtomicBoolean();
+    static boolean pendingInstall(Context c){return !c.getPackageManager().getPackageInstaller().getMySessions().isEmpty();}
     private final Activity activity;
     private TextView status;
     private Button check, install;
@@ -111,7 +112,7 @@ final class DevelopmentUpdates {
     private void download(JSONObject m){
         if(!enabled())return;
         if(!activity.getPackageManager().canRequestPackageInstalls()){activity.startActivity(new Intent(android.provider.Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,android.net.Uri.parse("package:"+activity.getPackageName())));return;}
-        if(!BUSY.compareAndSet(false,true)){status.setText("Another update operation is running. Try again shortly.");return;}
+        if(pendingInstall(activity)||!BUSY.compareAndSet(false,true)){status.setText("Another update operation is running. Try again shortly.");return;}
         check.setEnabled(false);install.setEnabled(false);status.setText("Downloading development build...");
         new Thread(()->{File file=null;int sessionId=-1;PackageInstaller installer=activity.getPackageManager().getPackageInstaller();try{
             int code=m.getInt("versionCode");if(code<=installed())throw new IOException("Build is not newer");
