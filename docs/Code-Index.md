@@ -16,7 +16,7 @@ Baseline eae3f27fe562b6993e8403a6119c08e2b317943e. P26 initial inventory; purpos
 | ChatBubble.java | Chat display | Source audit pending | Active; retain pending review |
 | ChatGlyph.java | Chat icon rendering | Source audit pending | Active; retain pending review |
 | ConversationMemory.java | Conversation persistence | Source audit pending | Active; retain pending review |
-| DevelopmentHistory.java | Build history | Source audit pending | Active; retain pending review |
+| DevelopmentHistory.java | Build history | No remaining active source references | Quarantined; see Q26-001 |
 | DevelopmentUpdates.java | Development updater | Source audit pending | Active; retain pending review |
 | DiagnosticsController.java | Diagnostics | Source audit pending | Active; retain pending review |
 | NeonTab.java | Tab rendering | Source audit pending | Active; retain pending review |
@@ -81,3 +81,7 @@ All 25 Java classes inventoried. Exact call-site and runtime checks required bef
 
 ## R26 active changes
 - MainActivity: four compact controls delegate to Brain.pick, Brain.importSpeech, Brain.clearMemory and AlbaImportController via existing importAlba handler. Installation status uses existing model checks; temporary symbols pending theme artwork. Theme tools panel preserves existing controller locks. History navigation retired; Home transcript still uses ConversationMemory.
+
+
+## R26 History quarantine completed
+DevelopmentHistory.java and development-history.md archived verbatim at quarantine/v26/DevelopmentHistory.java.txt and quarantine/v26/development-history.md; readback matched before active copies removed (fe636b97, 20423b6c). Remaining 27 Java/XML/C++ source files scanned: no references to either retired component. ConversationMemory and DevelopmentUpdates unchanged. Restore files to original paths and V25 navigation/populate wiring from eae3f27f if approved; build and test home memory and updater during M26. No device verification yet.
