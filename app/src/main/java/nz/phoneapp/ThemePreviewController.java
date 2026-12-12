@@ -1,75 +1,43 @@
 package nz.phoneapp;
 import android.app.Activity;
-/** Downloads and caches the Classic and Neon gallery preview images. */
+/** Reads gallery previews from immutable theme packages, without installing them. */
 final class ThemePreviewController {
     private final Activity activity;
-    ThemePreviewController(Activity activity) {
-        this.activity = activity;
-    }
-    android.widget.ImageView neonPreview;
-    private boolean previewLoading;
-    void refreshNeonPreview(){
-        if(neonPreview==null||previewLoading)return;
-        previewLoading=true;
+    android.widget.ImageView neonPreview, classicPreview;
+    private boolean neonLoading, classicLoading;
+    ThemePreviewController(Activity activity){this.activity=activity;}
+    void refreshNeonPreview(){if(neonPreview==null||neonLoading)return;neonLoading=true;load("Neon", "8305317337f5728df1523b63b5306cd355d1311dfa180ca9bc4d1bcf6e18681e",true);}
+    void refreshClassicPreview(){if(classicPreview==null||classicLoading)return;classicLoading=true;load("Standard","070d60e39e91102ee797bc030177178552617b9ddc66a80125d731b27f6d4214",false);}
+    private void load(String theme,String digest,boolean neon){
         new Thread(()->{
-            java.io.File cached=new java.io.File(activity.getFilesDir(),"gallery-neon-preview"),tmp=null;
+            android.graphics.Bitmap bitmap=null;
+            java.io.File cache=new java.io.File(activity.getFilesDir(),"preview-"+digest+".png");
             java.net.HttpURLConnection conn=null;
             try{
-                conn=(java.net.HttpURLConnection)new java.net.URL("https://drive.google.com/uc?export=download&id=1xF4C1HJcLNXu6QzObVgVcho5gh4ifyBv").openConnection();
-                conn.setConnectTimeout(10000);conn.setReadTimeout(15000);
-                if(conn.getResponseCode()!=200)throw new java.io.IOException("Preview unavailable");
-                tmp=java.io.File.createTempFile("neon-preview-", ".png",activity.getFilesDir());
-                try(java.io.InputStream in=conn.getInputStream();java.io.OutputStream out=new java.io.FileOutputStream(tmp)){
-                    byte[] b=new byte[8192];int n;long size=0;while((n=in.read(b))!=-1){
-                        if((size+=n)>2L*1024*1024)throw new java.io.IOException("Preview too large");out.write(b,0,n);}
+                if(cache.isFile())bitmap=android.graphics.BitmapFactory.decodeFile(cache.getPath());
+                if(bitmap==null){
+                    conn=(java.net.HttpURLConnection)new java.net.URL("https://raw.githubusercontent.com/mathieupoissonemail-gif/PHONE-APP/cbb47a928ac3a0a1dd3e44cc8511e4deb06860b9/themes/"+theme+"-Theme.zip").openConnection();
+                    conn.setConnectTimeout(15000);conn.setReadTimeout(30000);
+                    java.io.ByteArrayOutputStream bytes=new java.io.ByteArrayOutputStream();
+                    try(java.io.InputStream in=conn.getInputStream()){byte[] b=new byte[8192];int n;while((n=in.read(b))!=-1){if(bytes.size()+n>8*1024*1024)throw new java.io.IOException("Theme too large");bytes.write(b,0,n);}}
+                    byte[] archive=bytes.toByteArray();
+                    StringBuilder hash=new StringBuilder();for(byte x:java.security.MessageDigest.getInstance("SHA-256").digest(archive))hash.append(String.format(java.util.Locale.ROOT,"%02x",x&255));
+                    if(!digest.equals(hash.toString()))throw new java.io.IOException("Theme checksum mismatch");
+                    String preview=null;
+                    try(java.util.zip.ZipInputStream z=new java.util.zip.ZipInputStream(new java.io.ByteArrayInputStream(archive))){
+                        java.util.zip.ZipEntry e;while((e=z.getNextEntry())!=null){if(e.getName().equals("manifest.json")){java.io.ByteArrayOutputStream m=new java.io.ByteArrayOutputStream();byte[] b=new byte[4096];int n;while((n=z.read(b))!=-1){if(m.size()+n>65536)throw new java.io.IOException("Manifest too large");m.write(b,0,n);}org.json.JSONObject assets=new org.json.JSONObject(m.toString("UTF-8")).optJSONObject("assets");if(assets!=null)preview=assets.optString("preview",null);break;}}
+                    }
+                    try(java.util.zip.ZipInputStream z=new java.util.zip.ZipInputStream(new java.io.ByteArrayInputStream(archive))){
+                        java.util.zip.ZipEntry e;while((e=z.getNextEntry())!=null){String name=e.getName();if(e.isDirectory()||!(preview!=null?name.equals(preview):name.toLowerCase(java.util.Locale.ROOT).matches(".*preview[^/]*\\.(jpg|jpeg|png)")))continue;
+                            java.io.ByteArrayOutputStream out=new java.io.ByteArrayOutputStream();byte[] b=new byte[8192];int n;while((n=z.read(b))!=-1){if(out.size()+n>4*1024*1024)throw new java.io.IOException("Preview too large");out.write(b,0,n);}
+                            byte[] data=out.toByteArray();android.graphics.BitmapFactory.Options o=new android.graphics.BitmapFactory.Options();o.inJustDecodeBounds=true;android.graphics.BitmapFactory.decodeByteArray(data,0,data.length,o);if(o.outWidth<1||o.outHeight<1||o.outWidth>4096||o.outHeight>4096)break;o.inJustDecodeBounds=false;o.inSampleSize=2;bitmap=android.graphics.BitmapFactory.decodeByteArray(data,0,data.length,o);break;
+                        }
+                    }
+                    if(bitmap!=null){java.io.File tmp=java.io.File.createTempFile("preview-", ".png",activity.getFilesDir());try{try(java.io.OutputStream out=new java.io.FileOutputStream(tmp)){bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG,100,out);}java.nio.file.Files.move(tmp.toPath(),cache.toPath(),java.nio.file.StandardCopyOption.REPLACE_EXISTING);}finally{tmp.delete();}}
                 }
-                android.graphics.BitmapFactory.Options bounds=new android.graphics.BitmapFactory.Options();bounds.inJustDecodeBounds=true;android.graphics.BitmapFactory.decodeFile(tmp.getPath(),bounds);
-                if(bounds.outWidth<1||bounds.outHeight<1||bounds.outWidth>2048||bounds.outHeight>2048)throw new java.io.IOException("Invalid preview");
-                java.nio.file.Files.move(tmp.toPath(),cached.toPath(),java.nio.file.StandardCopyOption.REPLACE_EXISTING,java.nio.file.StandardCopyOption.ATOMIC_MOVE);
-            }
-            catch(Exception ignored){
-            }
-            finally{
-                if(conn!=null)conn.disconnect();if(tmp!=null)tmp.delete();}
-            activity.runOnUiThread(()->{
-                previewLoading=false;if(activity.isFinishing()||activity.isDestroyed()||neonPreview==null)return;if(cached.isFile()){
-                    android.graphics.drawable.Drawable image=android.graphics.drawable.Drawable.createFromPath(cached.getPath());if(image!=null)neonPreview.setImageDrawable(image);}
-            }
-            );
-        }
-        ,"neon-preview").start();
-    }
-    android.widget.ImageView classicPreview;
-    private boolean classicPreviewLoading;
-    void refreshClassicPreview(){
-        if(classicPreview==null||classicPreviewLoading)return;
-        classicPreviewLoading=true;
-        new Thread(()->{
-            java.io.File cached=new java.io.File(activity.getFilesDir(),"gallery-classic-preview"),tmp=null;
-            java.net.HttpURLConnection conn=null;
-            try{
-                conn=(java.net.HttpURLConnection)new java.net.URL("https://drive.google.com/uc?export=download&id=1_DzGInnB56QwbzxQ3G1ATnXnBkTL6LBY").openConnection();
-                conn.setConnectTimeout(10000);conn.setReadTimeout(15000);
-                if(conn.getResponseCode()!=200)throw new java.io.IOException("Preview unavailable");
-                tmp=java.io.File.createTempFile("classic-preview-", ".png",activity.getFilesDir());
-                try(java.io.InputStream in=conn.getInputStream();java.io.OutputStream out=new java.io.FileOutputStream(tmp)){
-                    byte[] b=new byte[8192];int n;long size=0;while((n=in.read(b))!=-1){
-                        if((size+=n)>2L*1024*1024)throw new java.io.IOException("Preview too large");out.write(b,0,n);}
-                }
-                android.graphics.BitmapFactory.Options bounds=new android.graphics.BitmapFactory.Options();bounds.inJustDecodeBounds=true;android.graphics.BitmapFactory.decodeFile(tmp.getPath(),bounds);
-                if(bounds.outWidth<1||bounds.outHeight<1||bounds.outWidth>2048||bounds.outHeight>4096)throw new java.io.IOException("Invalid preview");
-                java.nio.file.Files.move(tmp.toPath(),cached.toPath(),java.nio.file.StandardCopyOption.REPLACE_EXISTING,java.nio.file.StandardCopyOption.ATOMIC_MOVE);
-            }
-            catch(Exception ignored){
-            }
-            finally{
-                if(conn!=null)conn.disconnect();if(tmp!=null)tmp.delete();}
-            activity.runOnUiThread(()->{
-                classicPreviewLoading=false;if(activity.isFinishing()||activity.isDestroyed()||classicPreview==null)return;if(cached.isFile()){
-                    android.graphics.drawable.Drawable image=android.graphics.drawable.Drawable.createFromPath(cached.getPath());if(image!=null)classicPreview.setImageDrawable(image);}
-            }
-            );
-        }
-        ,"classic-preview").start();
+            }catch(Exception ignored){}finally{if(conn!=null)conn.disconnect();}
+            final android.graphics.Bitmap result=bitmap;
+            activity.runOnUiThread(()->{if(neon)neonLoading=false;else classicLoading=false;if(activity.isDestroyed()||activity.isFinishing())return;android.widget.ImageView view=neon?neonPreview:classicPreview;if(view!=null&&result!=null)view.setImageBitmap(result);});
+        },"theme-preview").start();
     }
 }
