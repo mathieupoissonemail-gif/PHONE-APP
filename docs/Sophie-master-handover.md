@@ -155,3 +155,7 @@ User approved this requirement for the next version, 1.0.24 (anticipated version
 
 ## 13. Mandatory dual checklists from V24
 Maintain docs/Checklist-Code.md (assistant source audit, inherited 54 V23 findings) and docs/Checklist-App.md (user-observed device issues). Keep stable IDs, observed/target version, reproduction, status, fix commit and verification evidence. Cross-reference overlapping findings. Carry unresolved items forward; do not close merely because code was changed. Review both at every PRIME stage. Initial copies prepared on V23 draft documentation branch; inherit them into V24 at P without changing V23 publication candidate. Preserve original audit as historical evidence.
+
+
+## 14. Permanent documentation hub
+Canonical living documentation is on project-docs: START-HERE.md, docs/Sophie-master-handover.md, docs/Checklist-Code.md, docs/Checklist-App.md, docs/Version-Register.md. Update applicable documents and register at every PRIME checkpoint, including failures; retain historical snapshots on version branches and Drive. Record source commit links rather than embedding all code. Verify readback; synchronization is a mandatory workflow rule, not yet automated. Never merge stale source from project-docs into an app branch.
