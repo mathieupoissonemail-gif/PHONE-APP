@@ -1,0 +1,145 @@
+# SOPHIE — Master development handover (master reference)
+**Snapshot: 12 December 2026, NZ time.** Read this entire file before changing anything. This is the single onboarding reference; historical implementation reports are not proof of current runtime behavior.
+
+
+## Mandatory preservation rule — every PRIME stage, every version
+Never lose or overwrite earlier work. GitHub PHONE-APP is the source of truth. At P record the baseline commit and approved checklist; at R commit incremental changes on the version branch; at I record the reviewed commit and inspection results; at M retain the exact source commit, signed APK, SHA-256, build logs and immutable asset/dependency references; at E tag the exact released commit and retain the release APK and notes. Create a distinct protected checkpoint tag for each completed stage (for example `v1.0.23-P`, `v1.0.23-R`, `v1.0.23-I`, `v1.0.23-M`, `v1.0.23-E`); use numbered suffixes for retries rather than moving tags. Preserve unpublished and failed candidates and their logs where available. Maintain a version register with links, commit IDs, stage outcomes and rollback instructions. Archive source snapshots and APKs in durable storage independent of expiring Actions artifacts; retain a separate backup of repository history and versioned assets. Never include secrets, signing private keys or personal conversation data in source archives. Verify archives and periodically test restoration. Before new development, audit older versions and recover missing work from available commits, branches, tags, releases and backups; explicitly record unrecoverable gaps. Do not claim this preservation system is operational until verified. Rollback of code must not imply Android permits downgrading; use a new higher versionCode for a corrective release when necessary.
+
+
+## Mandatory handover checkpoint and Google Drive archive
+Update this master handover at every PRIME stage transition and completion, including failed attempts and interruptions. At M, save a checkpoint before triggering the build and another after every build result, successful or failed. Record version, stage, date, branch, exact commit, checklist, changes, outstanding issues, build run and APK links/checksums when available, testing and publication status, and next action. Save the current master to Google Drive and retain separate immutable stage snapshots (e.g. `Sophie-v1.0.23-M-attempt01-result.md`); never overwrite historical snapshots. Maintain a stable link to the latest master and record archive links in the version register. Verify the Drive upload/readback before marking the documentation checkpoint complete; if access fails, retain a local and GitHub checkpoint and report the blocker. Do not advance to E until the M handover is current and archived. Use the same procedure at P, R, I and E. No credentials or private conversation data in handover archives. Drive setup and automated synchronization remain pending until verified.
+
+## 1. Mission and original direction
+Build Sophie as a responsive, personal, hands-free AI co-pilot for a blue 1993 Toyota Hilux Surf 3.0L turbo diesel. The native Android phone app is the current project; the earlier web prototype is historical only. Target device: Samsung Galaxy A05, with eventual in-car Bluetooth audio integration. The core goal is natural spoken conversation with local intelligence, persistent memory and a pleasant female voice, without paid API tokens or mandatory internet for basic conversation. Prioritize fast responses, reliability and simple operation over feature count. The exact wording of the original first goal was not recovered; this is a synthesis of the documented requirements.
+
+Longer-term direction: GPS/navigation commands, optional online information when connected, vehicle readings and warnings via suitable hardware, and a customizable visual personality. These are goals, not claims of working hardware or integrations. Do not control safety-critical vehicle systems. Voice-first is the default; the later requested text chat and brain-test controls are optional supporting interfaces, not replacements for voice.
+
+## 2. Authoritative locations — never confuse repositories
+- ONLY current Android repository: https://github.com/mathieupoissonemail-gif/PHONE-APP
+- Current development branch: https://github.com/mathieupoissonemail-gif/PHONE-APP/tree/draft-v1.0.22
+- Build runs: https://github.com/mathieupoissonemail-gif/PHONE-APP/actions
+- Releases: https://github.com/mathieupoissonemail-gif/PHONE-APP/releases
+- Historical web prototype: https://hiluxsurfapp.vercel.app/ — do not modify for Android work. Do not use hilux-surf-sophie or another similarly named repo.
+- Google Drive artwork folder (located and listed in this handover session): https://drive.google.com/drive/folders/190ROLclyQ2aahwqj3A1DnjDbIhjKXhTj
+
+### Artwork inventory (Drive metadata verified)
+| File | Bytes | Link |
+|---|---:|---|
+| sophie-artwork-v1.zip | 2860724 | https://drive.google.com/file/d/1L99ck23b2uER2U-AZQi3k_cecyU03xb4/view?usp=drivesdk |
+| sophie-artwork-v2.zip | 3294085 | https://drive.google.com/file/d/1RVO06Lnf-qawDqUZJkTboOBFq88473yY/view?usp=drivesdk |
+| sophie-option-b.webp | 58236 | https://drive.google.com/file/d/1swqu2S1KYXRDAK5bagVAIWUxKneAp__d/view?usp=drivesdk |
+
+The active Neon ZIP is verified below. Do not assume either listed ZIP is that active package. Read the actual ThemeStore/MainActivity/build configuration on the correct branch to recover the active URL and expected checksum, then compare with Drive metadata and archive contents. Preserve stable file IDs and existing download URLs when updating artwork. Links are references, not grants of permission; the new conversation may need GitHub/Drive connection authorization. Do not make private files public to bypass access. This file consolidates instructions and links, not the binary ZIP contents.
+
+## 3. PRIME — mandatory development workflow
+- **P — Plan:** Agree scope, version and acceptance checklist; identify regressions and files affected. Keep a numbered checklist for the version (P22, etc.).
+- **R — Realise:** Implement and commit changes on the correct draft branch. Track each requirement; do not claim implementation without evidence.
+- **I — Inspect:** Review source, configuration, manifests, dependency compatibility, data migration, artwork paths/checksums and signing setup. Fix issues and re-inspect. This is source inspection, NOT device testing.
+- **M — Make:** Compile and sign the APK, inspect CI results, verify the artifact and signing identity. Resolve failed builds and retry. Once an APK exists, perform device acceptance testing before publication; never claim a phone test that did not happen.
+- **E — Export:** Publish only the verified release when explicitly authorized. Confirm release artifact and update path. Never publish a failed or unverified build.
+
+Communication: user prefers concise, factual progress, no repeated promises or unnecessary narration. Respect requests to work quietly. Say which PRIME stage is active, what actually passed, what failed, and what is next. Distinguish code committed, CI passed, APK signed, installed, device tested, and published. When asked to continue, resume the existing branch and checklist, not a new project. Verify repo and branch before every write. Do not silently skip requirements, reset history, or alter the stable release. No fabricated links, build status, or claims of background work.
+
+## 4. Architecture and features
+### AI brain
+Local Qwen 2.5 was selected for the Galaxy A05 (approximately 400 MB, exact model variant and runtime must be read from source). Aim for fast local inference, reusable conversation context, concise replies and persistent memory. Keep downloaded model across upgrades; support model validation and clear failure status. A brain-test control was requested. Earlier web Gemini integration had invalid-key, model availability and quota issues; do not reintroduce a mandatory paid/cloud brain. Exact native model download URL, runtime and successful device inference remain to be verified.
+
+### Alba and speech output
+Alba is the preferred offline female voice, using Piper model data with Sherpa-ONNX integration. Known files: `en_GB-alba-medium.onnx` (about 63.22 MB), matching `en_GB-alba-medium.onnx.json`; previously kept in phone Downloads. Prior implementation reports include model/token mapping, phonemisation, runtime integration, local validation, offline playback, streaming speech and Android TTS fallback. Preserve existing voice choices, model files and settings. V22 addresses Alba `NoClassDefFoundError` through runtime/dependency changes, including pinned runtime extraction. Verify actual dependencies and ABI packaging, then listen to Alba on device; a successful compile alone does not prove speech works. Do not invent model links.
+
+### Microphone and interaction
+Offline recognition is a core goal. Known Vosk archive: `vosk-model-small-en-us-0.15.zip` (phone Downloads). Earlier recognition error 13 motivated offline recognition. Verify installed engine, permissions, import/download and actual offline recognition. Hands-free listening, wake phrase “Hey Sophie”, interruption/barge-in and avoiding self-recognition during TTS are desired; not all are confirmed. Keep microphone state, waveform, session callbacks and listening indicators synchronized; prevent stale callbacks, duplicate sessions and stuck recording. Talk to Sophie is the main interface. Chat overlay supports subtitles/typed interaction, Send and Close; both labels must be visually centered. Preserve conversation history and reopening behavior. Test AI Brain and text mode were requested previously; confirm current implementation before changing.
+
+### Themes and branding
+Theme tab should allow one-button loading/switching of whole themes. Artwork lives online for updates but is downloaded to the phone for offline use; changing/downloading artwork requires connectivity, already installed themes must work offline. Bundle up to 20 main/background images, up to 20 avatar expressions, title/banner, voice waveform styling and relevant palette/UI styling in a manifest-driven theme package. Classic and Neon are the two active themes. Preview artwork should be aligned and uncropped. Approved Option B banner uses the neural-brain O concept; title belongs at top, not an extra avatar or repeated Sophie label. Show only the acronym definition beneath the name. Historical branding artwork reads “Smart Orchestrated Personal Helper Intelligence Engine”; the user later expressed dissatisfaction with acronym wording, so treat exact approved wording as unresolved and use the approved banner rather than inventing a replacement. Verify banner dimensions against source layout. Theme cache must invalidate on changed assets; validate ZIP contents, SHA-256, manifest and paths before activating; retain working theme on failure. Do not overwrite downloaded user assets unnecessarily.
+
+### Data, signing and updates
+Maintain application ID, permanent signing certificate, increasing versionCode, downloaded brain/voices/artwork, preferences, theme selection and conversation memory. Avoid uninstall/reinstall as the normal update method. Preserve in-app updates and existing stable download/release links. Never expose signing keys or credentials. Verify backup/restore if implemented; do not claim it exists without source evidence. Avoid unnecessary dependencies and APK size growth. Test an upgrade from the stable installed version, not only a clean install.
+
+## 5. V22 snapshot and P22 acceptance matrix
+Reported stable version: V20, untouched by V22 work. Draft: 1.0.22, versionCode 33, application ID reportedly unchanged. These are prior inspection findings, not freshly verified GitHub state in this handover session.
+
+| P22 requirement | Last reported status | Remaining proof |
+|---|---|---|
+| Fix Alba NoClassDefFoundError | Code correction committed | Signed build and offline playback |
+| Align Classic/Neon uncropped previews | Committed | Visual check on device |
+| Restore approved Option B branding | Neon upload reported; Classic configured to bundle at build | Verify actual active archive, APK asset and both themes |
+| Fix microphone/session synchronization | Committed | Repeated listen/speak/interrupt test |
+| Center Send and Close labels | Explicit centering committed | Both themes on device |
+| Fix stale artwork cache and checksum | Committed; Drive checksum match reported | Verify current source and updated theme refresh |
+| Preserve existing brain, voices, memory, downloads and settings | Required; not device verified | Upgrade from stable version |
+| Permanent signing and in-app updates | Signing credentials passed in prior CI report | APK signature identity and update test |
+| Version number/code and app ID | Source inspection reported pass | Verify built APK metadata |
+| Avoid unnecessary dependencies | Required | Inspect dependency changes and artifact |
+
+P22/R22/I22 were reported complete and user authorized M22. M22 workflow trigger was corrected for draft-v1.0.22. First M22 build failed compilation; a Gradle correction was reportedly committed to trigger a retry. Artwork download and signing credentials reportedly passed. Retry run 48950220931 completed successfully at commit ea84ca9ed301ac24c5f7fd93f563409ba86c0f6b. Signed artifact exists. E22 publication is not established; device acceptance and independent comparison of signing fingerprint remain outstanding.
+
+## 6. Immediate next actions for the new conversation
+1. Connect to GitHub if needed; verify owner/repo PHONE-APP and branch draft-v1.0.22. Read latest commit and Actions run; match run SHA to branch head.
+2. If M22 failed, inspect actual failure log, correct only the relevant issue, commit and verify the next run. If pending, report pending; do not fabricate a result.
+3. If passed, obtain signed APK, verify version 1.0.22/code 33, application ID and permanent signing certificate against stable release. Verify packaged Classic banner and expected runtime libraries. Record artifact link and run ID.
+4. Device acceptance after M22: install as update over stable version, confirm data preserved, offline brain, Alba and fallback, microphone synchronization, chat button alignment, both themes and cached offline artwork, theme refresh and update behavior. Record actual user/device results; no simulated test claims.
+5. Proceed to E22 only when required checks pass and publication authorization applies. Verify release and in-app update availability; leave stable version untouched until then.
+
+## 7. Handover maintenance and known gaps
+Recommended: maintain this single file as a living project reference, with a per-version checklist, latest commit/run IDs, exact active asset URLs and SHA-256 hashes, signing certificate fingerprint (not secrets), tested device/Android version and acceptance results. Add it to the Sophie development Project files so new chats can read it. This handover does not change GitHub, Drive, app code or release state. Active Neon metadata and latest CI/artifact status were verified. Exact first-goal wording, exact brain/runtime links and future connector access remain unverified. Recover those from the authoritative source rather than guessing.
+
+## 8. Verified continuation snapshot and resource inventory
+- Active Neon ZIP (438316 bytes): https://drive.google.com/file/d/16Xu5_JtUSHz_GF593US9q0xcPTHSfmer/view — SHA-256 `42b4511f9586770ca6529ea8e1994ece0e31a15615bed3b00895248a2f8dced9`. Direct download: https://drive.google.com/uc?export=download&id=16Xu5_JtUSHz_GF593US9q0xcPTHSfmer
+- Neon preview: https://drive.google.com/file/d/1xF4C1HJcLNXu6QzObVgVcho5gh4ifyBv/view
+- Classic preview: https://drive.google.com/file/d/1_DzGInnB56QwbzxQ3G1ATnXnBkTL6LBY/view
+- Legacy v2 artwork expected SHA-256: `8da9944c6c786332b1d70e4a430844d751ac80d5ec1e44ccb480eb4ddf684bf2`; first M22 CI download verification passed. Shared artwork was changed in place, so V20 source was not modified but its remote downloads may be affected.
+- Stable V20 reported commit `81cf55f4b8b055edf768914fe07c367282eb89e3`, versionCode 32.
+- M22 successful run: https://github.com/mathieupoissonemail-gif/PHONE-APP/actions/runs/48950220931
+- Signed APK artifact: https://github.com/mathieupoissonemail-gif/PHONE-APP/actions/runs/48950220931/artifacts/16606288240 (ZIP size 23853245 bytes; expires 2027-03-12). CI success and artifact existence verified; APK bytes not independently inspected.
+- Classic branding is generated at build time from checksum-pinned Neon archive; if that archive changes, future builds need an intentional checksum update or immutable asset.
+- Update this master file after each PRIME stage; keep a single authoritative copy in project files. Do not treat historical automations for hilux-surf-sophie or older drafts as authority for current work.
+
+### Local ZIP inventory
+These are local copies from this conversation, not necessarily identical to Drive versions. Re-fetch authoritative Drive versions when necessary.
+- `Sophie_Neon_R22.zip`: 438316 bytes, 50 entries, ZIP integrity passed, SHA-256 `42b4511f9586770ca6529ea8e1994ece0e31a15615bed3b00895248a2f8dced9`.
+- `Sophie_Neon_Test.zip`: 352008 bytes, 50 entries, ZIP integrity passed, SHA-256 `b33123b5057428117039b144d79ef0c9e4b2d0ed5718f4df0ebeab565c001e78`.
+- `sophie-artwork-v1.zip`: 2713447 bytes, 21 entries, ZIP integrity passed, SHA-256 `4afc2088cdd78a60523547c943016ea5da7c1b25c7f09785a6c4e05d5ee504bc`.
+- `sophie-artwork-v2.zip`: 3146809 bytes, 23 entries, ZIP integrity passed, SHA-256 `1fe37e588fec60a6dedce090adf7819f7d677e3816bb9dfe07cff4161778c16d`.
+
+
+## 9. Mandatory PRIME additions (12 December 2026)
+- P: Create the version-specific branch immediately from the verified intended baseline, before implementation. Record ancestry, versionName, versionCode and inherited requirements. R implements only on that branch; I inspects it; M builds that exact commit; E publishes the approved artifact.
+- Track installed, published and development versions separately. V20 (1.0.20/code 32) was installed; V21 was not published; V22 (1.0.22/code 33) was subsequently reported published in conversation, but verify live release and phone update before relying on that report. V22 reportedly incorporates the recovered P21 requirements. Earlier sections are historical snapshots.
+- Record exact Gradle, Android SDK, Kotlin, Vosk, Sherpa and native runtime versions from source and lockfiles; do not guess. V22 publication retry reportedly used 4 GB Gradle heap and limited workers; verify configuration.
+- Archive every successful signed APK permanently, including unpublished builds, with commit, run ID, version, checksum, signing fingerprint and dependency configuration. Retain failed build logs. GitHub Actions artifacts expire; use durable private storage such as Google Drive alongside release records. Archive automation remains planned. For rollback, Android may reject lower version codes; prefer rebuilding the last known good source with a higher code and the same signing identity, after checking data compatibility.
+- Memory backup: implement opt-in encrypted online backup to Google Drive, local-first operation, versioned snapshots, last-success status, manual backup/restore and tested recovery. Never upload personal memory to preview services. Not implemented or verified here.
+
+## 10. M stage — automatic one-click browser preview
+**Required outcome:** After each successful M build, automatically provide the user with a direct, clickable link to the actual candidate APK running in a browser, before E publication. No manual APK upload by the user each cycle. Keep preview and production release channels separate.
+
+### Proposed provider and setup links
+- Appetize: https://appetize.io/
+- Initial upload/setup: https://appetize.io/upload
+- GitHub Actions integration: https://github.com/appetizeio/github-action-appetize
+- Upload documentation: https://docs.appetize.io/platform/app-management/uploading-apps
+- Audio limitations: https://support.appetize.io/does-appetize.io-support-audio-including-sound-or-microphone
+
+Appetize supports automated APK uploads and browser playback. Its Android audio output is alpha (enable audio=true); microphone input is explicitly unsupported. Therefore it is a partial preview option, not a complete voice acceptance solution. Evaluate a microphone-capable remote Android service before selecting the final provider; verify native ABI compatibility, model storage, audio, pricing and access. Do not purchase a plan without authorization.
+
+### Automation and acceptance
+1. After M succeeds, verify and archive the exact candidate APK, then upload it via the provider API from GitHub Actions using protected credentials.
+2. Capture the provider-issued preview URL; put it in the workflow summary and handover/version register, and return it directly to the user. Maintain a stable latest-candidate link if supported and immutable build-specific links where possible. Never fabricate a URL or silently point to an older build.
+3. Verify the preview launches the expected version and commit. Use isolated test data and restrict access; do not include personal memories or secrets.
+4. User tests themes, layout, chat, navigation, and where supported Alba playback, Vosk microphone, local Qwen inference and memory. Record unsupported or failed tests explicitly. Use the actual phone for microphone, offline behavior, Bluetooth, performance and upgrade/data preservation where browser testing cannot prove them.
+5. Keep E on hold until required acceptance and explicit publication authorization. Preview failure must not publish or replace production.
+
+**Status:** documented requirement only. No provider account, credentials, upload, automation or Sophie-specific live preview URL has been configured or verified in this update. The provider links above are setup links, not a working Sophie preview. Once configured, record the real direct URL here and supply it after every successful M build.
+
+### Next conversation: manual pilot before automation
+The user explicitly deferred emulator implementation to the next conversation. First try the actual signed APK from PHONE-APP, not the historical web prototype.
+- Preferred pilot: Genymotion SaaS, https://cloud.geny.io/ — create a compatible virtual Android device, upload/install the extracted APK and open the device in the browser. Verify microphone forwarding, audio output, ARM/native library compatibility, model downloads and storage before relying on it. Confirm current pricing and obtain approval before any paid session. Stop the device after testing.
+- Alternative: https://appetize.io/upload — upload the APK for a browser preview; microphone input is a known limitation to recheck.
+- Obtain the candidate APK from https://github.com/mathieupoissonemail-gif/PHONE-APP/actions (extract the APK if the artifact is a ZIP). Verify version and checksum. Test Alba, Vosk, Qwen, memory and themes with synthetic data.
+- Only after a successful manual pilot, automate the upload and direct preview link in M. Record the actual working URL and any limitations in this handover. Do not publish automatically.
+No emulator account, paid session, APK upload or live Sophie preview has been established. This is a deferred task, not an implementation claim.
+
+## 11. V23 checkpoint — 12 December 2026
+Current draft: 1.0.23 / code 34, branch draft-v1.0.23; verified V22 baseline f7f05f312562a87fc31b675d71eae8c56282ff6d, published build-33. Installed version last reported V20, current phone version unverified. P branch created before changes. R: extracted artwork, avatar expression, diagnostics, theme presentation/styling/preview/download, Alba import and UI drawing classes; formatted Java with token-equivalence checks; quarantined unused SophieMemory source without touching user data. Source map docs/source-map-v23.md. I: 54 static findings in docs/audit-v23.md; functional repairs not yet implemented, device tests pending. Reviewed source commit 19ed1c6e72a56e78befddf8221a01ff660f5ca7f. M: enable signed draft CI on V23 branch, preserve main-only publication guard; build requested, outcome pending. E requires explicit approval.
+Artwork: separate artwork-library branch, current head cbb47a928ac3a0a1dd3e44cc8511e4deb06860b9. Binary uploads verified by base64 readback. Standard-Theme.zip (3294931 bytes, SHA256 070d60e39e91102ee797bc030177178552617b9ddc66a80125d731b27f6d4214) uploaded as eight ordered raw parts; Neon-Theme.zip (441810 bytes, SHA256 8305317337f5728df1523b63b5306cd355d1311dfa180ca9bc4d1bcf6e18681e) uploaded whole. Both renamed manifests and descriptive asset paths; originals retained in Git history be4357f5bd974b4f3dd3838fedb2a5c3e02d1952. Drive backups: https://drive.google.com/file/d/1hVSpN-MXJt_fNaG2sxD3UZhhA69PB209/view and https://drive.google.com/file/d/1b1XPrhC_HvPoXYjHqX7Xaxnu6aCQ_6Jw/view. Assembly workflow committed, execution not confirmed; future reusable assembly pending. App still uses original Drive URLs; no migration or device theme test yet. Future packages use descriptive names, manifest stable keys, split if necessary, reassemble, verify checksum and ZIP, retire parts only after verified. Preserve original image quality.
+Next: verify signed V23 build, archive exact APK and logs, device regression tests, then address audit findings with individual evidence. Permanent build archive, encrypted memory backup, browser preview and stage tags remain incomplete. Do not mark them done. This section supersedes older version pointers above.

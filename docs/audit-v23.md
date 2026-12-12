@@ -130,3 +130,7 @@ Reference closure: scanned active Java sources for ChatBubble, anime_avatar, sop
 
 ## Audit closure
 First-party source pass covers all 23 active Java classes, native bridge, CMake, Gradle configuration, manifest, four workflows, drawable XML, SVG, README and bundled history. Binary JPG role checked through call site, not visually inspected. Quarantined legacy memory previously inspected. Third-party library internals, downloaded models, remote archives, runtime behavior and device performance are outside this static source pass and remain verification work. Findings A01–A54 are the repair backlog; no claim that all are confirmed bugs. Prioritize data integrity, microphone lifecycle, signed updates and build retention before performance and cleanup. Preserve V22 baseline and V23 draft; repairs require separate incremental commits and tests. No build or publication performed during audit closure.
+
+
+## M23 build checkpoint
+User requested signed V23 test build. A44: V23 added to existing signed CI push branch list; main-only publication guard retained. Build result pending. A01 quarantine completed in source; compilation pending. All other findings remain open unless explicitly verified. Artwork migration: renamed Standard and Neon packages archived and byte-verified on artwork-library; single Standard ZIP assembly and app integration pending. See docs/Sophie-master-handover.md.
