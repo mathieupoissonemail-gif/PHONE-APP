@@ -159,3 +159,8 @@ User approved discovery of all current and future compatible theme ZIPs. Three r
 
 ### V25 testing / V26 handover preparation
 Theme package verification run 49032836558 passed, including wrapped New Standard ZIP. Draft gallery normalization commit eae3f27f. User reports V25 installed; exact installed build/commit and device acceptance not yet confirmed. V26 objective: simplify busy interface, quarantine user-approved unnecessary features, remove dead/duplicate code and unused assets/dependencies, measure performance and APK size. Reuse existing quarantine/v23 structure. Mandatory Code Index and Quarantine Index: purpose, path, dependencies, entry points, status, original commit, restoration instructions and tests. Update indexes at every modification and PRIME checkpoint. Preserve data, essential functionality and prior builds. Create V26 draft only from verified accepted V25 baseline. No V26 implementation yet.
+
+
+### V25 owner visual testing
+- [x] Owner reports all V25 visual checks working.
+- [ ] Remaining visual refinement: there is still a gap between the Sophie title and the main picture. Review spacing in a future approved aesthetics change; not a V25 acceptance blocker per owner feedback. No code change made.
