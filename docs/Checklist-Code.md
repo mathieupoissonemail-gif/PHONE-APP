@@ -278,3 +278,6 @@ User clarified generic cartoon avatar fallback must be removed. MainActivity no 
 
 
 R25 user request: add subtle translucent 1dp avatar frame with 3dp rounded corners, retain 64dp slot above conversation left edge. Frame stays visible with missing artwork whenever conversation open; hidden when conversation closed. Animation unchanged. Commit 1a0d582900b182b32850d6929ec61ad0a59b6064; build and device verification pending.
+
+
+R25 expanded aesthetic scope by user: optional button.close/button.send/preview manifest slots auto-detected from root button-close.png, button-send.png, theme-preview.png; validated image dimensions. Close/send retain existing native actions and equal 48dp dimensions; foreground artwork replaces glyph with native fallback when absent. Gallery prefers installed preview for matching theme name; immutable remote ZIP references unchanged pending new archive. Source head 641931050bea7871f72a9fcd6b297079b82544e9. Test import, preview, theme switching, button actions, fallback and rendering; other controls not converted yet. Updated ZIP awaited; no stable publication.
