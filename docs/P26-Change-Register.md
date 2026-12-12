@@ -51,3 +51,6 @@ Four compact settings icons are permanent app resources, not theme assets. Andro
 - Replace temporary Android icon artwork with approved neon preview artwork, independent of theme packages. Retain offline fallback.
 - Restore per-control status badges and visible legend: green Installed, amber Installing, grey Not installed, red Error. Clear Brain shows availability and retains confirmation. Status must reflect actual state, not decorative placeholders.
 - Device feedback: current artwork differs from preview; badges and legend missing. M26 acceptance remains open; no publication. Implement corrections, re-inspect and rebuild before device retest.
+
+## M26 definitive visual acceptance reference
+Owner reconfirmed original Sophie Settings screenshot (2026-12-13): dark navy rounded panel, gear/header, glowing blue divider, original neon brain/waveform/translation/broom artwork, vertical separators, white labels, outlined status pills with symbols, bottom four-state legend. Add only fifth Groq online brain control in matching style. Permanent app artwork independent of themes. Preserve actual state and existing handlers; no generic Android icons in normal display. Match reference visually on phone before acceptance. Artwork extraction/integration and corrected build remain pending.
