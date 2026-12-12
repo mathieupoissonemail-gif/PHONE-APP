@@ -215,3 +215,6 @@ User directs single objective development updates. Full artwork migration preser
 
 ### I24 discovery audit
 Readback confirmed exact workflow path, attempt/code formula, digest, package identity, signer, higher version and outstanding session guard in development path. Added automatic check cooldown (60 seconds), maximum 15 workflow checks per discovery and incomplete-result message; manual check remains available. Need verify stable guard/readback and new code; bounded search is recent 90 releases, not exhaustive. I24 estimated 75%. User prefers active-stage progress only.
+
+### I24 installation audit checkpoint
+Readback confirms both paths share BUSY and pending Android session guard, verify APK digest, package, signer and version, and use in-place PackageInstaller sessions. No data clearing in update paths inspected. Found reconnect callback bypassed cooldown; corrected and added final channel/version check immediately before development session commit. Device retention test remains M24. Version allocation ordering and stale branch eligibility still require inspection. I24 estimated 85%.
