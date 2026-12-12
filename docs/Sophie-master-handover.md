@@ -179,3 +179,7 @@ This link is version-independent. Read START-HERE for current priorities rather 
 
 ## 17. Permanent PRIME progress dashboard
 User approved 13 December 2026 NZ: include a consistent visual five-stage PRIME progress chart in routine Sophie development progress reports, across versions and conversations. Show version, goal, P/R/I/M/E progress bars and status, installed/published/development versions separately and Android versionCode. Percentages are indicative checklist progress, not time estimates; use 100% only after mandatory verification. Clearly label blockers, failed attempts, pending device tests and next action. Keep chart synchronized with both checklists and Version Register; do not imply unverified progress. Preserve this convention in future handovers.
+
+
+### R24 checkpoint — Development channel
+Draft commits 36474e54 (signed manifest), 987df3f8 (UI attachment), 2d257da4 (opt-in discovery/install), 255c557f and 818931e6 (shared operation lock). Stable remains default. Candidate checks: bounded metadata, archive tag/ref, package, version, certificate, size and SHA-256; explicit Android installation. P24 archive workflow and docs workflow passed, independent download and Drive readback pending. R24 open: stable updater hardening, automatic discovery lifecycle, candidate eligibility/unique versionCode allocation, compilation and device security tests. No device verification claimed. Existing APP-001–007 and other audit findings retained. User preference: only discuss publication when approaching explicit approval.
