@@ -22,4 +22,10 @@ final class ThemeDownloadController {
    final String status=message;final boolean installed=success;activity.runOnUiThread(()->{if(activity.isFinishing()||activity.isDestroyed())return;onlineThemeButton.setEnabled(true);importThemeButton.setEnabled(true);onlineThemeButton.setEnabled(true);themeStatusView.setText(status);refreshThemeName.run();if(installed){onInstalled.run();}});},"theme-download").start();
   }).show();
  }
+
+ void importTheme(android.content.Intent data, Button importThemeButton, Button onlineThemeButton, TextView themeStatusView, Runnable refreshThemeName, Runnable onInstalled){
+  if(data==null||data.getData()==null)return;
+  android.net.Uri uri=data.getData();importThemeButton.setEnabled(false);onlineThemeButton.setEnabled(false);themeStatusView.setText("Validating theme...");
+  new Thread(()->{String message;boolean success=false;try(java.io.InputStream in=activity.getContentResolver().openInputStream(uri)){if(in==null)throw new java.io.IOException("Cannot open ZIP");new ThemeStore(activity).install(in);message="Theme installed. Available offline.";success=true;}catch(Exception e){message="Theme installation failed: "+e.getMessage();}final String status=message;final boolean installed=success;activity.runOnUiThread(()->{if(activity.isFinishing()||activity.isDestroyed())return;importThemeButton.setEnabled(true);onlineThemeButton.setEnabled(true);themeStatusView.setText(status);refreshThemeName.run();if(installed){onInstalled.run();}});},"theme-install").start();
+ }
 }
