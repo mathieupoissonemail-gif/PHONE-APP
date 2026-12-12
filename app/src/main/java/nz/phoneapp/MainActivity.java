@@ -595,7 +595,9 @@ public class MainActivity extends Activity {
         LinearLayout quickControls=new LinearLayout(this);
         quickControls.setOrientation(0);
         quickControls.setBackgroundColor(0xFF101B2D);
-        screen.addView(quickControls,1);
+        LinearLayout settingsPanel=new LinearLayout(this);settingsPanel.setOrientation(1);android.graphics.drawable.GradientDrawable panelBg=new android.graphics.drawable.GradientDrawable();panelBg.setColor(0xFF101B2D);panelBg.setCornerRadius(12*getResources().getDisplayMetrics().density);panelBg.setStroke(1,0xFF28669A);settingsPanel.setBackground(panelBg);screen.addView(settingsPanel,1);
+        TextView settingsHeader=new TextView(this);settingsHeader.setText("⚙ Sophie Settings");settingsHeader.setTextColor(0xFFFFFFFF);settingsHeader.setTextSize(18);settingsHeader.setPadding(12,8,8,8);settingsPanel.addView(settingsHeader);
+        android.view.View headerLine=new android.view.View(this);headerLine.setBackgroundColor(0xFF36B9FF);settingsPanel.addView(headerLine,new LinearLayout.LayoutParams(-1,2));settingsPanel.addView(quickControls);
         Button[] compact=new Button[5];
         TextView[] badges=new TextView[5];
         String[] labels={"AI Brain","Groq Brain","Voice","Language","Clear Brain"};
@@ -614,6 +616,7 @@ public class MainActivity extends Activity {
             if(icon!=null){int size=(int)(42*getResources().getDisplayMetrics().density);icon.setBounds(0,0,size,size);b.setCompoundDrawables(null,icon,null,null);}
             b.setMinWidth(0);b.setMinimumWidth(0);b.setPadding(0,0,0,0);
             LinearLayout tile=new LinearLayout(this);tile.setOrientation(1);tile.setGravity(android.view.Gravity.CENTER);
+            if(k>0){android.view.View separator=new android.view.View(this);separator.setBackgroundColor(0xFF244B68);quickControls.addView(separator,new LinearLayout.LayoutParams(1,-1));}
             quickControls.addView(tile,new LinearLayout.LayoutParams(0,-2,1));
             tile.addView(b,new LinearLayout.LayoutParams(-1,(int)(72*getResources().getDisplayMetrics().density)));
             TextView badge=new TextView(this);badges[k]=badge;badge.setTextSize(9);badge.setGravity(android.view.Gravity.CENTER);tile.addView(badge,new LinearLayout.LayoutParams(-1,-2));
@@ -621,13 +624,13 @@ public class MainActivity extends Activity {
             action.setVisibility(android.view.View.GONE);
         }
         compact[4].setContentDescription("Clear saved conversations");
-        TextView legend=new TextView(this);legend.setText(android.text.Html.fromHtml("<font color=\"#55CC77\">● Installed</font>　<font color=\"#FFCC66\">● Installing</font>　<font color=\"#BBBBBB\">● Not installed</font>　<font color=\"#FF6666\">● Error</font>",0));legend.setTextSize(10);legend.setGravity(android.view.Gravity.CENTER);screen.addView(legend,2);
+        TextView legend=new TextView(this);legend.setText(android.text.Html.fromHtml("<font color=\"#55CC77\">● Installed</font>　<font color=\"#FFCC66\">● Installing</font>　<font color=\"#BBBBBB\">● Not installed</font>　<font color=\"#FF6666\">● Error</font>",0));legend.setTextSize(10);legend.setGravity(android.view.Gravity.CENTER);settingsPanel.addView(legend);legend.setPadding(0,12,0,12);
         albaStatus.post(new Runnable(){
             public void run(){
                 if(isFinishing()||isDestroyed())return;if(brain.voice instanceof AlbaSophieVoice){
                     AlbaSophieVoice v=(AlbaSophieVoice)brain.voice;boolean installed=new AlbaModelStore(MainActivity.this).installed();boolean played=installed&&v.status().equals("Alba playback completed");albaStatus.setText((installed?"✓ Alba files installed":"○ Alba not installed")+" — "+(played?"✓ Voice playback verified":v.status()));albaStatus.setTextColor(played?0xFF55CC77:installed?0xFFFFCC66:0xFFBBBBBB);}
                 String modelPath=getPreferences(0).getString("brainPath","");boolean brainInstalled=!modelPath.isEmpty()&&new java.io.File(modelPath).isFile();boolean speechInstalled=new java.io.File(getFilesDir(),"vosk-en/am/final.mdl").isFile()&&new java.io.File(getFilesDir(),"vosk-en/conf/model.conf").isFile();brainReady.setText(brainInstalled?"✓ Offline brain file installed":"○ Offline brain not installed");brainReady.setTextColor(brainInstalled?0xFF55CC77:0xFFBBBBBB);voskReady.setText(speechInstalled?"✓ Vosk speech files installed":"○ Vosk speech not installed");voskReady.setTextColor(speechInstalled?0xFF55CC77:0xFFBBBBBB);boolean[] installed={brainInstalled,!brain.groqKey.isEmpty(),new AlbaModelStore(MainActivity.this).installed(),speechInstalled,true};
-                for(int k=0;k<5;k++){int color=installed[k]?0xFF55CC77:0xFFBBBBBB;badges[k].setText(k==4?"Available":k==1?(installed[k]?"Configured":"Not configured"):(installed[k]?"Installed":"Not installed"));badges[k].setTextColor(k==4?0xFFBBBBBB:color);android.graphics.drawable.GradientDrawable pill=new android.graphics.drawable.GradientDrawable();pill.setColor(0xFF101B2D);pill.setCornerRadius(12*getResources().getDisplayMetrics().density);pill.setStroke(1,k==4?0xFFBBBBBB:color);badges[k].setBackground(pill);compact[k].setEnabled(actions[k].isEnabled());}albaStatus.postDelayed(this,1000);}
+                for(int k=0;k<5;k++){int color=installed[k]?0xFF55CC77:0xFFBBBBBB;badges[k].setText(k==4?"Available":k==1?(installed[k]?"Configured":"Not configured"):(installed[k]?"Installed":"Not installed"));String operation=brain.status.getText().toString();String state=null;if(k==0){if(operation.startsWith("Importing brain"))state="Installing";else if(operation.startsWith("Import failed"))state="Error";}if(k==3){if(operation.startsWith("Installing English speech"))state="Installing";else if(operation.startsWith("Speech import failed"))state="Error";}if(state!=null){color=state.equals("Error")?0xFFFF6666:0xFFFFCC66;badges[k].setText(state);}badges[k].setTextColor(k==4?0xFFBBBBBB:color);android.graphics.drawable.GradientDrawable pill=new android.graphics.drawable.GradientDrawable();pill.setColor(0xFF101B2D);pill.setCornerRadius(12*getResources().getDisplayMetrics().density);pill.setStroke(1,k==4?0xFFBBBBBB:color);badges[k].setBackground(pill);compact[k].setEnabled(actions[k].isEnabled());}albaStatus.postDelayed(this,1000);}
         }
         );
         TextView transcript=new TextView(this);
