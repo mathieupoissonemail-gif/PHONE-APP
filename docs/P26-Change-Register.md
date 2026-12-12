@@ -16,3 +16,6 @@ Living register: update after every decision, implementation and PRIME checkpoin
 | P26-10 | Extract existing brain artwork from Sophie title image for Android launcher icon; set launcher display name to Sophie; preserve application ID and signing; verify adaptive icon and launcher rendering | User confirmed design; artwork extraction and implementation pending |
 
 Preserve essential functionality, memory, settings, installed models, signing, updater and previous builds. No application code changed yet. No new quarantine entries yet. Artwork concept is not a packaged asset.
+
+## Launcher artwork approval
+User approved second generated preview (blue brain, Sophie below). Exact preview saved in ChatGPT Library as /Sophie-V26-Launcher-Approved.png, file_0000000039d081fa82e1d9b1ba053140. GitHub binary upload and launcher resource integration pending. Use approved artwork, not a regenerated concept. P26 source dependency and parity audit still pending before R26.
