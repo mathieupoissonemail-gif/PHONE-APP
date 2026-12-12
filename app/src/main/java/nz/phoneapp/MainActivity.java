@@ -305,7 +305,7 @@ public class MainActivity extends Activity {
  java.io.ByteArrayOutputStream bytes=new java.io.ByteArrayOutputStream();
  try(java.io.InputStream in=conn.getInputStream()){byte[] b=new byte[8192];int n;while((n=in.read(b))!=-1){if(bytes.size()+n>4*1024*1024)throw new java.io.IOException("Artwork too large");bytes.write(b,0,n);}}finally{conn.disconnect();}
  byte[] archive=bytes.toByteArray();StringBuilder hash=new StringBuilder();for(byte b:java.security.MessageDigest.getInstance("SHA-256").digest(archive))hash.append(String.format(java.util.Locale.ROOT,"%02x",b&255));
- if(!hash.toString().equals("1fe37e588fec60a6dedce090adf7819f7d677e3816bb9dfe07cff4161778c16d"))throw new java.io.IOException("Artwork checksum mismatch");
+ if(!hash.toString().equals("8da9944c6c786332b1d70e4a430844d751ac80d5ec1e44ccb480eb4ddf684bf2"))throw new java.io.IOException("Artwork checksum mismatch");
  temp=java.nio.file.Files.createTempDirectory(getFilesDir().toPath(),"artwork-staging-").toFile();
  java.util.Set<String> seen=new java.util.HashSet<>();long total=0;
  try(java.util.zip.ZipInputStream zip=new java.util.zip.ZipInputStream(new java.io.ByteArrayInputStream(archive))){java.util.zip.ZipEntry e;byte[] b=new byte[8192];while((e=zip.getNextEntry())!=null){String n=e.getName();if(!expected.contains(n)||e.isDirectory()||!seen.add(n))throw new java.io.IOException("Invalid artwork entry");try(java.io.FileOutputStream out=new java.io.FileOutputStream(new java.io.File(temp,n))){int k;while((k=zip.read(b))!=-1){total+=k;if(total>4L*1024*1024)throw new java.io.IOException("Artwork too large");out.write(b,0,k);}}}}
