@@ -22,3 +22,9 @@ User approved second generated preview (blue brain, Sophie below). Exact preview
 
 ## P26 audit checkpoint
 Verified History tab is development history only; preserve home conversation transcript and updater. Theme controls are not all functionally redundant: retain refresh, direct URL, local ZIP, previous/original restore through compact access; shared button locks must be decoupled. Clear Brain currently means clear saved conversations, not delete AI model; retain confirmation. Identified status/portrait/slideshow polling, UI decoding and unbounded gallery ZIP cache. No source changes. Remaining: complete per-class audit, authoritative four-document reconciliation and immutable P26 checkpoint; approved artwork GitHub upload pending.
+
+## R26 implementation log
+- Base version 1.0.26 / 38 set.
+- P26-01: legacy settings artwork retry/status hidden; gallery remains accessible. Verify recovery parity before deleting controller.
+- P26-07: startup scene preference now saved only after successful decode. Other performance work pending.
+- No build or device verification claimed.
