@@ -291,7 +291,7 @@ public class MainActivity extends Activity {
   applyAccents(root);brain.userCaption.setTextColor(ICE_BLUE);brain.answer.setTextColor(0xFFE2B4FF);
   setContentView(root);if(savedState==null)showThemeStartup();
  }
- private java.io.InputStream openArtwork(String name)throws java.io.IOException{String key=name.equals("sophie-title.jpg")?"title":name.equals("sophie-v15-portrait.jpg")?"avatar.calm":name.startsWith("sophie-face-")?"avatar."+name.substring(12,name.length()-4):name.startsWith("sophie-scene-")?"background."+name.substring(13,name.length()-4):name;java.io.File themed=new ThemeStore(this).asset(key);if(themed!=null)return new java.io.FileInputStream(themed);return getAssets().open(name);}
+ private java.io.InputStream openArtwork(String name)throws java.io.IOException{String key=name.equals("sophie-title.jpg")?"title":name.equals("sophie-v15-portrait.jpg")?"avatar.calm":name.startsWith("sophie-face-")?"avatar."+name.substring(12,name.length()-4):name.startsWith("sophie-scene-")?"background."+name.substring(13,name.length()-4):name;java.io.File themed=new ThemeStore(this).asset(key);if(themed!=null)return new java.io.FileInputStream(themed);return getAssets().open(name.equals("sophie-title.jpg")?"sophie-title-r22.jpg":name);}
  private void downloadArtwork(TextView status,Button button,Runnable reload){
  button.setEnabled(false);status.setText("Downloading artwork...");
  new Thread(()->{java.io.File temp=null;try{
