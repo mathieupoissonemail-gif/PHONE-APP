@@ -101,11 +101,11 @@ final class DevelopmentUpdates {
                 String[] parts=tag.split("-");
                 JSONObject run;
                 try{run=new JSONObject(new String(read(API+"actions/runs/"+parts[2]+"/attempts/"+parts[3],65536),"UTF-8"));}catch(Exception e){continue;}
-                if(!"completed".equals(run.optString("status"))||!"success".equals(run.optString("conclusion"))||!m.optString("commit").equals(run.optString("head_sha"))||!m.optString("ref").equals("refs/heads/"+run.optString("head_branch"))||!run.optString("path").startsWith(".github/workflows/step-1-1-build.yml")||code<100000)continue;
+                if(!"completed".equals(run.optString("status"))||!"success".equals(run.optString("conclusion"))||!m.optString("commit").equals(run.optString("head_sha"))||!m.optString("ref").equals("refs/heads/"+run.optString("head_branch"))||!".github/workflows/step-1-1-build.yml".equals(run.optString("path"))||code!=100000L+run.optLong("run_number",-1)*100L+run.optInt("run_attempt",-1)||run.optInt("run_attempt",-1)!=Integer.parseInt(parts[3]))continue;
                 if(!("sha256:"+m.optString("sha256")).equals(apk.optString("digest")))continue;
                 if(best==null||code>best.optInt("versionCode"))best=m;
             }
-            JSONObject found=best;ui(()->{if(!enabled())return;candidate=found;status.setText(found==null?"No newer verified development build found":"Development "+found.optString("versionName")+" (build "+found.optInt("versionCode")+")\nCommit: "+found.optString("commit")+"\nBuilt: "+found.optString("builtAt")+"\nSigned candidate");install.setEnabled(found!=null);});
+            JSONObject found=best;ui(()->{if(!enabled()||!status.isAttachedToWindow())return;candidate=found;status.setText(found==null?"No newer verified development build found":"Development "+found.optString("versionName")+" (build "+found.optInt("versionCode")+")\nCommit: "+found.optString("commit")+"\nBuilt: "+found.optString("builtAt")+"\nSigned candidate");install.setEnabled(found!=null);});
         }catch(Exception e){ui(()->status.setText("Development check failed: "+e.getMessage()));}finally{BUSY.set(false);ui(()->check.setEnabled(enabled()));}}).start();
     }
     private void download(JSONObject m){
