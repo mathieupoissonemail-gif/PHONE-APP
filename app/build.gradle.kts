@@ -37,7 +37,7 @@ val fetchSherpaRuntime = tasks.register("fetchSherpaRuntime") {
   Files.move(temp.toPath(), target.toPath(), StandardCopyOption.REPLACE_EXISTING)
  }
 }
-dependencies { implementation(files(sherpaAar).builtBy(fetchSherpaRuntime)) }
+dependencies { implementation(files(sherpaAar).builtBy(fetchSherpaRuntime)); implementation("org.jetbrains.kotlin:kotlin-stdlib:2.1.20") }
 tasks.named("preBuild") { dependsOn(fetchSherpaRuntime) }
 
 
