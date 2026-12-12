@@ -457,6 +457,7 @@ public class MainActivity extends Activity {
         }
         );
         screen.addView(update);
+        new DevelopmentUpdates(this).attach(screen);
         TextView artStatus=new TextView(this);
         screen.addView(artStatus);
         Button retryArt=new Button(this);
