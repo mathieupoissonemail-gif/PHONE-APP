@@ -1,0 +1,33 @@
+name: Inspect GitHub theme packages
+on:
+  push:
+    branches: [project-docs]
+    paths: [.github/workflows/verify-theme-packages.yml]
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Read pinned artwork archives
+        run: |
+          set -euo pipefail
+          base=https://raw.githubusercontent.com/mathieupoissonemail-gif/PHONE-APP/cbb47a928ac3a0a1dd3e44cc8511e4deb06860b9/themes
+          curl -fLsS "$base/Standard-Theme.zip" -o standard.zip
+          curl -fLsS "$base/Neon-Theme.zip" -o neon.zip
+          echo '070d60e39e91102ee797bc030177178552617b9ddc66a80125d731b27f6d4214  standard.zip' | sha256sum -c -
+          echo '8305317337f5728df1523b63b5306cd355d1311dfa180ca9bc4d1bcf6e18681e  neon.zip' | sha256sum -c -
+          for f in standard.zip neon.zip; do
+            unzip -tq "$f"
+            unzip -Z1 "$f"
+            unzip -p "$f" manifest.json | jq .
+          done
+          mkdir -p reports
+          unzip -Z1 standard.zip > reports/standard-entries.txt
+          unzip -Z1 neon.zip > reports/neon-entries.txt
+          unzip -p standard.zip manifest.json > reports/standard-manifest.json
+          unzip -p neon.zip manifest.json > reports/neon-manifest.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: theme-inspection
+          path: reports
