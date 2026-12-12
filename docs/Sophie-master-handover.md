@@ -212,3 +212,6 @@ Run 48974303216 logs confirm Standard 8 backgrounds, 12 expressions, portrait an
 
 ### I24 scope correction — update system only
 User directs single objective development updates. Full artwork migration preserved on deferred-v24-artwork-migration at ab49d7ee; runtime artwork changes restored on V24 (344cc91, 3c9bcab). Keep build-only GitHub artwork dependency migration to avoid legacy external build dependency; revisit runtime migration in future cycle. Update audit corrections 44116ea and b5964f1 guard outstanding Android installer sessions; bounded release pagination (3 pages) and skip superseded candidates added. Remaining readback, rate-limit handling, version ordering and retention audit. I24 estimated 65%, M not started.
+
+### I24 discovery audit
+Readback confirmed exact workflow path, attempt/code formula, digest, package identity, signer, higher version and outstanding session guard in development path. Added automatic check cooldown (60 seconds), maximum 15 workflow checks per discovery and incomplete-result message; manual check remains available. Need verify stable guard/readback and new code; bounded search is recent 90 releases, not exhaustive. I24 estimated 75%. User prefers active-stage progress only.
