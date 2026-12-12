@@ -13,7 +13,7 @@ final class AlbaSophieVoice implements SophieVoice {
  private volatile boolean closed, failed;
  private volatile String status="Alba not yet tested";
  String status(){return status;}
- void reloadAndSample(){stop();worker.execute(()->{if(closed)return;if(engine!=null){engine.close();engine=null;}failed=false;status="Testing Alba";enqueue("Hello, I am Sophie. This is my offline voice.",null,null);});}
+ void reloadVoice(){stop();worker.execute(()->{if(closed)return;if(engine!=null){engine.close();engine=null;}failed=false;try{engine=new AlbaEngine(context);status="Alba initialized; awaiting speech";}catch(Exception|LinkageError e){failed=true;status="Alba initialization failed: "+e.getClass().getSimpleName()+"; Android fallback";android.util.Log.e("SophieAlba",status,e);}});}
  private volatile float level;
  private volatile AudioTrack track;
  private AlbaEngine engine;
@@ -40,11 +40,11 @@ final class AlbaSophieVoice implements SophieVoice {
     if(samples==null||samples.length==0||rate<=0)throw new IllegalStateException("Empty Alba audio");
     int buffer=AudioTrack.getMinBufferSize(rate,AudioFormat.CHANNEL_OUT_MONO,AudioFormat.ENCODING_PCM_16BIT);
     if(buffer<=0)throw new IllegalStateException("Invalid audio buffer");
-    AudioTrack local=new AudioTrack(AudioManager.STREAM_MUSIC,rate,AudioFormat.CHANNEL_OUT_MONO,AudioFormat.ENCODING_PCM_16BIT,buffer,AudioTrack.MODE_STREAM);
+    AudioTrack local=new AudioTrack.Builder().setAudioAttributes(new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_VOICE_COMMUNICATION).setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build()).setAudioFormat(new AudioFormat.Builder().setSampleRate(rate).setChannelMask(AudioFormat.CHANNEL_OUT_MONO).setEncoding(AudioFormat.ENCODING_PCM_16BIT).build()).setBufferSizeInBytes(buffer).setTransferMode(AudioTrack.MODE_STREAM).build();
     try{
      track=local;if(epoch.get()!=token||closed)return;
      if(local.getState()!=AudioTrack.STATE_INITIALIZED)throw new IllegalStateException("AudioTrack initialization failed");
-     local.play();began=true;if(started!=null)started.run();
+     local.play();status="Alba speaking";began=true;if(started!=null)started.run();
      short[] pcm=new short[512];int pos=0;
      while(pos<samples.length&&epoch.get()==token&&!closed){
       int n=Math.min(pcm.length,samples.length-pos);double sum=0;
