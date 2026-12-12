@@ -99,3 +99,27 @@ val fetchR22Branding = tasks.register("fetchR22Branding") {
 }
 android.sourceSets.getByName("main").assets.srcDir(brandingAssets)
 tasks.named("preBuild") { dependsOn(fetchR22Branding) }
+
+ // R26: generate launcher resource from checksum-pinned approved artwork.
+val launcherRes = layout.buildDirectory.dir("generated/r26-launcher")
+val generateLauncher = tasks.register("generateR26Launcher") {
+ val source = rootProject.file("artwork/launcher/Sophie-V26-Launcher-Approved.png")
+ inputs.file(source)
+ outputs.dir(launcherRes)
+ doLast {
+  require(MessageDigest.getInstance("SHA-256").digest(source.readBytes()).joinToString("") { "%02x".format(it.toInt() and 255) } == "296bbe6ca6450a7b11be378cde3fc878c62377a86c9a5c5a1d27f6674465fee7")
+  val image = javax.imageio.ImageIO.read(source)
+  val side = minOf(image.width, image.height)
+  val crop = image.getSubimage((image.width-side)/2, 0, side, side)
+  val output = java.awt.image.BufferedImage(192,192,java.awt.image.BufferedImage.TYPE_INT_ARGB)
+  val graphics = output.createGraphics()
+  graphics.setRenderingHint(java.awt.RenderingHints.KEY_INTERPOLATION,java.awt.RenderingHints.VALUE_INTERPOLATION_BICUBIC)
+  graphics.drawImage(crop,0,0,192,192,null)
+  graphics.dispose()
+  val target = File(launcherRes.get().asFile,"drawable-nodpi/sophie_launcher.png")
+  target.parentFile.mkdirs()
+  javax.imageio.ImageIO.write(output,"png",target)
+ }
+}
+android.sourceSets.getByName("main").res.srcDir(launcherRes)
+tasks.named("preBuild") { dependsOn(generateLauncher) }
