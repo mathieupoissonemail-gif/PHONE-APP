@@ -1,0 +1,15 @@
+# V26 change register
+
+Living register: update after every decision, implementation and PRIME checkpoint; reconcile with Checklist-App, Checklist-Code, Version-Register and master handover. Baseline V25 eae3f27f; latest test build accepted by user, exact device code unverified.
+
+| ID | Change | Status / acceptance |
+|---|---|---|
+| P26-01 | Remove redundant Settings theme download button; retain gallery download, preview, install and switching | User requested; verify parity before implementation |
+| P26-02 | Replace oversized AI Brain, Voice and Language buttons with three compact icons at top, labels underneath showing installation/readiness; tap opens existing controls | User approved concept; not implemented |
+| P26-03 | Fourth Clear Brain icon alongside other three; confirmation before destructive action; verify existing clear semantics and data scope | User requested; not implemented |
+| P26-04 | Theme artwork: icon_brain.png, icon_voice.png, icon_language.png, icon_clear_brain.png in existing GitHub theme packages; built-in offline fallback; dynamic status colors | Proposed approach accepted for tracking; assets not uploaded |
+| P26-05 | Reduce title-to-main-picture gap carried from V25 | Pending |
+| P26-06 | Mandatory Code and Quarantine Indexes | Initial files committed; source dependency audit pending |
+| P26-07 | Performance audit: hidden slideshow polling, UI-thread decoding, failed decode selection persistence, cache growth, background work | Pending measurement and inspection |
+
+Preserve essential functionality, memory, settings, installed models, signing, updater and previous builds. No application code changed yet. No new quarantine entries yet. Artwork concept is not a packaged asset.
