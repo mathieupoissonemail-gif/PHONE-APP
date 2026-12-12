@@ -269,3 +269,6 @@ User reports background rotation and correct Sophie avatar after visiting Themes
 
 
 R25 device correction: avatar moved outside conversation, immediately above left edge, visibility follows conversation open/close; animation unchanged. Source commit 5e8906dbfbf161d3e06fd661ff7b2b5988435c00; device layout retest pending. Unwanted nighttime banner identified visually; bundled fallback filename suspected sophie-cyberpunk-banner.jpg, exact ZIP membership not verified. Preserve original archive; removal pending.
+
+
+R25: removed obsolete bundled sophie-cyberpunk-banner.jpg and its MainActivity fallback reference; deletion commit 855d8811b95a5a2aa8803f8a26183eb99ca6c1f4. Prior commits preserve original. Binary visual match and Standard ZIP membership not independently verified; installed theme untouched. Verify missing-theme presentation and absence of unwanted image on device; no stable promotion.
