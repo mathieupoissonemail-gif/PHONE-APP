@@ -25,3 +25,7 @@ Existing Q23-001 README confirms legacy memory unused at a9bc973, Brain uses Con
 
 - Q26-002: five theme controls moved into collapsed tools panel, not deleted; unique recovery/import actions retained.
 - Q26-003: original large action buttons hidden, handlers retained; compact row delegates to original actions. Restore visibility and remove compact row to revert. Device tests pending.
+
+
+## R26 History quarantine completed
+DevelopmentHistory.java and development-history.md archived verbatim at quarantine/v26/DevelopmentHistory.java.txt and quarantine/v26/development-history.md; readback matched before active copies removed (fe636b97, 20423b6c). Remaining 27 Java/XML/C++ source files scanned: no references to either retired component. ConversationMemory and DevelopmentUpdates unchanged. Restore files to original paths and V25 navigation/populate wiring from eae3f27f if approved; build and test home memory and updater during M26. No device verification yet.
