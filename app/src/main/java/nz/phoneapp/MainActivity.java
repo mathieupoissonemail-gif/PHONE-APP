@@ -387,19 +387,22 @@ public class MainActivity extends Activity {
             status.setText("Checking GitHub...");
             progress.setVisibility(android.view.View.VISIBLE);progress.setIndeterminate(true);
             new Thread(() -> {
+                java.io.File apk = null;
                 try {
                     java.net.HttpURLConnection c = (java.net.HttpURLConnection)new java.net.URL("https://api.github.com/repos/mathieupoissonemail-gif/PHONE-APP/releases/latest").openConnection();
                     c.setConnectTimeout(15000); c.setReadTimeout(15000);
                     c.setRequestProperty("Accept", "application/vnd.github+json");
                     String json;
                     try (java.io.InputStream in = c.getInputStream(); java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream()) {
-                        byte[] b = new byte[8192]; int n; while ((n=in.read(b))!=-1) out.write(b,0,n);
+                        byte[] b = new byte[8192]; int n; while ((n=in.read(b))!=-1) { if(out.size()+n>1024*1024)throw new java.io.IOException("Release metadata too large");out.write(b,0,n); }
                         json=out.toString("UTF-8");
                     }
                     finally {
                         c.disconnect(); }
                     org.json.JSONObject release = new org.json.JSONObject(json);
-                    int next = Integer.parseInt(release.getString("tag_name").replace("build-", ""));
+                    String tag=release.getString("tag_name");
+                    if(!tag.matches("build-[0-9]+")||release.optBoolean("draft")||release.optBoolean("prerelease"))throw new java.io.IOException("Invalid stable release");
+                    int next = Integer.parseInt(tag.substring(6));
                     int current = getPackageManager().getPackageInfo(getPackageName(),0).versionCode;
                     if (next <= current) {
                         runOnUiThread(() -> {
@@ -411,7 +414,7 @@ public class MainActivity extends Activity {
                         org.json.JSONObject a=assets.getJSONObject(i);if(a.getString("name").equals("phone-app.apk")) url=a.getString("browser_download_url");}
                     if(url==null || !url.startsWith("https://github.com/mathieupoissonemail-gif/PHONE-APP/releases/download/")) throw new java.io.IOException("Update asset unavailable");
                     runOnUiThread(() -> status.setText("Downloading update..."));
-                    java.io.File apk = new java.io.File(getCacheDir(),"update.apk");
+                    apk = java.io.File.createTempFile("stable-",".apk",getCacheDir());
                     java.net.HttpURLConnection d=(java.net.HttpURLConnection)new java.net.URL(url).openConnection();
                     d.setConnectTimeout(15000);d.setReadTimeout(30000);
                     try(java.io.InputStream in=d.getInputStream();java.io.FileOutputStream out=new java.io.FileOutputStream(apk)){
@@ -453,7 +456,7 @@ public class MainActivity extends Activity {
                     runOnUiThread(() -> {
                         status.setText("Update failed: "+e.getMessage());progress.setVisibility(android.view.View.GONE);update.setEnabled(true);}
                     );}
-                finally { DevelopmentUpdates.BUSY.set(false); }
+                finally { if(apk!=null)apk.delete(); DevelopmentUpdates.BUSY.set(false); }
             }
             ).start();
         }
