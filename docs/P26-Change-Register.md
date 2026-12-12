@@ -28,3 +28,6 @@ Verified History tab is development history only; preserve home conversation tra
 - P26-01: legacy settings artwork retry/status hidden; gallery remains accessible. Verify recovery parity before deleting controller.
 - P26-07: startup scene preference now saved only after successful decode. Other performance work pending.
 - No build or device verification claimed.
+
+- P26-08: History navigation removed; home memory retained; class quarantine pending.
+- P26-09: five theme controls collapsed into Theme tools panel, preserving refresh, direct URL, ZIP import, previous and original restore and existing operation locks. Device validation pending.
