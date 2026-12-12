@@ -732,7 +732,14 @@ public class MainActivity extends Activity {
             java.util.Collections.sort(scenes);
             sceneIndex[0]=0;nextScene[0]=0;
             if(!scenes.isEmpty()){
-                try(java.io.InputStream in=artworkController.openArtwork(scenes.get(0))){
+                android.content.SharedPreferences scenePrefs=getSharedPreferences("theme_scene_start",MODE_PRIVATE);
+                String previousStart=scenePrefs.getString("last_start","");
+                java.util.List<String> starts=new java.util.ArrayList<>(scenes);
+                if(starts.size()>1)starts.remove(previousStart);
+                String selected=starts.get(new java.util.Random().nextInt(starts.size()));
+                sceneIndex[0]=scenes.indexOf(selected);
+                scenePrefs.edit().putString("last_start",selected).apply();
+                try(java.io.InputStream in=artworkController.openArtwork(selected)){
                     android.graphics.drawable.Drawable first=android.graphics.drawable.Drawable.createFromStream(in,null);
                     if(first!=null)artwork.setImageDrawable(first);
                 }catch(java.io.IOException ignored){}
