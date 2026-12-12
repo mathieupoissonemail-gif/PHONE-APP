@@ -502,13 +502,17 @@ public class MainActivity extends Activity {
         );
         android.widget.ImageView artwork=new android.widget.ImageView(this);
         artwork.setScaleType(android.widget.ImageView.ScaleType.FIT_CENTER);
+        artwork.setPadding(0,0,0,0);
         try(java.io.InputStream image=artworkController.openArtwork("sophie-scene-1.jpg")){
             artwork.setImageDrawable(android.graphics.drawable.Drawable.createFromStream(image,null));
         }
         catch(java.io.IOException e){
             artwork.setContentDescription("Install Standard theme to display backgrounds");
         }
-        home.addView(artwork,new LinearLayout.LayoutParams(-1,0,1.4f));
+        LinearLayout.LayoutParams sceneLayout=new LinearLayout.LayoutParams(-1,0,1.4f);
+        sceneLayout.gravity=android.view.Gravity.TOP;
+        home.addView(artwork,sceneLayout);
+        artwork.setScaleType(android.widget.ImageView.ScaleType.FIT_START);
         LinearLayout information=new LinearLayout(this);
         information.setOrientation(1);
         information.setPadding(4,4,4,4);
