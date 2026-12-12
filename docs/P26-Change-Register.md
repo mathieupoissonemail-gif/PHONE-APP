@@ -11,5 +11,6 @@ Living register: update after every decision, implementation and PRIME checkpoin
 | P26-05 | Reduce title-to-main-picture gap carried from V25 | Pending |
 | P26-06 | Mandatory Code and Quarantine Indexes | Initial files committed; source dependency audit pending |
 | P26-07 | Performance audit: hidden slideshow polling, UI-thread decoding, failed decode selection persistence, cache growth, background work | Pending measurement and inspection |
+| P26-08 | Quarantine History tab UI and obsolete tab-specific code; audit unique controls and relocate essential functions; preserve conversation memory, data and development history/updater dependencies | User requested; source audit and restoration plan pending |
 
 Preserve essential functionality, memory, settings, installed models, signing, updater and previous builds. No application code changed yet. No new quarantine entries yet. Artwork concept is not a packaged asset.
