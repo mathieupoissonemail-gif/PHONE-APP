@@ -266,3 +266,6 @@ R25-PERF-03 (open): failed background decode may retain prior artwork; persisted
 
 ### V25 device retest — theme artwork recovered
 User reports background rotation and correct Sophie avatar after visiting Themes; screenshot confirms desert scene and approved-style avatar. Missing/ inactive theme fallback is consistent with earlier symptoms, but exact initial cause and restart persistence remain unverified. Do not replace working artwork loader without evidence. Avatar placement, text clipping, button proportions, spacing and unwanted nighttime fallback remain open. Next R25 correction: avatar placement and conversation layout.
+
+
+R25 device correction: avatar moved outside conversation, immediately above left edge, visibility follows conversation open/close; animation unchanged. Source commit 5e8906dbfbf161d3e06fd661ff7b2b5988435c00; device layout retest pending. Unwanted nighttime banner identified visually; bundled fallback filename suspected sophie-cyberpunk-banner.jpg, exact ZIP membership not verified. Preserve original archive; removal pending.
