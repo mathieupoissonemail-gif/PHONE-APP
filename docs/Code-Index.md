@@ -62,3 +62,11 @@ Name references only; not proof of runtime reachability.
 - DevelopmentHistory: no internal class names detected; 42 lines.
 - DevelopmentUpdates: MainActivity; 154 lines.
 - DiagnosticsController: Brain; 38 lines.
+
+## Static reference audit batch 3
+- MainActivity: AlbaImportController, AlbaModelStore, AlbaSophieVoice, ArtworkController, AvatarExpression, Brain, ChatGlyph, DevelopmentHistory, DevelopmentUpdates, DiagnosticsController, NeonTab, ThemeDownloadController, ThemeGallery, ThemePresentation, ThemePreviewController, ThemeStore, ThemeStyling, WaveformView; 797 lines.
+- NeonTab: MainActivity; 84 lines.
+- SophieVoice: no internal class names detected; 150 lines.
+- ThemeDownloadController: ThemeStore; 103 lines.
+- ThemeGallery: ThemeStore; 108 lines.
+- ThemePresentation: ThemeStore; 76 lines.
