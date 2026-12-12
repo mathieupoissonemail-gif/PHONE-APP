@@ -9,6 +9,7 @@ import android.widget.TextView;
 /** Coordinates the main screen, app lifecycle, and feature modules. */
 public class MainActivity extends Activity {
  private Brain brain;
+ private final ThemePreviewController themePreviewController = new ThemePreviewController(this);
  private final AlbaImportController albaImportController = new AlbaImportController(this);
  private final ThemePresentation themePresentation = new ThemePresentation(this);
  private final DiagnosticsController diagnosticsController = new DiagnosticsController(this);
@@ -43,57 +44,11 @@ public class MainActivity extends Activity {
    final String status=message;final boolean installed=success;runOnUiThread(()->{if(isFinishing()||isDestroyed())return;onlineThemeButton.setEnabled(true);importThemeButton.setEnabled(true);onlineThemeButton.setEnabled(true);themeStatusView.setText(status);refreshThemeName();if(installed){refreshThemeArtwork.run();applyThemeVisuals();themePresentation.playThemeSound();}});},"theme-download").start();
   }).show();
  }
- private android.widget.ImageView neonPreview;
- private boolean previewLoading;
- private void refreshNeonPreview(){
-  if(neonPreview==null||previewLoading)return;
-  previewLoading=true;
-  new Thread(()->{
-   java.io.File cached=new java.io.File(getFilesDir(),"gallery-neon-preview"),tmp=null;
-   java.net.HttpURLConnection conn=null;
-   try{
-    conn=(java.net.HttpURLConnection)new java.net.URL("https://drive.google.com/uc?export=download&id=1xF4C1HJcLNXu6QzObVgVcho5gh4ifyBv").openConnection();
-    conn.setConnectTimeout(10000);conn.setReadTimeout(15000);
-    if(conn.getResponseCode()!=200)throw new java.io.IOException("Preview unavailable");
-    tmp=java.io.File.createTempFile("neon-preview-", ".png",getFilesDir());
-    try(java.io.InputStream in=conn.getInputStream();java.io.OutputStream out=new java.io.FileOutputStream(tmp)){
-     byte[] b=new byte[8192];int n;long size=0;while((n=in.read(b))!=-1){if((size+=n)>2L*1024*1024)throw new java.io.IOException("Preview too large");out.write(b,0,n);}
-    }
-    android.graphics.BitmapFactory.Options bounds=new android.graphics.BitmapFactory.Options();bounds.inJustDecodeBounds=true;android.graphics.BitmapFactory.decodeFile(tmp.getPath(),bounds);
-    if(bounds.outWidth<1||bounds.outHeight<1||bounds.outWidth>2048||bounds.outHeight>2048)throw new java.io.IOException("Invalid preview");
-    java.nio.file.Files.move(tmp.toPath(),cached.toPath(),java.nio.file.StandardCopyOption.REPLACE_EXISTING,java.nio.file.StandardCopyOption.ATOMIC_MOVE);
-   }catch(Exception ignored){}finally{if(conn!=null)conn.disconnect();if(tmp!=null)tmp.delete();}
-   runOnUiThread(()->{previewLoading=false;if(isFinishing()||isDestroyed()||neonPreview==null)return;if(cached.isFile()){android.graphics.drawable.Drawable image=android.graphics.drawable.Drawable.createFromPath(cached.getPath());if(image!=null)neonPreview.setImageDrawable(image);}});
-  },"neon-preview").start();
- }
- private android.widget.ImageView classicPreview;
- private boolean classicPreviewLoading;
- private void refreshClassicPreview(){
-  if(classicPreview==null||classicPreviewLoading)return;
-  classicPreviewLoading=true;
-  new Thread(()->{
-   java.io.File cached=new java.io.File(getFilesDir(),"gallery-classic-preview"),tmp=null;
-   java.net.HttpURLConnection conn=null;
-   try{
-    conn=(java.net.HttpURLConnection)new java.net.URL("https://drive.google.com/uc?export=download&id=1_DzGInnB56QwbzxQ3G1ATnXnBkTL6LBY").openConnection();
-    conn.setConnectTimeout(10000);conn.setReadTimeout(15000);
-    if(conn.getResponseCode()!=200)throw new java.io.IOException("Preview unavailable");
-    tmp=java.io.File.createTempFile("classic-preview-", ".png",getFilesDir());
-    try(java.io.InputStream in=conn.getInputStream();java.io.OutputStream out=new java.io.FileOutputStream(tmp)){
-     byte[] b=new byte[8192];int n;long size=0;while((n=in.read(b))!=-1){if((size+=n)>2L*1024*1024)throw new java.io.IOException("Preview too large");out.write(b,0,n);}
-    }
-    android.graphics.BitmapFactory.Options bounds=new android.graphics.BitmapFactory.Options();bounds.inJustDecodeBounds=true;android.graphics.BitmapFactory.decodeFile(tmp.getPath(),bounds);
-    if(bounds.outWidth<1||bounds.outHeight<1||bounds.outWidth>2048||bounds.outHeight>4096)throw new java.io.IOException("Invalid preview");
-    java.nio.file.Files.move(tmp.toPath(),cached.toPath(),java.nio.file.StandardCopyOption.REPLACE_EXISTING,java.nio.file.StandardCopyOption.ATOMIC_MOVE);
-   }catch(Exception ignored){}finally{if(conn!=null)conn.disconnect();if(tmp!=null)tmp.delete();}
-   runOnUiThread(()->{classicPreviewLoading=false;if(isFinishing()||isDestroyed()||classicPreview==null)return;if(cached.isFile()){android.graphics.drawable.Drawable image=android.graphics.drawable.Drawable.createFromPath(cached.getPath());if(image!=null)classicPreview.setImageDrawable(image);}});
-  },"classic-preview").start();
- }
  private void addGalleryCard(LinearLayout parent,String name,boolean test){
   LinearLayout card=new LinearLayout(this);card.setOrientation(1);int pad=(int)(12*getResources().getDisplayMetrics().density);card.setPadding(pad,pad,pad,pad);
   android.widget.ImageView preview=new android.widget.ImageView(this);preview.setScaleType(android.widget.ImageView.ScaleType.FIT_CENTER);
   try{if(test){java.io.File f=new java.io.File(getFilesDir(),"gallery-neon-preview");if(f.isFile())preview.setImageDrawable(android.graphics.drawable.Drawable.createFromPath(f.getPath()));else try(java.io.InputStream in=getAssets().open("gallery-neon-preview.jpg")){preview.setImageDrawable(android.graphics.drawable.Drawable.createFromStream(in,null));}}else {java.io.File f=new java.io.File(getFilesDir(),"gallery-classic-preview");if(f.isFile())preview.setImageDrawable(android.graphics.drawable.Drawable.createFromPath(f.getPath()));else preview.setContentDescription("Classic preview downloads when online");}}catch(Exception ignored){}
-  if(test)neonPreview=preview;else classicPreview=preview;
+  if(test)themePreviewController.neonPreview=preview;else themePreviewController.classicPreview=preview;
   preview.setAdjustViewBounds(false); LinearLayout.LayoutParams previewParams=new LinearLayout.LayoutParams(-1,(int)(264*getResources().getDisplayMetrics().density+.5f));previewParams.gravity=android.view.Gravity.CENTER_HORIZONTAL;card.addView(preview,previewParams);TextView label=new TextView(this);label.setText(name);label.setTextSize(20);label.setGravity(android.view.Gravity.CENTER_HORIZONTAL);card.addView(label);
   TextView hint=new TextView(this);hint.setText(test?(new java.io.File(getFilesDir(),"gallery-neon-r22.zip").isFile()?"Tap to apply offline":"Tap to download and apply"):"Tap to restore original");hint.setGravity(android.view.Gravity.CENTER_HORIZONTAL);card.addView(hint);
   card.setBackgroundColor(0xFF102B45);card.setFocusable(true);card.setContentDescription(name+". "+hint.getText());card.setOnClickListener(v->{if(!onlineThemeButton.isEnabled()||!importThemeButton.isEnabled())return;if(test)applyGalleryV2();else try{new ThemeStore(this).reset();getSharedPreferences("theme_visuals",MODE_PRIVATE).edit().remove("waveStyle").apply();recreate();}catch(Exception e){themeStatusView.setText(e.getMessage());}});parent.addView(card,new LinearLayout.LayoutParams(-1,-2));
@@ -159,7 +114,7 @@ public class MainActivity extends Activity {
   android.view.View[] views={home,settingsScroll,historyScroll,diagnosticScroll,themeScroll};
   String[] names={"Home","Sophie","Conversations","Diagnostics","Themes"};
   String[] glyphs={"⌂","⚙","≡","◷","⌁"};
-  for(int i=0;i<views.length;i++){final int index=i; Button tab=new NeonTab(this,i<2?i:i+1);tab.setText("");tab.setContentDescription(names[i]);tab.setTooltipText(names[i]);tab.setAllCaps(false);tab.setTextSize(19);tab.setMinWidth(0);tab.setMinimumWidth(0);tab.setPadding(0,0,0,0);LinearLayout.LayoutParams tp=new LinearLayout.LayoutParams(0,(int)(54*getResources().getDisplayMetrics().density),1);tp.setMargins(5,5,5,5);tabs.addView(tab,tp);pages.addView(views[i],new android.widget.FrameLayout.LayoutParams(-1,-1));views[i].setVisibility(i==0?android.view.View.VISIBLE:android.view.View.GONE);tab.setSelected(i==0);tab.setOnClickListener(v->{for(int j=0;j<views.length;j++){views[j].setVisibility(j==index?android.view.View.VISIBLE:android.view.View.GONE);tabs.getChildAt(j).setSelected(j==index);}applyAccents(tabs);if(index==4){refreshNeonPreview();refreshClassicPreview();}});}
+  for(int i=0;i<views.length;i++){final int index=i; Button tab=new NeonTab(this,i<2?i:i+1);tab.setText("");tab.setContentDescription(names[i]);tab.setTooltipText(names[i]);tab.setAllCaps(false);tab.setTextSize(19);tab.setMinWidth(0);tab.setMinimumWidth(0);tab.setPadding(0,0,0,0);LinearLayout.LayoutParams tp=new LinearLayout.LayoutParams(0,(int)(54*getResources().getDisplayMetrics().density),1);tp.setMargins(5,5,5,5);tabs.addView(tab,tp);pages.addView(views[i],new android.widget.FrameLayout.LayoutParams(-1,-1));views[i].setVisibility(i==0?android.view.View.VISIBLE:android.view.View.GONE);tab.setSelected(i==0);tab.setOnClickListener(v->{for(int j=0;j<views.length;j++){views[j].setVisibility(j==index?android.view.View.VISIBLE:android.view.View.GONE);tabs.getChildAt(j).setSelected(j==index);}applyAccents(tabs);if(index==4){themePreviewController.refreshNeonPreview();themePreviewController.refreshClassicPreview();}});}
 
   screen.setOrientation(LinearLayout.VERTICAL);
   int inset=(int)(16*getResources().getDisplayMetrics().density);
