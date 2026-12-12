@@ -1,6 +1,6 @@
 # V23 audit checklist — open findings, not repair authorization
 
-Status: source inspection in progress; compilation and device tests pending. Preserve behavior until audit review. UNKNOWN means purpose or usage not established. Findings are hypotheses unless marked confirmed.
+Status: first-party source inspection complete; repair and verification pending. Preserve behavior until audit review. UNKNOWN means purpose or usage not established. Findings are hypotheses unless marked confirmed.
 
 | ID | Priority | Source | Finding / proposed action | Status |
 |---|---|---|---|---|
@@ -115,3 +115,18 @@ Reference for main-thread blocking assessment: https://developer.android.com/top
 Reviewed native/build purposes: brain.cpp JNI bridge and llama inference; CMakeLists pins llama.cpp b5046 and disables unused build targets; app Gradle sets V23/code34, ARM64, SDK/NDK and runtime/branding downloads; root Gradle pins AGP 8.7.3; settings configures repositories; gradle.properties limits build JVM/workers; manifest declares internet, mic, install permissions and receiver; four workflows cover signed build, secret diagnostic and historical compile checks.
 
 Coverage limitation: MainActivity tool output truncated part of updater; reopen exact range before marking complete. Remaining final checks: updater, complete reference scan for UNKNOWN items, assets/README/history and any previously partial Java reads. No repairs or builds performed.
+
+## Final source inspection and reference closure
+| ID | Priority | Source / function | Evidence and proposed action | Acceptance test |
+|---|---|---|---|---|
+| A49 | High | MainActivity.onCreate update listener | Release metadata read into unbounded ByteArrayOutputStream; tag parsed by replace rather than strict format. Bound metadata, validate build-N and expected asset size/digest when available; retain package/signature checks. | Malformed metadata, oversized response, wrong signature, valid update. |
+| A50 | Medium | MainActivity update listener / InstallReceiver | Fixed cache update.apk, no explicit deletion after failure or session copy, activity recreation may permit concurrent downloads. Extract lifecycle-safe UpdateController with unique staging, cancellation and cleanup. | Interrupted download, rotation, cancel install, retry, successful signed upgrade. |
+| A51 | Medium | README.md / assets/development-history.md | Historical checklists stop well before V23; preserve historical evidence and append current version/PRIME/audit status, distinguish build from device verification. | Bundled history and handover agree with actual commits and tests. |
+| A52 | Medium | MainActivity.reload / assets / ArtworkController.openArtwork | Repository contains fallback JPG and SVG but no bundled scene/face JPG set; build generates title only. Missing theme artwork falls back to banner or null. Verify Classic and Neon asset completeness and licensing before changing. | Clean offline installation and all theme/face/scene fallbacks. |
+| A53 | Low | Brain.openChat / MainActivity.chatTranscript | No external openChat caller found; legacy dialog would replace shared transcript reference and clear on dismiss. Quarantine unused dialog after checking intended UI. | Existing inline composer and transcript remain functional. |
+| A54 | Medium | Brain.loadGroq/saveGroq / AndroidManifest.xml | Keystore encryption is implemented; backup/restore can leave ciphertext without corresponding key. Handle invalid encrypted state explicitly and exclude credentials from backup. | Restore on another device, disable, replace key, no credential leakage. |
+
+Reference closure: scanned active Java sources for ChatBubble, anime_avatar, sophie-banner, artwork-v2, previewReply, previewText, acknowledgement(), openChat(). ChatBubble has no external reference; anime_avatar and SVG banner have no Java reference and no manifest reference. Treat as quarantine candidates, not proof of runtime nonuse. Artwork-v2 only appears in legacy downloader; button is active but reader does not use its output. Brain previewReply has no non-null producer in scanned source; acknowledgement and openChat have no callers. ChatGlyph is active. Cyberpunk JPG is active fallback; generated R22 title is active. Retain both. Unknown historical design rationale for fixed inference settings and old workflows is explicitly recorded in A41/A46. No additional code removed.
+
+## Audit closure
+First-party source pass covers all 23 active Java classes, native bridge, CMake, Gradle configuration, manifest, four workflows, drawable XML, SVG, README and bundled history. Binary JPG role checked through call site, not visually inspected. Quarantined legacy memory previously inspected. Third-party library internals, downloaded models, remote archives, runtime behavior and device performance are outside this static source pass and remain verification work. Findings A01–A54 are the repair backlog; no claim that all are confirmed bugs. Prioritize data integrity, microphone lifecycle, signed updates and build retention before performance and cleanup. Preserve V22 baseline and V23 draft; repairs require separate incremental commits and tests. No build or publication performed during audit closure.
