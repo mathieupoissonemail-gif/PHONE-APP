@@ -56,7 +56,7 @@ final class DevelopmentUpdates {
         android.net.ConnectivityManager cm=(android.net.ConnectivityManager)activity.getSystemService(Context.CONNECTIVITY_SERVICE);
         if(cm==null)return;
         networkCallback=new android.net.ConnectivityManager.NetworkCallback(){
-            @Override public void onAvailable(android.net.Network network){ui(()->{if(enabled()&&!BUSY.get())discover();});}
+            @Override public void onAvailable(android.net.Network network){ui(()->{if(enabled()&&!BUSY.get())automaticCheck();});}
         };
         try{cm.registerDefaultNetworkCallback(networkCallback);}catch(RuntimeException e){networkCallback=null;}
     }
@@ -130,6 +130,7 @@ final class DevelopmentUpdates {
             if(p==null||!activity.getPackageName().equals(p.packageName)||p.versionCode!=code||!m.getString("versionName").equals(p.versionName)||p.signatures==null||p.signatures.length!=1||!certificate().equals(hex(MessageDigest.getInstance("SHA-256").digest(p.signatures[0].toByteArray())))||code<=installed()||!enabled())throw new IOException("APK identity or channel mismatch");
             PackageInstaller.SessionParams params=new PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL);params.setAppPackageName(activity.getPackageName());sessionId=installer.createSession(params);
             try(PackageInstaller.Session session=installer.openSession(sessionId)){try(InputStream in=new FileInputStream(file);OutputStream out=session.openWrite("base.apk",0,file.length())){byte[] b=new byte[8192];int n;while((n=in.read(b))!=-1)out.write(b,0,n);session.fsync(out);}
+                if(!enabled()||code<=installed())throw new IOException("Update channel or installed version changed");
                 Intent callback=new Intent(activity,MainActivity.InstallReceiver.class);PendingIntent pending=PendingIntent.getBroadcast(activity,sessionId,callback,PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_MUTABLE);session.commit(pending.getIntentSender());}
             sessionId=-1;ui(()->status.setText("Confirm installation in Android."));
         }catch(Exception e){if(sessionId>=0)try{installer.abandonSession(sessionId);}catch(Exception ignored){}ui(()->status.setText("Development install failed: "+e.getMessage()));}
