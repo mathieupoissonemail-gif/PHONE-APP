@@ -42,3 +42,6 @@ DevelopmentHistory.java and development-history.md archived verbatim at quaranti
 
 ## I26 reconciliation
 P26 planning checkpoint run 49037330685 succeeded at 36bb60b5371e22bb14531623bec9fb74dfd3bf63. R26 History archive verified and active files removed. I26 fixes: manifest icon keys dda7542d/4a7aac53; gallery cache target 220 MiB 53668cf1; navigation mapping ac1369be/309b9e23. Existing themes use Android fallback until custom PNGs supplied; custom package artwork remains pending, not claimed complete. Compilation, device performance and launcher appearance remain M26 tests. Final R/I checkpoint pending. No stable publication.
+
+## M26 owner clarification
+Four compact settings icons are permanent app resources, not theme assets. Android built-in drawable icons are the initial permanent set; custom artwork can replace them centrally if supplied. Missing theme ZIP icons no longer block V26. Status colors and handlers retained.
