@@ -130,3 +130,6 @@ User reports background rotation and correct Sophie avatar after visiting Themes
 
 
 V25 device retest: user confirms avatar displays different expression states. Expression switching passes user observation; preserve existing animation logic during positioning repair. Transition smoothness and restart persistence remain unverified.
+
+
+R25 device correction: avatar moved outside conversation, immediately above left edge, visibility follows conversation open/close; animation unchanged. Source commit 5e8906dbfbf161d3e06fd661ff7b2b5988435c00; device layout retest pending. Unwanted nighttime banner identified visually; bundled fallback filename suspected sophie-cyberpunk-banner.jpg, exact ZIP membership not verified. Preserve original archive; removal pending.
