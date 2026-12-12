@@ -439,7 +439,7 @@ public class MainActivity extends Activity {
                     );
                     android.content.pm.PackageInfo candidate=getPackageManager().getPackageArchiveInfo(apk.getPath(),android.content.pm.PackageManager.GET_SIGNATURES);
                     android.content.pm.PackageInfo installed=getPackageManager().getPackageInfo(getPackageName(),android.content.pm.PackageManager.GET_SIGNATURES);
-                    if(candidate==null || !getPackageName().equals(candidate.packageName) || candidate.versionCode!=next || !java.util.Arrays.equals(candidate.signatures,installed.signatures))throw new java.io.IOException("Update identity or signature mismatch");
+                    if(candidate==null || !getPackageName().equals(candidate.packageName) || candidate.versionCode!=next || next<=installed.versionCode || DevelopmentUpdates.compareVersion(candidate.versionName,installed.versionName)<0 || !java.util.Arrays.equals(candidate.signatures,installed.signatures))throw new java.io.IOException("Update identity or signature mismatch");
                     android.content.pm.PackageInstaller installer=getPackageManager().getPackageInstaller();
                     android.content.pm.PackageInstaller.SessionParams params=new android.content.pm.PackageInstaller.SessionParams(android.content.pm.PackageInstaller.SessionParams.MODE_FULL_INSTALL);
                     params.setAppPackageName(getPackageName());
