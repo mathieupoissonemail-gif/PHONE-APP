@@ -159,3 +159,7 @@ Maintain docs/Checklist-Code.md (assistant source audit, inherited 54 V23 findin
 
 ## 14. Permanent documentation hub
 Canonical living documentation is on project-docs: START-HERE.md, docs/Sophie-master-handover.md, docs/Checklist-Code.md, docs/Checklist-App.md, docs/Version-Register.md. Update applicable documents and register at every PRIME checkpoint, including failures; retain historical snapshots on version branches and Drive. Record source commit links rather than embedding all code. Verify readback; synchronization is a mandatory workflow rule, not yet automated. Never merge stale source from project-docs into an app branch.
+
+
+## 15. Automatic documentation checkpoint archive
+On project-docs changes, archive-project-docs.yml validates the five living documents and creates an immutable-by-convention Git tag docs-checkpoint-<commit SHA> plus a checksummed downloadable archive. Never move these tags. Canonical updates must be committed to project-docs first at each PRIME stage; record version/stage in register. Version branches should reference the exact checkpoint tag and retain their own stage snapshots. Automation does not infer user feedback or synchronize conflicting edits, does not modify app branches, and does not replace Drive backup. Workflow execution must be verified before claiming operational status.

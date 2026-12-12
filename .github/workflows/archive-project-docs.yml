@@ -1,0 +1,46 @@
+name: Archive living project documentation
+on:
+  push:
+    branches: [project-docs]
+    paths:
+      - START-HERE.md
+      - docs/Sophie-master-handover.md
+      - docs/Checklist-Code.md
+      - docs/Checklist-App.md
+      - docs/Version-Register.md
+      - .github/workflows/archive-project-docs.yml
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: project-docs-archive
+  cancel-in-progress: false
+jobs:
+  archive:
+    if: github.ref == 'refs/heads/project-docs'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+      - name: Validate and preserve exact documentation checkpoint
+        shell: bash
+        run: |
+          set -euo pipefail
+          files=(START-HERE.md docs/Sophie-master-handover.md docs/Checklist-Code.md docs/Checklist-App.md docs/Version-Register.md)
+          for f in "${files[@]}"; do test -s "$f"; done
+          tag="docs-checkpoint-$GITHUB_SHA"
+          if git ls-remote --exit-code --tags origin "refs/tags/$tag" >/dev/null; then
+            test "$(git ls-remote --tags origin "refs/tags/$tag" | cut -f1)" = "$GITHUB_SHA"
+          else
+            git tag "$tag" "$GITHUB_SHA"
+            git push origin "refs/tags/$tag"
+          fi
+          sha256sum "${files[@]}" > documentation-sha256.txt
+          tar -czf documentation.tar.gz "${files[@]}" documentation-sha256.txt
+          echo "Permanent checkpoint: $tag" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: documentation-checkpoint
+          path: documentation.tar.gz
+          if-no-files-found: error
