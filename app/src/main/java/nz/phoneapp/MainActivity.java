@@ -473,7 +473,8 @@ public class MainActivity extends Activity {
         screen.addView(retryArt);
         android.widget.ImageView logo=new android.widget.ImageView(this);
         logo.setScaleType(android.widget.ImageView.ScaleType.FIT_CENTER);
-        home.addView(logo,new LinearLayout.LayoutParams(-1,(int)(60*getResources().getDisplayMetrics().density)));
+        logo.setAdjustViewBounds(true);
+        home.addView(logo,new LinearLayout.LayoutParams(-1,-2));
         logo.setContentDescription("SOPHIE");
         TextView brandFallback=new TextView(this);
         brandFallback.setText("SOPHIE");
@@ -660,31 +661,34 @@ public class MainActivity extends Activity {
         }
         );
         java.util.List<String> scenes=new java.util.ArrayList<>();
-        try{
-            for(String asset:getAssets().list(""))if(asset.matches("sophie-scene-[0-9]+[.]jpg"))scenes.add(asset);
-        }
-        catch(java.io.IOException ignored){
-        }
-        java.util.Random sceneRandom=new java.util.Random();
+        final int[] sceneIndex={0};
+        final long[] nextScene={0};
         artwork.postDelayed(new Runnable(){
-            String current="sophie-scene-1.jpg";long next=0;public void run(){
-                if(isFinishing()||isDestroyed())return;long now=android.os.SystemClock.uptimeMillis();if(next==0)next=now+10000+sceneRandom.nextInt(10001);if(now>=next&&artwork.isShown()&&!scenes.isEmpty()){
-                    java.util.List<String> choices=new java.util.ArrayList<>(scenes);choices.remove(current);if(!choices.isEmpty()){
-                        String chosen=choices.get(sceneRandom.nextInt(choices.size()));try(java.io.InputStream in=artworkController.openArtwork(chosen)){
-                            android.graphics.drawable.Drawable incoming=android.graphics.drawable.Drawable.createFromStream(in,null);if(incoming!=null){
-                                android.graphics.drawable.Drawable old=artwork.getDrawable();if(old!=null){
-                                    android.graphics.drawable.TransitionDrawable transition=new android.graphics.drawable.TransitionDrawable(new android.graphics.drawable.Drawable[]{
-                                        old instanceof android.graphics.drawable.TransitionDrawable?((android.graphics.drawable.TransitionDrawable)old).getDrawable(1):old,incoming}
-                                    );transition.setCrossFadeEnabled(true);artwork.setImageDrawable(transition);transition.startTransition(1000);}
-                                else artwork.setImageDrawable(incoming);current=chosen;}
-                        }
-                        catch(java.io.IOException ignored){
-                        }
+            public void run(){
+                if(isFinishing()||isDestroyed())return;
+                long now=android.os.SystemClock.uptimeMillis();
+                if(!artwork.isShown()||!hasWindowFocus()){nextScene[0]=0;}
+                else if(nextScene[0]==0){nextScene[0]=now+10000;}
+                else if(now>=nextScene[0]){
+                    nextScene[0]=now+10000;
+                    if(scenes.size()>1){
+                        sceneIndex[0]=(sceneIndex[0]+1)%scenes.size();
+                        try(java.io.InputStream in=artworkController.openArtwork(scenes.get(sceneIndex[0]))){
+                            android.graphics.drawable.Drawable incoming=android.graphics.drawable.Drawable.createFromStream(in,null);
+                            android.graphics.drawable.Drawable old=artwork.getDrawable();
+                            if(old instanceof android.graphics.drawable.TransitionDrawable)old=((android.graphics.drawable.TransitionDrawable)old).getDrawable(1);
+                            if(incoming!=null){
+                                if(old!=null){
+                                    android.graphics.drawable.TransitionDrawable transition=new android.graphics.drawable.TransitionDrawable(new android.graphics.drawable.Drawable[]{old,incoming});
+                                    transition.setCrossFadeEnabled(true);artwork.setImageDrawable(transition);transition.startTransition(1000);
+                                }else artwork.setImageDrawable(incoming);
+                            }
+                        }catch(java.io.IOException ignored){}
                     }
-                    next=now+10000+sceneRandom.nextInt(10001);}
-                artwork.postDelayed(this,1000);}
-        }
-        ,1000);
+                }
+                artwork.postDelayed(this,1000);
+            }
+        },1000);
         Runnable reload=()->{
             faces.clear();
             try(java.io.InputStream in=artworkController.openArtwork("sophie-title.jpg")){
@@ -714,13 +718,24 @@ public class MainActivity extends Activity {
             if(faces.containsKey("calm"))portrait.setImageDrawable(faces.get("calm"));
             else try(java.io.InputStream in=artworkController.openArtwork("sophie-v15-portrait.jpg")){portrait.setImageDrawable(android.graphics.drawable.Drawable.createFromStream(in,null));}catch(Exception ignored){portrait.setImageResource(nz.phoneapp.R.drawable.anime_avatar);}
             scenes.clear();
-            for(int i=1;i<=20;i++){
-                String n="sophie-scene-"+i+".jpg";
-                try(java.io.InputStream in=artworkController.openArtwork(n)){
-                    scenes.add(n);
+            try{
+                org.json.JSONObject assets=new ThemeStore(this).manifest().getJSONObject("assets");
+                java.util.Iterator<String> keys=assets.keys();
+                while(keys.hasNext()){
+                    String key=keys.next();
+                    if(key.startsWith("background.")&&new ThemeStore(this).asset(key)!=null)scenes.add(key);
                 }
-                catch(Exception ignored){
-                }
+            }catch(Exception ignored){}
+            if(scenes.isEmpty()){
+                try{for(String asset:getAssets().list(""))if(asset.matches("sophie-scene-[0-9]+[.]jpg"))scenes.add(asset);}catch(java.io.IOException ignored){}
+            }
+            java.util.Collections.sort(scenes);
+            sceneIndex[0]=0;nextScene[0]=0;
+            if(!scenes.isEmpty()){
+                try(java.io.InputStream in=artworkController.openArtwork(scenes.get(0))){
+                    android.graphics.drawable.Drawable first=android.graphics.drawable.Drawable.createFromStream(in,null);
+                    if(first!=null)artwork.setImageDrawable(first);
+                }catch(java.io.IOException ignored){}
             }
         }
         ;
