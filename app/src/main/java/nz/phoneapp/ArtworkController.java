@@ -9,8 +9,9 @@ final class ArtworkController {
         this.activity = activity;
     }
     java.io.InputStream openArtwork(String name)throws java.io.IOException{
-        String key=name.equals("sophie-title.jpg")?"title":name.equals("sophie-v15-portrait.jpg")?"avatar.calm":name.startsWith("sophie-face-")?"avatar."+name.substring(12,name.length()-4):name.startsWith("sophie-scene-")?"background."+name.substring(13,name.length()-4):name;
+        String key=name.equals("sophie-title.jpg")?"title":name.equals("sophie-v15-portrait.jpg")?"portrait":name.startsWith("sophie-face-")?"avatar."+name.substring(12,name.length()-4):name.startsWith("sophie-scene-")?"background."+name.substring(13,name.length()-4):name;
         java.io.File themed=new ThemeStore(activity).asset(key);
+        if(themed==null&&key.equals("portrait"))themed=new ThemeStore(activity).asset("avatar.calm");
         if(themed!=null)return new java.io.FileInputStream(themed);
         return activity.getAssets().open(name.equals("sophie-title.jpg")?"sophie-title-r22.jpg":name);
     }
@@ -18,7 +19,7 @@ final class ArtworkController {
         button.setEnabled(false);
         status.setText("Downloading artwork...");
         new Thread(()->{
-            java.io.File temp=null;try{
+            try{
                 java.net.HttpURLConnection conn=(java.net.HttpURLConnection)new java.net.URL("https://raw.githubusercontent.com/mathieupoissonemail-gif/PHONE-APP/cbb47a928ac3a0a1dd3e44cc8511e4deb06860b9/themes/Standard-Theme.zip").openConnection();
                 conn.setConnectTimeout(15000);conn.setReadTimeout(30000);
                 java.io.ByteArrayOutputStream bytes=new java.io.ByteArrayOutputStream();
@@ -34,8 +35,6 @@ final class ArtworkController {
                 activity.runOnUiThread(()->{
                     if(activity.isDestroyed())return;status.setText("Artwork download failed: "+ex.getMessage());button.setEnabled(true);}
                 );}
-            finally{
-                deleteArtworkTree(temp);}
         }
         ).start();
     }
