@@ -70,3 +70,11 @@ Name references only; not proof of runtime reachability.
 - ThemeDownloadController: ThemeStore; 103 lines.
 - ThemeGallery: ThemeStore; 108 lines.
 - ThemePresentation: ThemeStore; 76 lines.
+
+## Static reference audit batch 4
+- ThemePreviewController: ThemeStore; 50 lines.
+- ThemeStore: no internal class names detected; 169 lines.
+- ThemeStyling: NeonTab, ThemeStore; 62 lines.
+- VoskInput: no internal class names detected; 346 lines.
+- WaveformView: MainActivity; 110 lines.
+All 25 Java classes inventoried. Exact call-site and runtime checks required before quarantine.
