@@ -14,7 +14,7 @@ public class Brain {
     static final java.util.concurrent.ExecutorService worker=java.util.concurrent.Executors.newSingleThreadExecutor();
     final Activity a;
     final TextView status,answer,userCaption;
-    final Button pick,send,mic;
+    final Button pick,send,mic,onlineSetup;
     final EditText question;
     final StringBuilder metrics=new StringBuilder();
     TextView diagnosticView;
@@ -122,7 +122,7 @@ public class Brain {
         voice=new AlbaSophieVoice(a);
         path=a.getPreferences(0).getString("brainPath","");
         groqKey=loadGroq();
-        Button onlineSetup=new Button(a);
+        onlineSetup=new Button(a);
         onlineSetup.setText("Online brain (Groq)");
         screen.addView(onlineSetup);
         onlineSetup.setOnClickListener(v->{
