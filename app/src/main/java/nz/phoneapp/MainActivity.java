@@ -316,7 +316,7 @@ public class MainActivity extends Activity {
         ;
         for(int i=0;i<views.length;i++){
             final int index=i;
-            Button tab=new NeonTab(this,i<2?i:i+2);
+            Button tab=new NeonTab(this,i<2?i:i+1);
             tab.setText("");
             tab.setContentDescription(names[i]);
             tab.setTooltipText(names[i]);
