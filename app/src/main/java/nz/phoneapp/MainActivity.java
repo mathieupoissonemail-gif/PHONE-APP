@@ -501,12 +501,7 @@ public class MainActivity extends Activity {
             artwork.setImageDrawable(android.graphics.drawable.Drawable.createFromStream(image,null));
         }
         catch(java.io.IOException e){
-            try(java.io.InputStream image=artworkController.openArtwork("sophie-cyberpunk-banner.jpg")){
-                artwork.setImageDrawable(android.graphics.drawable.Drawable.createFromStream(image,null));
-            }
-            catch(java.io.IOException ignored){
-                artwork.setContentDescription("Artwork asset unavailable");
-            }
+            artwork.setContentDescription("Install Standard theme to display backgrounds");
         }
         home.addView(artwork,new LinearLayout.LayoutParams(-1,0,1.4f));
         LinearLayout information=new LinearLayout(this);
