@@ -348,7 +348,7 @@ public class MainActivity extends Activity {
         title.setText("Sophie settings");
         Button importAlba=new Button(this);
         importAlba.setText("Import Alba offline voice");
-        screen.addView(importAlba);
+        // R26: accessed through compact Voice control.
         importAlba.setOnClickListener(v->{
             android.widget.Toast.makeText(this,"Select en_GB-alba-medium.onnx first",android.widget.Toast.LENGTH_LONG).show();albaImportController.pickAlba(605);}
         );
@@ -588,13 +588,26 @@ public class MainActivity extends Activity {
         TextView albaStatus=new TextView(this);
         screen.addView(albaStatus);
         TextView brainReady=new TextView(this),voskReady=new TextView(this);
-        screen.addView(brainReady);
-        screen.addView(voskReady);
+        LinearLayout quickControls=new LinearLayout(this);
+        quickControls.setOrientation(0);
+        screen.addView(quickControls,1);
+        Button[] compact=new Button[4];
+        String[] labels={"◉\nBrain","♪\nVoice","◎\nLanguage","×\nClear Brain"};
+        Button[] actions={brain.pick,importAlba,brain.importSpeech,brain.clearMemory};
+        for(int k=0;k<4;k++){
+            final Button action=actions[k];
+            Button b=new Button(this);compact[k]=b;b.setText(labels[k]);b.setAllCaps(false);
+            b.setTextSize(12);b.setMinWidth(0);b.setMinimumWidth(0);b.setPadding(0,0,0,0);
+            quickControls.addView(b,new LinearLayout.LayoutParams(0,(int)(72*getResources().getDisplayMetrics().density),1));
+            b.setOnClickListener(v->{if(action.isEnabled())action.performClick();});
+            action.setVisibility(android.view.View.GONE);
+        }
+        compact[3].setContentDescription("Clear saved conversations");
         albaStatus.post(new Runnable(){
             public void run(){
                 if(isFinishing()||isDestroyed())return;if(brain.voice instanceof AlbaSophieVoice){
                     AlbaSophieVoice v=(AlbaSophieVoice)brain.voice;boolean installed=new AlbaModelStore(MainActivity.this).installed();boolean played=installed&&v.status().equals("Alba playback completed");albaStatus.setText((installed?"✓ Alba files installed":"○ Alba not installed")+" — "+(played?"✓ Voice playback verified":v.status()));albaStatus.setTextColor(played?0xFF55CC77:installed?0xFFFFCC66:0xFFBBBBBB);}
-                String modelPath=getPreferences(0).getString("brainPath","");boolean brainInstalled=!modelPath.isEmpty()&&new java.io.File(modelPath).isFile();boolean speechInstalled=new java.io.File(getFilesDir(),"vosk-en/am/final.mdl").isFile()&&new java.io.File(getFilesDir(),"vosk-en/conf/model.conf").isFile();brainReady.setText(brainInstalled?"✓ Offline brain file installed":"○ Offline brain not installed");brainReady.setTextColor(brainInstalled?0xFF55CC77:0xFFBBBBBB);voskReady.setText(speechInstalled?"✓ Vosk speech files installed":"○ Vosk speech not installed");voskReady.setTextColor(speechInstalled?0xFF55CC77:0xFFBBBBBB);albaStatus.postDelayed(this,1000);}
+                String modelPath=getPreferences(0).getString("brainPath","");boolean brainInstalled=!modelPath.isEmpty()&&new java.io.File(modelPath).isFile();boolean speechInstalled=new java.io.File(getFilesDir(),"vosk-en/am/final.mdl").isFile()&&new java.io.File(getFilesDir(),"vosk-en/conf/model.conf").isFile();brainReady.setText(brainInstalled?"✓ Offline brain file installed":"○ Offline brain not installed");brainReady.setTextColor(brainInstalled?0xFF55CC77:0xFFBBBBBB);voskReady.setText(speechInstalled?"✓ Vosk speech files installed":"○ Vosk speech not installed");voskReady.setTextColor(speechInstalled?0xFF55CC77:0xFFBBBBBB);compact[0].setTextColor(brainInstalled?0xFF55CC77:0xFFBBBBBB);compact[1].setTextColor(new AlbaModelStore(MainActivity.this).installed()?0xFF55CC77:0xFFBBBBBB);compact[2].setTextColor(speechInstalled?0xFF55CC77:0xFFBBBBBB);compact[3].setEnabled(brain.clearMemory.isEnabled());albaStatus.postDelayed(this,1000);}
         }
         );
         TextView transcript=new TextView(this);
