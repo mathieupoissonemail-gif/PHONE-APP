@@ -189,3 +189,6 @@ Owner screenshot confirms installed version 1.0.26 and successful update; owner 
 
 ## Proposed V27 — communication recovery (pre-P27)
 Owner reports microphone and speech recognition working, but app disappears into background at attempted spoken response and no speech is heard. Suspected regression around Alba integration; cause unverified. Sole V27 goal: restore reliable communication. Diagnose activity/process exit and native/audio logs; compare prior working voice path; repair Alba and safe fallback; verify offline and Groq replies, continuous conversation, and avatar listening/thinking/speaking synchronization. Preserve V26 visual design, memory, models and signing. No unrelated features. Do not create or implement V27 draft until V26 accepted and PRIME baseline verified.
+
+## V26 owner acceptance
+Owner reports updated to V26 and requests no further V26 testing. Corrected source bf95cd51405155be260a9ef944438164e550423f, successful run 49042218638, signed artifact 16645309123. Exact installed build code not independently confirmed. Development release-list check failed and remains outstanding. Speech crash carried into V27. Stable publication not authorized by this acceptance alone.
