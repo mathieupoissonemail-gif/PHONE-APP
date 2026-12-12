@@ -192,3 +192,6 @@ Connectivity refresh: 37ab5d8a/ad72c0e5. CI build numbering: 245c5981, formula 1
 
 ### R24 implementation completion checkpoint
 Stable size/SHA-256 enforcement f83a53f1; development eligibility requires exact successful completed CI attempt, matching commit/ref/workflow, allocated code and GitHub asset digest. R implementation scope complete; I source review next (including compatibility with existing stable release digest, API response schema, numbering and lifecycle). P: documentation workflow 48972933817 succeeded; Drive search only found Sophie Artwork, no verified documentation backup; independent APK download/checksum still pending. P remains open; no claim of external backup. M owns compilation and phone retention tests.
+
+### Storage policy correction — user instruction
+GitHub is the authoritative storage for source, documentation, build archives and all theme/artwork assets. Google Drive is no longer used; remove Drive backup/readback as a PRIME gate. Existing Drive references in source/workflows are migration defects, not approved dependencies. P24 independent GitHub APK archive readback remains outstanding. Inspect and migrate legacy artwork URLs to verified GitHub assets, preserving artwork and checksums; do not claim migration complete until verified.
