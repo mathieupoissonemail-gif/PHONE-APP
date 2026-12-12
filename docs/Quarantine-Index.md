@@ -20,3 +20,5 @@ Q26-001 History UI: MainActivity history container/navigation/populate, Developm
 Q26-002 Theme redundant controls: MainActivity theme controls; retain unique refresh, URL download, ZIP import, previous/original restore via compact menu; replace shared Button locking before removal. Restore from V25; test all paths and concurrent install guard.
 Q26-003 Oversized settings controls: preserve underlying actions and busy guards; archive replaced UI only. Test model/voice/language installation and confirmed memory clear.
 Existing Q23-001 README confirms legacy memory unused at a9bc973, Brain uses ConversationMemory, no user data archived; incompatible turn schemas require review before restoration.
+
+- Q26-001 implementation: removed History navigation and population call from MainActivity; original source retained at V25 baseline eae3f27fe562b6993e8403a6119c08e2b317943e. DevelopmentHistory class retained pending dependency and build checks. Home transcript and ConversationMemory unchanged. Restore original navigation, view and populate call if needed. Device tests pending.
