@@ -138,3 +138,15 @@ First-party source pass covers all 23 active Java classes, native bridge, CMake,
 
 ## M23 build checkpoint
 User requested signed V23 test build. A44: V23 added to existing signed CI push branch list; main-only publication guard retained. Build result pending. A01 quarantine completed in source; compilation pending. All other findings remain open unless explicitly verified. Artwork migration: renamed Standard and Neon packages archived and byte-verified on artwork-library; single Standard ZIP assembly and app integration pending. See docs/Sophie-master-handover.md.
+
+## P24 — updater and CI inspection (13 December 2026 NZ)
+Scope: development channel only. Source inspected on draft-v1.0.24: MainActivity.java lines 350–460, step-1-1-build.yml, AndroidManifest.xml and Gradle version configuration.
+
+| ID | Evidence | Required action | Status |
+|---|---|---|---|
+| A44 | Draft wildcard triggers builds; main push still automatically publishes | Separate explicit stable publication authorization; candidate channel only after successful verification | Open |
+| A45 | CI tags each run/attempt and archives successful APK + SHA-256 + provenance as non-latest prerelease | Verify actual archive; add version, size, signing fingerprint and candidate eligibility metadata; retain failed logs separately | Source present; execution unverified |
+| A49 | Existing updater reads latest stable release, unbounded JSON, permissive tag parsing; checks package/version/signatures | Bounded strict metadata, SHA-256 and size verification; separate stable/development discovery; explicit install | Open |
+| A50 | Fixed cache update.apk; worker tied to Activity; no guaranteed cleanup | Unique temporary staging, serialized operations, lifecycle-safe UI, cleanup and Android confirmation | Open |
+
+Existing application ID nz.phoneapp, version 1.0.24/code 35. INTERNET and REQUEST_INSTALL_PACKAGES already declared; receiver not exported. CI uses Gradle 8.9, JDK 17, Android build-tools 35.0.0, existing PKCS12 signing secrets and apksigner verification. No signing secrets changed. Multiple builds at same versionCode cannot replace each other on phone under strict increasing-code policy: allocate unique codes before offering distinct candidates. Preserve stable release and all local data. Source inspection only; no build/device tests. All other findings retained.
