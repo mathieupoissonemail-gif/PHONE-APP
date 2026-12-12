@@ -382,6 +382,7 @@ public class MainActivity extends Activity {
                 startActivity(new android.content.Intent(android.provider.Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, android.net.Uri.parse("package:" + getPackageName())));
                 return;
             }
+            if (!DevelopmentUpdates.BUSY.compareAndSet(false,true)) { status.setText("Another update operation is running."); return; }
             update.setEnabled(false);
             status.setText("Checking GitHub...");
             progress.setVisibility(android.view.View.VISIBLE);progress.setIndeterminate(true);
@@ -452,6 +453,7 @@ public class MainActivity extends Activity {
                     runOnUiThread(() -> {
                         status.setText("Update failed: "+e.getMessage());progress.setVisibility(android.view.View.GONE);update.setEnabled(true);}
                     );}
+                finally { DevelopmentUpdates.BUSY.set(false); }
             }
             ).start();
         }
