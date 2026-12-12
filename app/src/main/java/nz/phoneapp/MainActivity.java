@@ -474,10 +474,10 @@ public class MainActivity extends Activity {
         screen.addView(update);
         new DevelopmentUpdates(this).attach(screen);
         TextView artStatus=new TextView(this);
-        screen.addView(artStatus);
+        // Legacy artwork status retained for controller compatibility.
         Button retryArt=new Button(this);
         retryArt.setText("Download artwork");
-        screen.addView(retryArt);
+        // R26: legacy artwork retry is superseded by the Themes gallery.
         android.widget.ImageView logo=new android.widget.ImageView(this);
         logo.setScaleType(android.widget.ImageView.ScaleType.FIT_CENTER);
         logo.setAdjustViewBounds(true);
@@ -748,10 +748,10 @@ public class MainActivity extends Activity {
                 if(starts.size()>1)starts.remove(previousStart);
                 String selected=starts.get(new java.util.Random().nextInt(starts.size()));
                 sceneIndex[0]=scenes.indexOf(selected);
-                scenePrefs.edit().putString("last_start",selected).apply();
+                
                 try(java.io.InputStream in=artworkController.openArtwork(selected)){
                     android.graphics.drawable.Drawable first=android.graphics.drawable.Drawable.createFromStream(in,null);
-                    if(first!=null)artwork.setImageDrawable(first);
+                    if(first!=null){artwork.setImageDrawable(first);scenePrefs.edit().putString("last_start",selected).apply();}
                 }catch(java.io.IOException ignored){}
             }
         }
