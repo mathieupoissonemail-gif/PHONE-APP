@@ -73,6 +73,12 @@ final class DevelopmentUpdates {
             byte[] b=new byte[8192];int n;while((n=in.read(b))!=-1){if(out.size()+n>max)throw new IOException("Metadata too large");out.write(b,0,n);}return out.toByteArray();
         }finally{c.disconnect();}
     }
+    private static int compareVersion(String a,String b){
+        if(!a.matches("[0-9]{1,6}\\.[0-9]{1,6}\\.[0-9]{1,6}")||!b.matches("[0-9]{1,6}\\.[0-9]{1,6}\\.[0-9]{1,6}"))return -1;
+        String[] x=a.split("\\."),y=b.split("\\.");
+        for(int i=0;i<3;i++){int cmp=Integer.compare(Integer.parseInt(x[i]),Integer.parseInt(y[i]));if(cmp!=0)return cmp;}return 0;
+    }
+    private String installedVersion()throws Exception{return activity.getPackageManager().getPackageInfo(activity.getPackageName(),0).versionName;}
     private int installed()throws Exception{return activity.getPackageManager().getPackageInfo(activity.getPackageName(),0).versionCode;}
     private static String hex(byte[] b){StringBuilder s=new StringBuilder();for(byte x:b)s.append(String.format(java.util.Locale.ROOT,"%02x",x&255));return s.toString();}
     private String certificate()throws Exception{
@@ -88,7 +94,7 @@ final class DevelopmentUpdates {
         new Thread(()->{try{
             JSONArray releases=new JSONArray();
             for(int page=1;page<=3;page++){JSONArray batch=new JSONArray(new String(read(API+"releases?per_page=30&page="+page,2*1024*1024),"UTF-8"));for(int j=0;j<batch.length();j++)releases.put(batch.getJSONObject(j));if(batch.length()<30)break;}
-            JSONObject best=null;int current=installed();String cert=certificate();int runChecks=0;boolean incomplete=false;
+            JSONObject best=null;int current=installed();String cert=certificate();String currentVersion=installedVersion();int runChecks=0;boolean incomplete=false;
             for(int i=0;i<releases.length();i++){
                 JSONObject r=releases.getJSONObject(i);String tag=r.optString("tag_name");
                 if(r.optBoolean("draft")||!r.optBoolean("prerelease")||!tag.matches("source-run-[0-9]+-[0-9]+"))continue;
@@ -103,6 +109,7 @@ final class DevelopmentUpdates {
                 int code=m.optInt("versionCode",-1);long size=m.optLong("size",-1);
                 if(best!=null&&code<=best.optInt("versionCode"))continue;
                 if(m.optInt("schema")!=1||!"signed".equals(m.optString("status"))||!tag.equals(m.optString("tag"))||!m.optString("ref").matches("refs/heads/draft-v1\\.0\\.[0-9]+")||!m.optString("commit").matches("[0-9a-f]{40}")||!m.optString("versionName").matches("[0-9]+\\.[0-9]+\\.[0-9]+")||!activity.getPackageName().equals(m.optString("packageId"))||!"phone-app.apk".equals(m.optString("asset"))||!cert.equalsIgnoreCase(m.optString("signingCertificateSha256"))||!m.optString("sha256").matches("[0-9a-f]{64}")||size<=0||size>LIMIT||size!=apk.optLong("size")||code<=current)continue;
+                if(compareVersion(m.optString("versionName"),currentVersion)<0||!m.optString("ref").equals("refs/heads/draft-v"+m.optString("versionName")))continue;
                 String[] parts=tag.split("-");
                 if(runChecks++>=15){incomplete=true;break;}
                 JSONObject run;
@@ -120,7 +127,7 @@ final class DevelopmentUpdates {
         if(pendingInstall(activity)||!BUSY.compareAndSet(false,true)){status.setText("Another update operation is running. Try again shortly.");return;}
         check.setEnabled(false);install.setEnabled(false);status.setText("Downloading development build...");
         new Thread(()->{File file=null;int sessionId=-1;PackageInstaller installer=activity.getPackageManager().getPackageInstaller();try{
-            int code=m.getInt("versionCode");if(code<=installed())throw new IOException("Build is not newer");
+            int code=m.getInt("versionCode");if(code<=installed()||compareVersion(m.getString("versionName"),installedVersion())<0)throw new IOException("Build is not newer");
             file=File.createTempFile("development-",".apk",activity.getCacheDir());
             HttpURLConnection c=(HttpURLConnection)new URL(DOWNLOAD+m.getString("tag")+"/phone-app.apk").openConnection();c.setConnectTimeout(15000);c.setReadTimeout(30000);
             MessageDigest digest=MessageDigest.getInstance("SHA-256");long total=0,expected=m.getLong("size");
