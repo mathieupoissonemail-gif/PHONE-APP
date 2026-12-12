@@ -138,3 +138,7 @@ V26 scope refinement: user wants to declutter the app by quarantining unnecessar
 
 
 V26 mandatory code organization: reuse existing quarantine/ (verified quarantine/v23/README.md and SophieMemory.java.txt); do not create competing archive. During P26 establish Code Index (component, purpose, path, dependencies, entry points, status) and Quarantine Index (feature, original paths, version/commit, reason, dependencies/assets, data impact, restoration and tests). Consult indexes before modifications; update with each change and verify at PRIME checkpoints. Keep active code modular, descriptive, free of archived/commented-out implementations; exclude quarantine from APK. Planning only.
+
+
+### V25 testing / V26 handover preparation
+Theme package verification run 49032836558 passed, including wrapped New Standard ZIP. Draft gallery normalization commit eae3f27f. User reports V25 installed; exact installed build/commit and device acceptance not yet confirmed. V26 objective: simplify busy interface, quarantine user-approved unnecessary features, remove dead/duplicate code and unused assets/dependencies, measure performance and APK size. Reuse existing quarantine/v23 structure. Mandatory Code Index and Quarantine Index: purpose, path, dependencies, entry points, status, original commit, restoration instructions and tests. Update indexes at every modification and PRIME checkpoint. Preserve data, essential functionality and prior builds. Create V26 draft only from verified accepted V25 baseline. No V26 implementation yet.
