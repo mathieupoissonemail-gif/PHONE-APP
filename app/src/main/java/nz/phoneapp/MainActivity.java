@@ -138,7 +138,7 @@ public class MainActivity extends Activity {
         label.setGravity(android.view.Gravity.CENTER_HORIZONTAL);
         card.addView(label);
         TextView hint=new TextView(this);
-        hint.setText(test?(new java.io.File(getFilesDir(),"gallery-neon-r22.zip").isFile()?"Tap to apply offline":"Tap to download and apply"):"Tap to restore original");
+        hint.setText(test?(new java.io.File(getFilesDir(),"gallery-neon-github-v1.zip").isFile()?"Tap to apply offline":"Tap to download and apply"):"Tap to restore original");
         hint.setGravity(android.view.Gravity.CENTER_HORIZONTAL);
         card.addView(hint);
         card.setBackgroundColor(0xFF102B45);
@@ -533,7 +533,7 @@ public class MainActivity extends Activity {
         LinearLayout header=new LinearLayout(this);
         header.setGravity(android.view.Gravity.CENTER_VERTICAL);
         android.widget.ImageView portrait=new android.widget.ImageView(this);
-        portrait.setScaleType(android.widget.ImageView.ScaleType.CENTER_CROP);
+        portrait.setScaleType(android.widget.ImageView.ScaleType.FIT_CENTER);
         try(java.io.InputStream image=artworkController.openArtwork("sophie-v15-portrait.jpg")){
             portrait.setImageDrawable(android.graphics.drawable.Drawable.createFromStream(image,null));
         }
@@ -544,7 +544,7 @@ public class MainActivity extends Activity {
                 o.setOval(0,0,v.getWidth(),v.getHeight());}
         }
         );
-        portrait.setClipToOutline(true);
+        portrait.setClipToOutline(false);
         int avatarSize=(int)(64*getResources().getDisplayMetrics().density+.5f);
         LinearLayout.LayoutParams portraitParams=new LinearLayout.LayoutParams(avatarSize,avatarSize);
         portraitParams.gravity=android.view.Gravity.START;
@@ -566,7 +566,8 @@ public class MainActivity extends Activity {
         close.setPadding(0,0,0,0);
         close.setGravity(android.view.Gravity.CENTER);
         close.setIncludeFontPadding(false);
-        header.addView(close,new LinearLayout.LayoutParams(inset*3,inset*2));
+        close.setTextSize(24);
+        header.addView(close,new LinearLayout.LayoutParams((int)(48*getResources().getDisplayMetrics().density+.5f),(int)(48*getResources().getDisplayMetrics().density+.5f)));
         conversation.addView(header);
         android.widget.ScrollView scroll=new android.widget.ScrollView(this);
         scroll.addView(information);
@@ -622,7 +623,8 @@ public class MainActivity extends Activity {
         brain.send.setPadding(0,0,0,0);
         brain.send.setGravity(android.view.Gravity.CENTER);
         brain.send.setIncludeFontPadding(false);
-        composer.addView(brain.send,new LinearLayout.LayoutParams(inset*3,inset*2));
+        brain.send.setTextSize(22);
+        composer.addView(brain.send,new LinearLayout.LayoutParams((int)(48*getResources().getDisplayMetrics().density+.5f),(int)(48*getResources().getDisplayMetrics().density+.5f)));
         conversation.addView(portrait,portraitParams);
         conversation.addView(composer);
         chat.setOnClickListener(v->{
@@ -696,6 +698,7 @@ public class MainActivity extends Activity {
             boolean hasBrand=logo.getDrawable()!=null;
             logo.setVisibility(hasBrand?android.view.View.VISIBLE:android.view.View.GONE);
             brandFallback.setVisibility(hasBrand?android.view.View.GONE:android.view.View.VISIBLE);
+            brandExpansion.setVisibility(hasBrand?android.view.View.GONE:android.view.View.VISIBLE);
             try(java.io.InputStream in=artworkController.openArtwork("sophie-scene-1.jpg")){
                 artwork.setImageDrawable(android.graphics.drawable.Drawable.createFromStream(in,null));
             }
@@ -711,6 +714,7 @@ public class MainActivity extends Activity {
                 }
             }
             if(faces.containsKey("calm"))portrait.setImageDrawable(faces.get("calm"));
+            else try(java.io.InputStream in=artworkController.openArtwork("sophie-v15-portrait.jpg")){portrait.setImageDrawable(android.graphics.drawable.Drawable.createFromStream(in,null));}catch(Exception ignored){portrait.setImageResource(nz.phoneapp.R.drawable.anime_avatar);}
             scenes.clear();
             for(int i=1;i<=20;i++){
                 String n="sophie-scene-"+i+".jpg";
