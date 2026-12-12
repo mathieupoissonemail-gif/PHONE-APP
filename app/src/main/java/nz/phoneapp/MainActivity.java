@@ -62,10 +62,8 @@ public class MainActivity extends Activity {
  private Button importThemeButton;
  private Runnable refreshThemeArtwork=()->{};
  private void refreshThemeName(){try{activeThemeView.setText("Current theme: "+new ThemeStore(this).manifest().getString("name"));}catch(Exception e){activeThemeView.setText("Current theme: Original Sophie");}}
- private void importTheme(android.content.Intent data){
-  if(data==null||data.getData()==null)return;
-  android.net.Uri uri=data.getData();importThemeButton.setEnabled(false);onlineThemeButton.setEnabled(false);themeStatusView.setText("Validating theme...");
-  new Thread(()->{String message;boolean success=false;try(java.io.InputStream in=getContentResolver().openInputStream(uri)){if(in==null)throw new java.io.IOException("Cannot open ZIP");new ThemeStore(this).install(in);message="Theme installed. Available offline.";success=true;}catch(Exception e){message="Theme installation failed: "+e.getMessage();}final String status=message;final boolean installed=success;runOnUiThread(()->{if(isFinishing()||isDestroyed())return;importThemeButton.setEnabled(true);onlineThemeButton.setEnabled(true);themeStatusView.setText(status);refreshThemeName();if(installed){refreshThemeArtwork.run();applyThemeVisuals();themePresentation.playThemeSound();}});},"theme-install").start();
+ private void importTheme(android.content.Intent data) {
+    themeDownloadController.importTheme(data, importThemeButton, onlineThemeButton, themeStatusView, this::refreshThemeName, () -> { refreshThemeArtwork.run(); applyThemeVisuals(); themePresentation.playThemeSound(); });
  }
  @Override protected void onActivityResult(int request,int result,android.content.Intent data){super.onActivityResult(request,result,data);if(request==607){if(result==RESULT_OK)importTheme(data);return;}if(request==605||request==606){albaImportController.albaSelected(request,result,data, () -> brain);return;}if(request==604){if(result==RESULT_OK)diagnosticsController.saveDiagnostics(brain, data);diagnosticsController.clearPendingExport();return;}if(request==601 && result==RESULT_OK && brain!=null)brain.selected(data);if(request==603 && result==RESULT_OK && brain!=null)brain.importSpeech(data);}
 
