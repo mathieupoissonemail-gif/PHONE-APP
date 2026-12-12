@@ -22,3 +22,6 @@ Q26-003 Oversized settings controls: preserve underlying actions and busy guards
 Existing Q23-001 README confirms legacy memory unused at a9bc973, Brain uses ConversationMemory, no user data archived; incompatible turn schemas require review before restoration.
 
 - Q26-001 implementation: removed History navigation and population call from MainActivity; original source retained at V25 baseline eae3f27fe562b6993e8403a6119c08e2b317943e. DevelopmentHistory class retained pending dependency and build checks. Home transcript and ConversationMemory unchanged. Restore original navigation, view and populate call if needed. Device tests pending.
+
+- Q26-002: five theme controls moved into collapsed tools panel, not deleted; unique recovery/import actions retained.
+- Q26-003: original large action buttons hidden, handlers retained; compact row delegates to original actions. Restore visibility and remove compact row to revert. Device tests pending.
