@@ -19,6 +19,7 @@ final class DevelopmentUpdates {
     private TextView status;
     private Button check, install;
     private JSONObject candidate;
+    private static long lastAutomaticCheck;
     private android.net.ConnectivityManager.NetworkCallback networkCallback;
     DevelopmentUpdates(Activity activity){this.activity=activity;}
     void attach(LinearLayout screen){
@@ -43,10 +44,10 @@ final class DevelopmentUpdates {
         });
         check.setOnClickListener(v->discover());
         install.setOnClickListener(v->{JSONObject selected=candidate;if(selected!=null)new AlertDialog.Builder(activity).setTitle("Install test build?").setMessage(selected.optString("versionName")+" / "+selected.optInt("versionCode")).setPositiveButton("Continue",(d,w)->download(selected)).setNegativeButton("Cancel",null).show();});
-        if(enabled.isChecked())discover();
+        if(enabled.isChecked())automaticCheck();
         if(screen.isAttachedToWindow())registerNetwork();
         screen.addOnAttachStateChangeListener(new android.view.View.OnAttachStateChangeListener(){
-            public void onViewAttachedToWindow(android.view.View v){if(enabled()&&!BUSY.get())discover(); registerNetwork();}
+            public void onViewAttachedToWindow(android.view.View v){if(enabled()&&!BUSY.get())automaticCheck(); registerNetwork();}
             public void onViewDetachedFromWindow(android.view.View v){unregisterNetwork();}
         });
     }
@@ -79,6 +80,7 @@ final class DevelopmentUpdates {
         if(p.signatures==null||p.signatures.length!=1)throw new IOException("Unsupported signing identity");
         return hex(MessageDigest.getInstance("SHA-256").digest(p.signatures[0].toByteArray()));
     }
+    private void automaticCheck(){long now=android.os.SystemClock.elapsedRealtime();if(lastAutomaticCheck!=0&&now-lastAutomaticCheck<60000)return;lastAutomaticCheck=now;discover();}
     private void discover(){
         if(!enabled())return;
         if(!BUSY.compareAndSet(false,true)){status.setText("Another update operation is running. Try again shortly.");return;}
@@ -86,7 +88,7 @@ final class DevelopmentUpdates {
         new Thread(()->{try{
             JSONArray releases=new JSONArray();
             for(int page=1;page<=3;page++){JSONArray batch=new JSONArray(new String(read(API+"releases?per_page=30&page="+page,2*1024*1024),"UTF-8"));for(int j=0;j<batch.length();j++)releases.put(batch.getJSONObject(j));if(batch.length()<30)break;}
-            JSONObject best=null;int current=installed();String cert=certificate();
+            JSONObject best=null;int current=installed();String cert=certificate();int runChecks=0;boolean incomplete=false;
             for(int i=0;i<releases.length();i++){
                 JSONObject r=releases.getJSONObject(i);String tag=r.optString("tag_name");
                 if(r.optBoolean("draft")||!r.optBoolean("prerelease")||!tag.matches("source-run-[0-9]+-[0-9]+"))continue;
@@ -102,14 +104,15 @@ final class DevelopmentUpdates {
                 if(best!=null&&code<=best.optInt("versionCode"))continue;
                 if(m.optInt("schema")!=1||!"signed".equals(m.optString("status"))||!tag.equals(m.optString("tag"))||!m.optString("ref").matches("refs/heads/draft-v1\\.0\\.[0-9]+")||!m.optString("commit").matches("[0-9a-f]{40}")||!m.optString("versionName").matches("[0-9]+\\.[0-9]+\\.[0-9]+")||!activity.getPackageName().equals(m.optString("packageId"))||!"phone-app.apk".equals(m.optString("asset"))||!cert.equalsIgnoreCase(m.optString("signingCertificateSha256"))||!m.optString("sha256").matches("[0-9a-f]{64}")||size<=0||size>LIMIT||size!=apk.optLong("size")||code<=current)continue;
                 String[] parts=tag.split("-");
+                if(runChecks++>=15){incomplete=true;break;}
                 JSONObject run;
-                try{run=new JSONObject(new String(read(API+"actions/runs/"+parts[2]+"/attempts/"+parts[3],65536),"UTF-8"));}catch(Exception e){continue;}
+                try{run=new JSONObject(new String(read(API+"actions/runs/"+parts[2]+"/attempts/"+parts[3],65536),"UTF-8"));}catch(Exception e){incomplete=true;break;}
                 if(!"completed".equals(run.optString("status"))||!"success".equals(run.optString("conclusion"))||!m.optString("commit").equals(run.optString("head_sha"))||!m.optString("ref").equals("refs/heads/"+run.optString("head_branch"))||!".github/workflows/step-1-1-build.yml".equals(run.optString("path"))||code!=100000L+run.optLong("run_number",-1)*100L+run.optInt("run_attempt",-1)||run.optInt("run_attempt",-1)!=Integer.parseInt(parts[3]))continue;
                 if(!("sha256:"+m.optString("sha256")).equals(apk.optString("digest")))continue;
                 if(best==null||code>best.optInt("versionCode"))best=m;
             }
-            JSONObject found=best;ui(()->{if(!enabled()||!status.isAttachedToWindow())return;candidate=found;status.setText(found==null?"No newer verified development build found":"Development "+found.optString("versionName")+" (build "+found.optInt("versionCode")+")\nCommit: "+found.optString("commit")+"\nBuilt: "+found.optString("builtAt")+"\nSigned candidate");install.setEnabled(found!=null);});
-        }catch(Exception e){ui(()->status.setText("Development check failed: "+e.getMessage()));}finally{BUSY.set(false);ui(()->check.setEnabled(enabled()));}}).start();
+            JSONObject found=best;boolean partial=incomplete;ui(()->{if(!enabled()||!status.isAttachedToWindow())return;candidate=found;status.setText(found==null?(partial?"Check incomplete; retry later":"No newer verified development build found in recent archives"):"Development "+found.optString("versionName")+" (build "+found.optInt("versionCode")+")\nCommit: "+found.optString("commit")+"\nBuilt: "+found.optString("builtAt")+"\nSigned candidate");install.setEnabled(found!=null);});
+        }catch(Exception e){ui(()->{if(enabled()&&status.isAttachedToWindow())status.setText("Development check failed: "+e.getMessage());});}finally{BUSY.set(false);ui(()->check.setEnabled(enabled()));}}).start();
     }
     private void download(JSONObject m){
         if(!enabled())return;
