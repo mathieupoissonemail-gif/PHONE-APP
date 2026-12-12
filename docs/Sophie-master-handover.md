@@ -305,3 +305,7 @@ Owner accepted latest V25 test build; exact device code unverified. Baseline eae
 
 ### V26 P/R/I reconciliation
 P26 planning archive run 49037330685 passed at 36bb60b5371e22bb14531623bec9fb74dfd3bf63. R26 draft includes compact settings, History quarantine (source and asset verified before removal), collapsed theme tools, launcher branding, title alignment and reduced polling/off-thread slideshow. I26 corrected theme icon manifest mapping, navigation icon mapping and 220 MiB target gallery cache. Draft indexes reconciled at e800bc8aa7fee5096363006be5fe3ff93ee5ef78. Custom theme PNG artwork not supplied; built-in fallback remains. Exact final R/I checkpoint and compilation/device tests outstanding. Preserve V25 and all prior builds; no stable publication.
+
+
+### M26 build checkpoint
+P26 archive run 49037330685 and R/I source archive run 49039295937 passed. Owner clarified compact settings icons are permanent Android resources independent of themes; missing ZIP icons no longer block V26. Launcher Gradle AWT import fix committed 164b7e7d. Latest draft c14c176ea03ae99dadaff4c76b0ed6265875d957, build run 49039513114. Device approval and development update availability not yet verified. Preserve V25 and stable channel.
