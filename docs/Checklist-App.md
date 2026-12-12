@@ -39,3 +39,6 @@ Inspected workflow, Gradle, manifest, DevelopmentUpdates, stable updater, Artwor
 
 ### I24 — authoritative artwork decision
 User confirms renamed GitHub artwork packages are authoritative and take precedence over conflicting legacy names, layouts and versions. Adapt app and build references to pinned GitHub Standard-Theme.zip and Neon-Theme.zip; preserve historical archives and existing installed user data. Validate manifests, asset mapping and checksums before integration. Do not revert artwork to satisfy old code.
+
+### I24 artwork migration checkpoint
+Run 48974303216 logs confirm Standard 8 backgrounds, 12 expressions, portrait and title; Neon 20 backgrounds, 20 expressions, title/startup/preview, 5 icons and sound. Both archive digests verified. Draft commits 97c1cb95, 2a6171b0, 0b4ecbb8, 6eb82c20 migrate Gradle branding, Neon downloader, Standard downloader and workflow to pinned GitHub ZIPs. Standard uses ThemeStore transactional installation; explicit artwork download selects Standard theme. Portrait mapping updated with calm fallback. Neon is test artwork as indicated by filenames. Remaining: readback, source-wide URL scan, installer concurrency, discovery limits and compatibility review. I24 estimated 50%; no device verification.
