@@ -45,7 +45,7 @@ final class ThemeStyling {
             if(child instanceof NeonTab){
                 NeonTab tab=(NeonTab)child;
                 tab.art=null;
-                java.io.File f=new ThemeStore(context).asset("icon."+keys[i]);
+                java.io.File f=new ThemeStore(context).asset("icon."+keys[tab.index]);
                 if(f!=null)try{
                     android.graphics.BitmapFactory.Options bounds=new android.graphics.BitmapFactory.Options();
                     bounds.inJustDecodeBounds=true;
