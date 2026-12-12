@@ -12,5 +12,7 @@ Living register: update after every decision, implementation and PRIME checkpoin
 | P26-06 | Mandatory Code and Quarantine Indexes | Initial files committed; source dependency audit pending |
 | P26-07 | Performance audit: hidden slideshow polling, UI-thread decoding, failed decode selection persistence, cache growth, background work | Pending measurement and inspection |
 | P26-08 | Quarantine History tab UI and obsolete tab-specific code; audit unique controls and relocate essential functions; preserve conversation memory, data and development history/updater dependencies | User requested; source audit and restoration plan pending |
+| P26-09 | Quarantine first five redundant Theme tab buttons after verifying image-based access provides equivalent functions | User proposed; parity audit pending |
+| P26-10 | Replace Android launcher icon with relevant Sophie AI identity; preserve application ID and signing; verify adaptive icon and launcher rendering | User requested; design approval pending |
 
 Preserve essential functionality, memory, settings, installed models, signing, updater and previous builds. No application code changed yet. No new quarantine entries yet. Artwork concept is not a packaged asset.
