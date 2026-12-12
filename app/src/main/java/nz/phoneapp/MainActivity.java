@@ -263,28 +263,31 @@ public class MainActivity extends Activity {
         dynamicGallery=new ThemeGallery(this);
         LinearLayout gallery=new LinearLayout(this);gallery.setOrientation(1);themes.addView(gallery);
         TextView galleryStatus=new TextView(this);themes.addView(galleryStatus);
-        Button refreshGallery=new Button(this);refreshGallery.setText("Refresh themes");themes.addView(refreshGallery);
+        LinearLayout themeTools=new LinearLayout(this);themeTools.setOrientation(1);themeTools.setVisibility(android.view.View.GONE);
+        Button showThemeTools=new Button(this);showThemeTools.setText("Theme tools");themes.addView(showThemeTools);themes.addView(themeTools);
+        showThemeTools.setOnClickListener(v->themeTools.setVisibility(themeTools.getVisibility()==android.view.View.VISIBLE?android.view.View.GONE:android.view.View.VISIBLE));
+        Button refreshGallery=new Button(this);refreshGallery.setText("Refresh themes");themeTools.addView(refreshGallery);
         Runnable loadGallery=()->dynamicGallery.refresh(entries->{gallery.removeAllViews();for(int k=0;k<entries.length();k++){org.json.JSONObject entry=entries.optJSONObject(k);if(entry!=null)addGalleryCard(gallery,entry);}},galleryStatus);
         refreshGallery.setOnClickListener(v->loadGallery.run());
         Button downloadTheme=new Button(this);
         downloadTheme.setText("Download new theme");
         onlineThemeButton=downloadTheme;
-        themes.addView(downloadTheme);
+        themeTools.addView(downloadTheme);
         downloadTheme.setOnClickListener(v->downloadTheme());
         TextView themeStatus=new TextView(this);
         themeStatus.setText("Install a local ZIP or enter a direct HTTPS theme link.");
-        themes.addView(themeStatus);
+        themeTools.addView(themeStatus);
         themeStatusView=themeStatus;
         importThemeButton=new Button(this);
         importThemeButton.setText("Install theme ZIP");
-        themes.addView(importThemeButton);
+        themeTools.addView(importThemeButton);
         Button previousTheme=new Button(this);
         previousTheme.setText("Restore previous theme");
-        themes.addView(previousTheme);
+        themeTools.addView(previousTheme);
         previousTheme.setOnClickListener(v->recoverTheme(false));
         Button resetTheme=new Button(this);
         resetTheme.setText("Restore original Sophie");
-        themes.addView(resetTheme);
+        themeTools.addView(resetTheme);
         resetTheme.setOnClickListener(v->recoverTheme(true));
         importThemeButton.setOnClickListener(v->{
             android.content.Intent i=new android.content.Intent(android.content.Intent.ACTION_OPEN_DOCUMENT);i.addCategory(android.content.Intent.CATEGORY_OPENABLE);i.setType("*/*");startActivityForResult(i,607);}
