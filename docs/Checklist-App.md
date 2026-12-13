@@ -255,3 +255,5 @@ Maintain two independent living checklists: App (owner-observed device/UI behavi
 - APP-001 / R28.02: Alba gain slider implemented; verify audible speech, comfortable volume, mute, persistence after restart, speaker/Bluetooth and absence of distortion. Pending owner test.
 
 - APP-007 / R28.03: chat scrolling fix committed; verify reopening, long replies, keyboard resize and manual history browsing on device. Pending owner test.
+
+- R28.04: development update progress/speed/ETA implemented. Owner to time next download and report stalls; speed improvement not yet verified.
