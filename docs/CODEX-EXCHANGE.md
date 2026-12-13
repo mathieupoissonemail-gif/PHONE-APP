@@ -3,14 +3,14 @@ Shared coordination ledger for the project supervisor (ChatGPT) and implementer 
 
 ## Current assignment
 - Cycle: V32, Batch A — incremental delivery consolidation.
-- Status: READY_FOR_REVIEW — E32 manual development promotion workflow prepared only. No pointer writes.
+- Status: REGISTERED — E32 development-only promotion workflow active; awaiting explicit exclusive writer confirmation at dispatch.
 - Approved baseline: c0c7bce7d0382cd905b8108ea848e1525df6158d (owner-installed V31 build 140901).
 - Target integration branch: draft-v1.0.32 (do not push until separately authorized).
 - Review branch: [codex/e32-promotion-review](https://github.com/mathieupoissonemail-gif/PHONE-APP/tree/codex/e32-promotion-review).
 - Implementation commit: e206f278653405ef0fdcb3948e04412acf079ebe.
 - Review head: 3241215b6ebd14d318a6cc05ba4f9b485f9bc4a1 based on main d381bb5fb9aa9429ce9003f6130e16b646bd6534. Candidate draft unchanged.
 - [Assignment](checkpoints/V32/P32-Codex-Brief.md) · [Implementation report](checkpoints/V32/R32-Batch-A-Codex-Report.md).
-- Next: Supervisor review before registration or dispatch. Owner must explicitly confirm exclusion of external release writers before execution.
+- Next: owner dispatches promote-development.yml on main, delivery_sha256=76a89b802ab89d8bacc810f05d340730f5b7794137f09a1d05be843e9b561c21, exclusive=true only after confirming no other release writers. No reruns; supervisor verifies result. No stable publication.
 
 ## Operating protocol
 1. Owner approves scope. Supervisor records a bounded assignment, baseline, target, permitted files, acceptance tests and safety restrictions here or links a short brief.
@@ -102,3 +102,6 @@ Owner requested next task after disabling historical repair. Supervisor verified
 Codex verified remote [implementation](https://github.com/mathieupoissonemail-gif/PHONE-APP/commit/e206f278653405ef0fdcb3948e04412acf079ebe) and [evidence](https://github.com/mathieupoissonemail-gif/PHONE-APP/commit/3241215b6ebd14d318a6cc05ba4f9b485f9bc4a1) on codex/e32-promotion-review. Zero branch runs observed. Files: .github/workflows/promote-development.yml and scripts/staging/{approval.json,promote.py,test_promote.py,E32.md}. Reuses staging inventory, pinned public replay and delivery.eligible. Requires exact approved digest, release and asset identities, disabled legacy writers, fresh owner confirmation and a first attempt. Renames the predecessor to preserve its bytes before one upload, then verifies API and public bytes. Non-atomic gap possible. Freeze on uncertainty, no automatic retry or rollback.
 
 19 offline staging/promotion tests and 10 candidate tests passed, plus actionlint and git diff --check. Read-only live preflight passed with the previously verified local manifest. External exclusivity unconfirmed. No registration, dispatch, release writes, rebuild or Android edits. See [recovery and limitations](https://github.com/mathieupoissonemail-gif/PHONE-APP/blob/3241215b6ebd14d318a6cc05ba4f9b485f9bc4a1/scripts/staging/E32.md).
+
+## E32 registration
+Owner requested next task after source review. Supervisor verified both legacy writers disabled, main unchanged at d381bb5, and review comparison contained only five promotion infrastructure files. Fast-forwarded main to exact reviewed 3241215b6ebd14d318a6cc05ba4f9b485f9bc4a1. Workflow registered active ID 452610637; development pointer remains 874299741 with original V31 digest; latest stable build-34. No pointer writes or dispatch. Owner must confirm external release writer exclusion via explicit exclusive checkbox for the exact approved manifest, then initiate fresh main dispatch. No Codex needed if owner uses UI.
