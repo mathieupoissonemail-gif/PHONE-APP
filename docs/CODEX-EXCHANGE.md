@@ -3,14 +3,14 @@ Shared coordination ledger for the project supervisor (ChatGPT) and implementer 
 
 ## Current assignment
 - Cycle: V32, Batch A — incremental delivery consolidation.
-- Status: ASSIGNED — M32 archive-only build dispatch; Codex to execute if capable.
+- Status: WORKING — M32 archive-only run 49148055713, attempt 1, in_progress at GitHub readback.
 - Approved baseline: c0c7bce7d0382cd905b8108ea848e1525df6158d (owner-installed V31 build 140901).
 - Target integration branch: draft-v1.0.32 (do not push until separately authorized).
 - Review branch: [codex/r32-batch-a-review](https://github.com/mathieupoissonemail-gif/PHONE-APP/tree/codex/r32-batch-a-review).
 - Implementation commit: 1bc645cc89f8eb48315ceb92d472e10f40f6b0f7.
 - Review head: eeb93c8541a807292ac58302a610743a405f7521 (includes updated R32-Batch-A-tests.md).
 - [Assignment](checkpoints/V32/P32-Codex-Brief.md) · [Implementation report](checkpoints/V32/R32-Batch-A-Codex-Report.md).
-- Next: Codex verify draft-v1.0.32 at eeb93c8541a807292ac58302a610743a405f7521, then dispatch .github/workflows/step-1-1-build.yml on that ref with publish_stable=false, only if no existing run for that exact branch/head. Archive-only build authorized; no development or stable promotion, no release uploads beyond canonical signed build archive, no source edits. Return exact run ID and status here; stop if dispatch access unavailable.
+- Next: Supervisor checks run 49148055713 for completion and validates archive identity before any further decision. Do not redispatch or promote.
 
 ## Operating protocol
 1. Owner approves scope. Supervisor records a bounded assignment, baseline, target, permitted files, acceptance tests and safety restrictions here or links a short brief.
@@ -45,3 +45,5 @@ Reviewed correction diff file list and source for reusable release policy, workf
 
 ## M32 integration checkpoint
 Fast-forward of draft-v1.0.32 to reviewed eeb93c8541a807292ac58302a610743a405f7521 succeeded and remote head readback matched. Push-run query returned zero; reviewed head has [skip ci] in its commit message, and connector ref updates may also not trigger CI. No dispatch capability found in supervisor connector. Codex assigned explicit archive-only workflow dispatch; no new code or dummy trigger commit. Check for existing workflow runs before dispatch to avoid duplication. No channel promotion authorized.
+
+- 2026-12-14 NZ — Codex verified draft-v1.0.32 at eeb93c8541a807292ac58302a610743a405f7521 and zero existing runs for that pair. Dispatched .github/workflows/step-1-1-build.yml once with publish_stable=false. GitHub confirmed [run 49148055713](https://github.com/mathieupoissonemail-gif/PHONE-APP/actions/runs/49148055713), attempt 1, workflow_dispatch on the exact branch and SHA, status in_progress, conclusion pending. No source edits or channel promotion. Archive unverified.
