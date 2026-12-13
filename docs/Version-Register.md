@@ -334,3 +334,7 @@ PRIME P/R/I/M/E complete for Batch A development delivery, device acceptance pen
 
 
 Owner acceptance — 14 December 2026 NZ: user reports app is up to date, has noticed nothing wrong apart from Sophie stuttering as usual. Treat as owner-reported V32 update success/broad acceptance in context of advertised 141101; exact installed build code and incremental transfer mode/bytes not explicitly confirmed. Individual retention, wake, interruption, subtitle, animation and fallback-consent tests not separately confirmed. Existing speech stutter remains open; no evidence of new regression. Prioritize speech continuity next, with memory/privacy findings retained, scope approval required. Do not advance protected installed policy until exact build identity confirmed.
+
+
+## P33 — active planning, 14 December 2026 NZ
+Owner authorized starting P33 for broad reliability/checklist remediation, speech continuity first. [P33 plan](P33-Plan.md). Draft-v1.0.33 created from V32 eeb93c8541a807292ac58302a610743a405f7521. Mandatory pre-R asset/dependency readiness and I33 independent Codex review of exact code, with corrections/recheck. Next: reconcile baseline/device identity, source paths and risks, asset inventory and separate checklist snapshots; then final P scope checkpoint. No R/build/promotion yet. Vehicle integration and encrypted backup deferred. All prior findings retained.
