@@ -17,7 +17,7 @@ final class AlbaSophieVoice implements SophieVoice {
     void reloadVoice(){
         stop();
         worker.execute(()->{
-            if(closed)return;if(engine!=null){
+            if(closed||androidControl())return;if(engine!=null){
                 engine.close();engine=null;}
             failed=false;try{
                 android.util.Log.i("SophieVoiceTrace","alba_init_begin");engine=new AlbaEngine(context);android.util.Log.i("SophieVoiceTrace","alba_init_end");status="Alba initialized; awaiting speech";}
@@ -33,8 +33,14 @@ final class AlbaSophieVoice implements SophieVoice {
         context=c.getApplicationContext();
         fallback=new AndroidSophieVoice(c);
     }
+    boolean androidControl(){return context.getSharedPreferences("voice_diagnostics",0).getBoolean("android_control",false);}
+    void setAndroidControl(boolean enabled){
+        stop();
+        context.getSharedPreferences("voice_diagnostics",0).edit().putBoolean("android_control",enabled).apply();
+        status=enabled?"Android TTS diagnostic mode":"Alba selected; awaiting speech";
+    }
     private boolean useAlba(){
-        return !closed&&!failed&&new AlbaModelStore(context).installed();
+        return !androidControl()&&!closed&&!failed&&new AlbaModelStore(context).installed();
     }
     public boolean available(){
         return useAlba()||fallback.available();
@@ -58,7 +64,7 @@ final class AlbaSophieVoice implements SophieVoice {
     private void enqueue(String s,Runnable started,IntConsumer progress){
         if(closed||s==null||s.trim().isEmpty())return;
         if(!useAlba()){
-            status=failed?status:"Alba not installed; Android offline fallback";
+            status=androidControl()?"Android TTS diagnostic mode":failed?status:"Alba not installed; Android offline fallback";android.util.Log.i("SophieVoiceTrace","android_tts_selected");
             if(progress!=null)fallback.speakProgress(s,progress);
             else fallback.speak(s,false,started);
             return;
