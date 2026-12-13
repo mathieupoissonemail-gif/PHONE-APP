@@ -1,0 +1,23 @@
+name: P30 manifest diagnostic
+on:
+  push:
+    branches: [project-docs]
+    paths: [.github/workflows/p30-manifest-diagnostic.yml]
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 2022abe789186c1ab356ba03dac3b68b5845e478
+      - name: Inspect manifests and validator
+        run: |
+          set -eu
+          for tag in development-channel source-run-49080580160-1; do
+            echo "MANIFEST $tag"
+            curl -fsSL "https://github.com/$GITHUB_REPOSITORY/releases/download/$tag/build-manifest.json" -o /tmp/manifest.json
+            jq -c '{schema,versionName,versionCode,ref,tag,packageId,status,size,deltaCount:((.deltas // [])|length),deltaBases:[.delta.baseVersionCode,.deltas[]?.baseVersionCode]}' /tmp/manifest.json
+          done
+          grep -R -n -i -E 'invalid development manifest|development-channel' app/src/main/java | cut -c1-300 | head -30
