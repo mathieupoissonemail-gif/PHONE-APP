@@ -295,3 +295,7 @@ Owner final decision: mockup 3 (Approved-chat-layout.png) is the sole approved V
 ### R29 progress — 13 December 2026 NZ
 R29 source checkpoint draft-v1.0.29 at f2f28cde2c8f2e2b21fe24a30c054cd11d44c860; implementation underway, not final inspection. V28 remains accepted baseline; exact installed code unknown; source version still 1.0.28/code 40. Stable build-34 unchanged. CI 49062107755 passed synthetic delta tests and signed build; 49066498409 passed avatar source build. Later changes not yet verified. Actual V29 delivery, device tests and stable publication pending. No additional PRIME stages.
 Owner testing pending: compact chat controls, thin transcript frame, enlarged composer avatar, open eyes/blinks, Standard and older theme switching, speech and memory regression, full bootstrap and subsequent delta update. No new owner-confirmed V29 results.
+
+## V30 owner observations
+- APP-008: Alba speech begins noticeably after text answer; reduce measured time to first audio.
+- APP-009: Answer appears as a block; reveal progressively synchronized to actual speech, pause/interruption aware; preserve full saved history.
