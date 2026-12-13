@@ -371,3 +371,5 @@ Maintain two independent living checklists: App (owner-observed device/UI behavi
 - R28.02: bounded 0–300% PCM gain, default 200%, soft peak limiter and nonfinite sample guard; persisted preference and Settings SeekBar. Source readback verified at 53b88c505da53bbb224593abe5275fc71bc2c167; compile/device tests pending.
 
 - R28.03: replaced focus-changing fullScroll with coalesced scrollTo, follow-latest on open and layout resize, manual upward scrolling suspends following until near bottom. Source verified; compile/device tests pending.
+
+- R28.04: updater now reports bytes, throughput, ETA and separate verification/install stages; 256 KiB transfer buffers, identity encoding, elapsed download logging. Existing retry, digest and certificate checks retained. Source verified; actual speed improvement and root cause unproven.
