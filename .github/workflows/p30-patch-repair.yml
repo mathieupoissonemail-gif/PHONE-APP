@@ -36,7 +36,8 @@ jobs:
           python3 scripts/create-apk-delta.py /tmp/base/phone-app.apk /tmp/target/phone-app.apk "/tmp/$asset"
           mkdir -p /tmp/classes
           javac -d /tmp/classes app/src/main/java/nz/phoneapp/ApkDelta.java $(find . -name ApkDeltaTest.java -print -quit)
-          java -cp /tmp/classes nz.phoneapp.ApkDeltaTest /tmp/base/phone-app.apk /tmp/target/phone-app.apk "/tmp/$asset" /tmp/reconstructed.apk
+          cp "/tmp/$asset" /tmp/test-only.spd
+          java -cp /tmp/classes nz.phoneapp.ApkDeltaTest /tmp/base/phone-app.apk /tmp/target/phone-app.apk /tmp/test-only.spd /tmp/reconstructed.apk
           # ApkDeltaTest verifies the target SHA-256 and deletes its output during rejection tests.
           hash=$(sha256sum "/tmp/$asset" | cut -d' ' -f1)
           size=$(stat -c%s "/tmp/$asset")
@@ -44,9 +45,11 @@ jobs:
           jq --arg asset "$asset" --arg base "$(jq -r .sha256 "$b")" --arg hash "$hash" --argjson size "$size" '.deltas = ([.deltas[]? | select(.baseVersionCode != 138801)] + [{format:"SPD1",asset:$asset,baseSha256:$base,baseVersionCode:138801,sha256:$hash,size:$size}])' "$t" > /tmp/build-manifest.json
           jq -e '(.deltas|length)<=12' /tmp/build-manifest.json
           test "$(stat -c%s /tmp/build-manifest.json)" -lt 16384
-          gh release upload "$target" "/tmp/$asset"
-          curl -fsSL "https://github.com/$GITHUB_REPOSITORY/releases/download/$target/$asset" -o /tmp/public.spd
+          gh release upload "$target" "/tmp/$asset" --clobber
+          curl -fsSL "https://github.com/$GITHUB_REPOSITORY/releases/download/$target/$asset?repair=$GITHUB_RUN_ID" -o /tmp/public.spd
           cmp "/tmp/$asset" /tmp/public.spd
+          cp /tmp/public.spd /tmp/public-test.spd
+          java -cp /tmp/classes nz.phoneapp.ApkDeltaTest /tmp/base/phone-app.apk /tmp/target/phone-app.apk /tmp/public-test.spd /tmp/public-reconstructed.apk
           gh release download development-channel -p build-manifest.json -O /tmp/current.json
           cmp "$p" /tmp/current.json
           gh release upload "$target" /tmp/build-manifest.json --clobber
