@@ -415,3 +415,7 @@ Revised V29 signed bootstrap 5ee71d6073937433e65bdb33d762037a66ca5666, run 49071
 
 ### V29 incremental delivery correction
 Owner reports previous two incremental downloads worked; offered build 136401 requests full APK. Installed code unknown. Existing single-base patch limitation confirmed in source, exact device fallback cause not verified. Approved correction: 94ad985fd7c6c1c0b9d29a9dc01807dbb1ace5d3 updater selects matching base and shows installed code; 8f651d3cc1e7dc6a75e84393c290c8f15ff47664 CI generates up to six extra verified patches. Legacy updater still reads only primary delta, so bootstrap may require full APK. CI and device acceptance pending; no stable promotion. No aesthetic changes in this correction.
+
+
+### V29 owner acceptance — 2026-12-13
+Corrected multi-base development build run 49076685441, commit 5dfda2ee768f109897141136ee88e6071f2bd5dd, CI success; archived APK 47,487,090 bytes, SHA-256 3898e578db8715089507202aa467af043ace937a0d947148cea1328793f64a52. Seven patches archived; development manifest digest matches archive. Owner confirms incremental installation, memory and voice working, keyboard send and expanded typing space working, floating avatar drag/resize and restart persistence working. V29 device acceptance complete. Exact installed code and patch byte count not independently read from device. Stable promotion not authorized; V30 implementation not started. Remaining unrelated checklist items and formal checkpoint/index reconciliation carry forward.
