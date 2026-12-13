@@ -68,15 +68,15 @@ final class ThemeGallery {
     private final java.util.concurrent.ExecutorService previews=java.util.concurrent.Executors.newSingleThreadExecutor();
     void preview(JSONObject e,ImageView view){
         if(closed)return;
-        previews.execute(()->{if(closed||Thread.currentThread().isInterrupted())return;android.graphics.Bitmap bitmap=null;
+        try{previews.execute(()->{if(closed||Thread.currentThread().isInterrupted())return;android.graphics.Bitmap bitmap=null;
             try{synchronized(this){try(ZipFile zip=new ZipFile(obtain(e))){
                 String prefix=prefix(zip);ZipEntry manifest=zip.getEntry(prefix+"manifest.json");if(manifest==null)throw new IOException("Missing manifest");String path="theme-preview.png";
                 try(InputStream in=zip.getInputStream(manifest)){JSONObject m=new JSONObject(new String(read(in,65536),"UTF-8"));JSONObject assets=m.optJSONObject("assets");if(assets!=null)path=assets.optString("preview",path);}
                 ZipEntry entry=zip.getEntry(prefix+path);if(entry==null)entry=zip.getEntry(prefix+"theme-preview.png");if(entry==null)entry=zip.getEntry(prefix+"branding/theme-preview.png");
                 if(entry!=null){byte[] bytes;try(InputStream in=zip.getInputStream(entry)){bytes=read(in,4*1024*1024);}BitmapFactory.Options o=new BitmapFactory.Options();o.inJustDecodeBounds=true;BitmapFactory.decodeByteArray(bytes,0,bytes.length,o);if(o.outWidth>0&&o.outHeight>0&&o.outWidth<=4096&&o.outHeight<=4096&&(long)o.outWidth*o.outHeight<=12000000){o.inJustDecodeBounds=false;o.inSampleSize=Math.max(1,Math.max(o.outWidth/528,o.outHeight/1056));bitmap=BitmapFactory.decodeByteArray(bytes,0,bytes.length,o);}}
             }}}catch(Exception ignored){}
-            final android.graphics.Bitmap image=bitmap;activity.runOnUiThread(()->{if(!closed&&!activity.isDestroyed()&&!activity.isFinishing()&&image!=null)view.setImageBitmap(image);});
-        });
+            final android.graphics.Bitmap image=bitmap;activity.runOnUiThread(()->{if(!closed&&!activity.isDestroyed()&&!activity.isFinishing()&&image!=null){view.setImageBitmap(image);view.setBackgroundColor(0xFF071225);}});
+        });}catch(java.util.concurrent.RejectedExecutionException ignored){}
     }
     private String prefix(ZipFile zip)throws IOException{
         if(zip.getEntry("manifest.json")!=null)return "";
