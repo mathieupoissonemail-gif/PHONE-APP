@@ -113,7 +113,7 @@ final class AlbaSophieVoice implements SophieVoice {
                 }
                 catch(Exception|LinkageError e){
                     if(epoch.get()==token&&!closed){
-                        failed=true;status="Alba failed: "+e.getClass().getSimpleName()+"; Android offline fallback";android.util.Log.e("SophieAlba","Alba unavailable",e);if(progress!=null)fallback.speakProgress(s,progress);else fallback.speak(s,false,began?null:started);}
+                        android.util.Log.i("SophieVoiceTrace","alba_fallback_"+e.getClass().getSimpleName());failed=true;status="Alba failed: "+e.getClass().getSimpleName()+"; Android offline fallback";android.util.Log.e("SophieAlba","Alba unavailable",e);if(progress!=null)fallback.speakProgress(s,progress);else fallback.speak(s,false,began?null:started);}
                 }
                 finally{
                     pending.decrementAndGet();}
@@ -126,6 +126,7 @@ final class AlbaSophieVoice implements SophieVoice {
     }
     public void stop(){
         epoch.incrementAndGet();
+        android.util.Log.i("SophieVoiceTrace","voice_stop");
         level=0;
         fallback.stop();
         AudioTrack t=track;
