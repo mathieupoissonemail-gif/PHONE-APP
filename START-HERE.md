@@ -195,3 +195,9 @@ PRIME-CHECKPOINT: v1.0.30-P
 
 ### R30 owner scope freeze — 13 December 2026 NZ
 Speech interruption source commits 74a0505221fb7afc59bfab57de662c0b5cf119c7 and 4068e3efd264cdfc790062e20da2daf1bad85073 invalidate cancelled Alba queue counts, guard playback/fallback against stale epochs, and cancel prior response before microphone permission/model setup. Native synthesis already running may finish before later queued work; hands-free automatic barge-in during active speech remains unverified and is not claimed fixed. Owner explicitly requests no further feature implementation in V30 to isolate regressions. Defer encrypted private memory backup/sync and remaining unimplemented improvements to V31 (proposed 1.0.31), retaining all App and Code IDs and evidence; do not close deferred findings. Proceed with R30 reconciliation/checkpoint and I30 inspection of existing changes, only corrective fixes necessary for safe V30 testing, then M30 signed incremental development candidate after inspection. Preserve V29 data, updater, signing, themes, models and archives. No device acceptance or stable promotion. All 54 code findings remain subject to review; do not misrepresent incomplete audit as passed.
+
+
+### R30 source checkpoint
+Source 4068e3efd264cdfc790062e20da2daf1bad85073; 13 commits ahead of V29, three modified Java files, no deletions. Separate R30 App and Code snapshots archived in Git. Owner scope freeze; I30 inspection and version bump pending. No device acceptance or stable promotion.
+
+PRIME-CHECKPOINT: v1.0.30-R
