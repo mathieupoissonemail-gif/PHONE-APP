@@ -406,3 +406,6 @@ Draft `draft-v1.0.30.1`: Standard ZIP offline migration and extensible approved-
 
 
 Owner follow-up: Hello Sophie and stop listening both work on currently installed app; wake response is noticeably delayed. Retain latency improvement and V30.1 regression acceptance as open; do not infer new build installed. Development check reports Invalid development manifest.
+
+
+Owner acceptance follow-up — V31 corrective delivery (140901), 2026-12-14 NZ: incremental installation successful from V30 138801; natural blinking and breathing confirmed working. Breathing is subtle image scaling only; future realism refinement deferred. Hello Sophie, hands-free interruption, stop listening and retention/restart regression tests remain pending on this installed version. Permanent incremental delivery pipeline consolidation remains open separately.
