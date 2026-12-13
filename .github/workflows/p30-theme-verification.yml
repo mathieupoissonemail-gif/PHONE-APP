@@ -20,6 +20,9 @@ jobs:
           p=pathlib.Path('themes/Standard-Theme.zip')
           data=p.read_bytes()
           print('bytes:',len(data))
+          print('sha256:',hashlib.sha256(data).hexdigest())
+          import subprocess
+          print('artwork commit:',subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip())
           assert hashlib.sha1(f'blob {len(data)}\0'.encode()+data).hexdigest()=='f87971d0563f6a5dd79090424d4c8becd33afca6'
           with zipfile.ZipFile(p) as z:
               assert z.testzip() is None
@@ -27,7 +30,9 @@ jobs:
               m=[n for n in names if n.endswith('/manifest.json')]
               assert len(m)==1
               manifest=json.loads(z.read(m[0]))
-              print('manifest:',json.dumps(manifest,ensure_ascii=True)[:3000])
+              for name,digest in manifest['files'].items():
+                  assert hashlib.sha256(z.read('Standard-Theme/'+name)).hexdigest()==digest, name
+              print('all manifest hashes verified:',len(manifest['files']))
               for suffix in ('avatar-blink-half.jpg','avatar-blink-closed.jpg'):
                   matches=[n for n in names if n.endswith('/'+suffix)]
                   assert len(matches)==1
