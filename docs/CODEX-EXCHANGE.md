@@ -3,14 +3,14 @@ Shared coordination ledger for the project supervisor (ChatGPT) and implementer 
 
 ## Current assignment
 - Cycle: V32, Batch A — incremental delivery consolidation.
-- Status: REGISTERED — E32 development-only promotion workflow active; awaiting explicit exclusive writer confirmation at dispatch.
+- Status: DEVELOPMENT_PUBLISHED — E32 succeeded; device acceptance pending.
 - Approved baseline: c0c7bce7d0382cd905b8108ea848e1525df6158d (owner-installed V31 build 140901).
 - Target integration branch: draft-v1.0.32 (do not push until separately authorized).
 - Review branch: [codex/e32-promotion-review](https://github.com/mathieupoissonemail-gif/PHONE-APP/tree/codex/e32-promotion-review).
 - Implementation commit: e206f278653405ef0fdcb3948e04412acf079ebe.
 - Review head: 3241215b6ebd14d318a6cc05ba4f9b485f9bc4a1 based on main d381bb5fb9aa9429ce9003f6130e16b646bd6534. Candidate draft unchanged.
 - [Assignment](checkpoints/V32/P32-Codex-Brief.md) · [Implementation report](checkpoints/V32/R32-Batch-A-Codex-Report.md).
-- Next: owner dispatches promote-development.yml on main, delivery_sha256=76a89b802ab89d8bacc810f05d340730f5b7794137f09a1d05be843e9b561c21, exclusive=true only after confirming no other release writers. No reruns; supervisor verifies result. No stable publication.
+- Next: owner installs and tests 141101; supervisor reconciles device acceptance and policy before next approved scope. No new Codex assignment, rebuild or stable promotion.
 
 ## Operating protocol
 1. Owner approves scope. Supervisor records a bounded assignment, baseline, target, permitted files, acceptance tests and safety restrictions here or links a short brief.
@@ -105,3 +105,11 @@ Codex verified remote [implementation](https://github.com/mathieupoissonemail-gi
 
 ## E32 registration
 Owner requested next task after source review. Supervisor verified both legacy writers disabled, main unchanged at d381bb5, and review comparison contained only five promotion infrastructure files. Fast-forwarded main to exact reviewed 3241215b6ebd14d318a6cc05ba4f9b485f9bc4a1. Workflow registered active ID 452610637; development pointer remains 874299741 with original V31 digest; latest stable build-34. No pointer writes or dispatch. Owner must confirm external release writer exclusion via explicit exclusive checkbox for the exact approved manifest, then initiate fresh main dispatch. No Codex needed if owner uses UI.
+
+
+## V32 Batch A — verified development publication (14 December 2026 NZ)
+Owner-confirmed installed baseline remains V31 1.0.31/140901 (source c0c7bce7d0382cd905b8108ea848e1525df6158d, archive source-run-49101911046-1); recovery V30/138801 (source 2022abe789186c1ab356ba03dac3b68b5845e478, archive source-run-49080580160-1). Development now 1.0.32/141101, draft-v1.0.32 exact reviewed source eeb93c8541a807292ac58302a610743a405f7521. Build run 49148055713 (#411 attempt 1) succeeded including 10 delivery tests, compile/sign/archive; APK 51775673 bytes SHA256 728b30cea6b9c15b338e132e236dc377a4512d16066e54b838c09dd4d310e573; signer 9c82ba20ae605a7649880214148b40139191cd75e5b4f0694f7b190ecdf2ec12. Archive source-run-49148055713-1, release 480698192, original assets preserved.
+Staging run 49150757230 succeeded, both public SPD1 paths reconstructed exact signed APK. 140901 patch phone-app.spd ID 875966981, 919874 bytes SHA256 02925c49aa6f85923f03011052a10ac08b7989156e3c5beca7cad9a06e4f4ada (98.22% smaller than full APK); recovery 138801 patch ID 875967172, 5311139 bytes SHA256 7ed62d55128e26e91667498d8bfe0825e3a3784ae49a778afba4d21d50575d35. Approved delivery manifest ID 875967410, 1124 bytes SHA256 76a89b802ab89d8bacc810f05d340730f5b7794137f09a1d05be843e9b561c21.
+Owner dispatched promotion run 49153052088, attempt 1, completed success including fresh public reconstruction and one guarded pointer replacement. Development release 479974835 new build-manifest.json ID 876045352 matches approved size/digest; old asset 874299741 preserved as previous-874299741.json SHA256 3f8d893f7c927ee0345e6749af908ea360d66ad2c756bff96094b5c46811a6f7. Stable latest build-34 unchanged. Supervisor verified CI and API metadata, not independently downloaded binaries; live CI and Codex performed public byte verification.
+Infrastructure: main d381bb5fb9aa9429ce9003f6130e16b646bd6534 registered stage-archive.yml (452594266), main 3241215b6ebd14d318a6cc05ba4f9b485f9bc4a1 registered promote-development.yml (452610637). Both manual only; 19 local staging/promotion tests reported passed. Legacy build 448947935 and p30-patch-repair 452196904 disabled manually; main push build removed, stable dispatch requires explicit publish_stable. Keep history. Canonical workflow requires new reviewed approval.json for future candidates, separate staging/promotion approval and exclusive writer window; non-atomic pointer replacement has preserved predecessor and freeze/recovery protocol. No automatic retries. Future build workflow re-enable only after review and authorization. No Android code added by staging/promotion infrastructure.
+PRIME P/R/I/M/E complete for Batch A development delivery, device acceptance pending. User informed update is available; installation not assumed. Test incremental 920 KB route, installed 141101, persistence, voice, subtitle sync, wake/stop, interruption, blink/breathe, theme and geometry; full fallback consent now in V32 updater only, do not force unnecessary real full download. CX-001–004,006–007/A44/032 implemented with CI/public evidence; device behavior remains unverified. CX-005/A46 historical writer disabled, retirement/cleanup pending; CX-024/A43 dependency digest deferred. Memory/privacy and speech continuity next priorities, not yet implemented or approved. No stable promotion.
