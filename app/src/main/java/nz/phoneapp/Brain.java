@@ -307,7 +307,6 @@ public class Brain {
             if(end<0)return;
             String sentence=live.substring(start,end), visible=live.substring(0,end);
             queued[0]=end;
-            final long speechQueued=now();
             if(start==0)metric("Turn "+current+": first speech segment queued");
             a.runOnUiThread(()->{
                 if(!closed&&turn==current)voice.speakProgress(sentence,offset->a.runOnUiThread(()->{
