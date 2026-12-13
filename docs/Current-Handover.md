@@ -1,5 +1,5 @@
 # Sophie — current development handover
-Updated 14 December 2026 NZ | **P32 planning open — first-batch approval pending**.
+Updated 14 December 2026 NZ | **P32 Batch A handoff ready — Codex local implementation next**.
 
 ## 1. Read this first
 [Entry point and document index](../START-HERE.md) · [Permanent PRIME rules](Sophie-master-handover.md).
@@ -16,7 +16,7 @@ This file is the rolling current checkpoint, not a duplicate of the checklists o
 | Previous installed/recovery source | V30 build 138801, commit 2022abe789186c1ab356ba03dac3b68b5845e478; archive source-run-49080580160-1; preserve both |
 | Development delivery | V31 140901; repaired SPD1 patch 5,311,139 bytes for 138801; [public verification run 49103232206](https://github.com/mathieupoissonemail-gif/PHONE-APP/actions/runs/49103232206); owner confirmed install |
 | Stable channel | Last recorded stable build-34 (V23); no stable promotion authorized in this cycle; reverify live if relevant |
-| Next version | 1.0.32 proposed; existing draft-v1.0.32 verified identical to V31 source. [P32 plan](P32-Plan.md); first-batch scope approval pending |
+| Next version | 1.0.32 proposed; existing draft-v1.0.32 verified identical to V31 source. [P32 plan](P32-Plan.md); Batch A brief ready; no remote integration approved |
 
 ## 3. Chronological checkpoint
 | Sequence | Result |
@@ -29,11 +29,11 @@ This file is the rolling current checkpoint, not a duplicate of the checklists o
 | Owner acceptance | Incremental install, blinking and subtle scaling-based breathing confirmed. Owner said everything seems to work broadly; individual wake/interruption/retention tests not separately confirmed on 140901. Choppy speech while AI generates remains. |
 | Independent audit | Complete Codex report archived; 32 CX findings indexed separately from original A findings, with overlap references. No audit implementation authorized. |
 
-## 4. Next action — P planning
+## 4. Next action — Codex Batch A
 1. Live reconciliation completed: both V31 and V32 draft heads match accepted source; development manifest metadata matches V31 archive; stable latest build-34. Keep both checklists and signed archives; close only evidenced tests. See [P32 plan](P32-Plan.md) for evidence.
 2. Review the owner-approved permanent delivery requirements and Codex findings CX-001–007, CX-024, CX-032 first. Propose a lean consolidation scope (protected 140901 base, fail-closed promotion, consent for full fallback, immutable test inputs, safe revalidation and retirement of temporary active workflows). No extra build merely to repair metadata.
 3. Discuss memory/privacy (CX-011,016,017,020–023) and speech continuity (CX-009,010,018,019) as next priorities. Codex confirmed serialized Alba synthesis/playback and early text release; exact device timing remains unmeasured. Preserve subtitle timing, interruption, short-reply responsiveness and low RAM.
-4. Obtain explicit first-batch scope approval. Dedicated branch already exists and was verified; complete P checkpoint and snapshot both checklists separately before R. No implementation, new build or stable export authorized by this handover.
+4. Owner directed continuation after first-batch proposal. Separate App/Code planning snapshots verified; [Codex local-only implementation brief](checkpoints/V32/P32-Codex-Brief.md) and P checkpoint committed. Send the brief to Codex, return its reviewable diff and test evidence. No remote push, build or publication before independent inspection and integration approval; current draft pushes can automatically advertise candidates. Named stage tag unavailable; exact commit checkpoint 0d7f921170ef33fb989325802e1f90e2213820fc.
 
 ## 5. Source-of-truth index
 - [App Checklist](Checklist-App.md): owner/device evidence, including breathing and speech continuity feedback.
