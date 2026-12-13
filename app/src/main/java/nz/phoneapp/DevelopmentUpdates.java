@@ -30,7 +30,7 @@ final class DevelopmentUpdates {
         screen.addView(enabled);
         status=new TextView(activity);
         screen.addView(status);
-        check=new Button(activity);check.setText("Check development builds");screen.addView(check);
+        check=new Button(activity);check.setText("Check development builds · V29.2");screen.addView(check);
         install=new Button(activity);install.setText("Install development build");screen.addView(install);
         install.setEnabled(false);
         check.setEnabled(enabled.isChecked());
