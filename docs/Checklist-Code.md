@@ -392,3 +392,8 @@ Reviewed all 12 changed-file diffs across R28. Gradle limits confirmed present (
 
 ### V29 owner priority — incremental development updates
 Owner explicitly prioritizes incremental APK delivery in V29. Within existing PRIME M and performance checklist (no additional stages), investigate and implement exact-base signed APK binary patches, verify base hash, reconstructed target SHA-256, package, signing certificate and increasing versionCode before installation; retain automatic full APK fallback and archived builds. Measure patch size and end-to-end update time against full download; preserve all local data. V28 delivery and phone acceptance remain prerequisite; no V29 implementation yet.
+
+### V28 acceptance / V29 handover (13 December 2026)
+Owner reports Alba louder and all five requested device tests working well; exact installed version string still needs confirmation (owner initially said 29). V29 priorities: incremental signed APK updates with full fallback, approved chat layout (remove heading, thin transcript frame, compact upper-right controls, larger avatar left of input), idle avatar eyes open with subtle continuous idle animation including natural intermittent blinking; preserve speaking/listening animations and avoid excess CPU/battery use. Approved mockup reference file_0000000094fc81fa9b06f4f01196183f (image not archived in repository). Automatic draft delivery restored on V28 commit 4431c1689531fa2ed4ff0b9e8195ea6576ef9d07; verify run 49057948997 and public manifest before closing V28. No stable authorization. Begin P29 by reconciling all five canonical documents and verified V28 baseline, then create dedicated draft-v1.0.29 before implementation. No extra PRIME stages.
+
+CI run 49057948997 status: completed; conclusion: success.
