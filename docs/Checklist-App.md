@@ -403,3 +403,6 @@ Live project-docs head verified at b2f773f6b9009fdfdf3bf14607e186db2d829308; dra
 
 ### R30.1 implementation checkpoint — pending build and device acceptance
 Draft `draft-v1.0.30.1`: Standard ZIP offline migration and extensible approved-theme registry; blink-closed alias; 3.6% breathing; offline partial wake recognition/retry; barge-in with spoken-text echo guard. Source review corrected duplicate return (`b0eb91c62755da4948bd30a0c0a92e77a7778dfe`). All four are implemented, NOT accepted or compiled. Preserve existing checklist IDs/statuses, deferred V31 backup/audit scope, V30 baseline and stable channel. Next: verify build workflow and compile; test incremental install and all four behaviors. Gallery remains permanent and expandable. Theme fallback and runtime echo behavior require regression verification.
+
+
+Owner follow-up: Hello Sophie and stop listening both work on currently installed app; wake response is noticeably delayed. Retain latency improvement and V30.1 regression acceptance as open; do not infer new build installed. Development check reports Invalid development manifest.
