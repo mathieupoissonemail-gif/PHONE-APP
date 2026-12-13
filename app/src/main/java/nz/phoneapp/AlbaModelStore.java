@@ -25,7 +25,7 @@ final class AlbaModelStore {
     synchronized boolean installed(){
         try{
             validate(model(),config());
-            return tokens().isFile()&&tokens().length()>0;
+            return new File(model().getParentFile(),".sherpa-compatible-v1").isFile()&&tokens().isFile()&&tokens().length()>0;
         }
         catch(Exception e){
             return false;
@@ -56,6 +56,38 @@ final class AlbaModelStore {
         finally{
             clear(stage);
         }
+    }
+    synchronized void downloadCompatible() throws Exception {
+        if(!root.isDirectory()&&!root.mkdirs())throw new IOException("Cannot create voice storage");
+        File stage=Files.createTempDirectory(root.toPath(),"compatible-").toFile();
+        File active=new File(root,"active"),backup=new File(root,"previous");
+        try{
+            String base="https://huggingface.co/csukuangfj/vits-piper-en_GB-alba-medium/resolve/main/";
+            fetch(base+MODEL,new File(stage,MODEL),150L*1024*1024);
+            fetch(base+CONFIG,new File(stage,CONFIG),1024*1024);
+            fetch(base+"tokens.txt",new File(stage,"tokens.txt"),1024*1024);
+            validate(new File(stage,MODEL),new File(stage,CONFIG));
+            if(new File(stage,"tokens.txt").length()==0)throw new IOException("Empty tokens");
+            if(!new File(stage,".sherpa-compatible-v1").createNewFile())throw new IOException("Cannot mark compatible model");
+            if(backup.exists()&&!active.exists())Files.move(backup.toPath(),active.toPath());
+            clear(backup);
+            if(active.exists())Files.move(active.toPath(),backup.toPath());
+            try{Files.move(stage.toPath(),active.toPath(),StandardCopyOption.ATOMIC_MOVE);}
+            catch(Exception e){if(backup.exists()&&!active.exists())Files.move(backup.toPath(),active.toPath());throw e;}
+        }finally{clear(stage);}
+    }
+    private static void fetch(String url,File target,long max)throws IOException{
+        java.net.HttpURLConnection c=(java.net.HttpURLConnection)new java.net.URL(url).openConnection();
+        c.setConnectTimeout(20000);c.setReadTimeout(60000);
+        try{
+            if(c.getResponseCode()!=200)throw new IOException("Voice download HTTP "+c.getResponseCode());
+            try(InputStream in=c.getInputStream();FileOutputStream out=new FileOutputStream(target)){
+                byte[] buf=new byte[65536];long total=0;int n;
+                while((n=in.read(buf))!=-1){total+=n;if(total>max)throw new IOException("Voice file too large");out.write(buf,0,n);}
+                if(total==0||(c.getContentLengthLong()>0&&total!=c.getContentLengthLong()))throw new IOException("Incomplete voice download");
+                out.getFD().sync();
+            }
+        }finally{c.disconnect();}
     }
     private void copy(Uri uri,File target,long max) throws IOException {
         try(InputStream in=context.getContentResolver().openInputStream(uri);FileOutputStream out=new FileOutputStream(target)){
