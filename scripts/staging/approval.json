@@ -4,6 +4,11 @@
   "source": "eeb93c8541a807292ac58302a610743a405f7521",
   "draft": "draft-v1.0.32",
   "predecessor": "3f8d893f7c927ee0345e6749af908ea360d66ad2c756bff96094b5c46811a6f7",
+  "development": {
+    "release": 479974835,
+    "previous_asset": 874299741,
+    "delivery_asset": 875967410
+  },
   "originals": {
     "build-manifest.json": [875883989, "1bac7598763f52522f112cf54881dc77fa7ddd76ae2ddc1b001750a014efee88"],
     "build-provenance.txt": [875883982, "d8e5a5b8284b9422415d92ea568d9f7130310f60b65b4b559e53e7b1ddd24823"],
