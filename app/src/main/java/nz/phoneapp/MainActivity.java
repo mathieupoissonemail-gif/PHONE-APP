@@ -861,11 +861,8 @@ public class MainActivity extends Activity {
                 // Small vertical breathing motion; never change measured avatar size or saved position.
                 boolean breathe=visible&&mode==0&&!avatarTyping[0];
                 if(android.os.Build.VERSION.SDK_INT>=26&&!android.animation.ValueAnimator.areAnimatorsEnabled())breathe=false;
-                float target=breathe?(float)(1.0+0.008*(1.0-Math.cos(2.0*Math.PI*(now%4400L)/4400.0))):1f;
-                if(blinkPhase==0){
-                    if(breathe)portrait.animate().scaleY(target).setDuration(150).setInterpolator(new android.view.animation.LinearInterpolator()).start();
-                    else {portrait.animate().cancel();portrait.setScaleY(1f);}
-                }
+                float target=breathe?(float)(1.0+0.018*(1.0-Math.cos(2.0*Math.PI*(now%4400L)/4400.0))):1f;
+                portrait.setScaleY(target);
                 if(nextBlink==0)nextBlink=now+3500;
                 android.graphics.drawable.Drawable calm=faces.get("calm"),half=faces.get("half-blink"),full=faces.get("blink");
                 if(blinkPhase!=0){
@@ -897,7 +894,7 @@ public class MainActivity extends Activity {
                     }else portrait.setImageDrawable(face);
                     previous=candidate;
                 }
-                portrait.postDelayed(this,visible?150:1000);
+                portrait.postDelayed(this,visible?(breathe?50:150):1000);
             }
         });
         java.util.List<String> scenes=new java.util.ArrayList<>();
