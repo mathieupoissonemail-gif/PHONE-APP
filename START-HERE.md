@@ -209,3 +209,9 @@ R30 reopened for owner-requested Hello Sophie activation and Stop listening deac
 
 ### I30 corrective source checkpoint and automatic draft CI
 Exact source 2022abe789186c1ab356ba03dac3b68b5845e478, 19 commits ahead and 0 behind accepted V29 5dfda2ee768f109897141136ee88e6071f2bd5dd. Four Java files plus version metadata changed; no deletions; updater and signing unchanged. Inspection corrections 004b45a1f96b4cd2e0c5f0bde085261c119ee621 and 7fbdac2ba7a594667fee8fd62b1d034e9ff73271 isolate maintenance from microphone standby and allocate request 608. VersionName 1.0.30, base versionCode 42; actual CI code pending. Auto push CI run 49080580160 queued. This is source inspection progress, not confirmed build readiness or completed permanent I archive. Verify revised R/I immutable checkpoints, actual compile, signing, permanent archive and incremental delivery before device acceptance. Verify wake phrase accuracy, microphone lifecycle, interruptions, subtitle timing, theme frames, battery and V29 regression on phone. Encrypted backup and remaining audit work deferred to V31. No stable publication authorization.
+
+
+### Revised R30 / I30 source checkpoint
+Final source 2022abe789186c1ab356ba03dac3b68b5845e478; original R tag v1.0.30-R verified at 54d53accadb576b91094dda1a8d6992a0af57fd2 and preserved. Separate final R and I App/Code snapshots archived. I30 reviewed scope and corrected permission identifier, standby/maintenance coordination, version metadata. CI 49080580160 build underway; source checkpoint, synthetic delta reconstruction, artwork download and signing credentials passed. Compilation, signed delivery, exact archive and device verification pending. No stable authorization; V31 deferrals preserved.
+
+PRIME-CHECKPOINT: v1.0.30-I
