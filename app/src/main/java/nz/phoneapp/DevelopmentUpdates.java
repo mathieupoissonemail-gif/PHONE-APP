@@ -111,6 +111,50 @@ final class DevelopmentUpdates {
         JSONObject head=new JSONObject(new String(read(API+"branches/"+branch,65536),"UTF-8"));
         return m.getString("commit").equals(head.getJSONObject("commit").getString("sha"));
     }
+    private boolean tryDelta(JSONObject m, File output) {
+        File patch = null;
+        try {
+            JSONObject d = m.optJSONObject("delta");
+            if (d == null || !"SPD1".equals(d.optString("format"))) return false;
+            long size = d.getLong("size"), target = m.getLong("size");
+            if (size <= 0 || size >= target || target > LIMIT ||
+                !d.getString("sha256").matches("[0-9a-f]{64}") ||
+                !d.getString("baseSha256").matches("[0-9a-f]{64}") ||
+                !"phone-app.spd".equals(d.getString("asset")) ||
+                d.getInt("baseVersionCode") != installed()) return false;
+            ApplicationInfo info = activity.getApplicationInfo();
+            if (info.splitSourceDirs != null && info.splitSourceDirs.length != 0) return false;
+            File base = new File(info.sourceDir);
+            if (!ApkDelta.sha256(base).equals(d.getString("baseSha256"))) return false;
+            patch = File.createTempFile("development-", ".spd", activity.getCacheDir());
+            ui(() -> status.setText("Downloading incremental update…"));
+            long started = android.os.SystemClock.elapsedRealtime();
+            HttpURLConnection c = (HttpURLConnection)new URL(DOWNLOAD + m.getString("tag") + "/phone-app.spd").openConnection();
+            c.setConnectTimeout(20000); c.setReadTimeout(60000);
+            c.setRequestProperty("Accept-Encoding", "identity");
+            try {
+                if (c.getResponseCode() != 200) throw new IOException("Patch download unavailable");
+                try (InputStream in = c.getInputStream(); OutputStream out = new FileOutputStream(patch)) {
+                    byte[] buffer = new byte[65536]; int n; long total = 0;
+                    while ((n = in.read(buffer)) != -1) {
+                        total += n;
+                        if (total > size) throw new IOException("Patch too large");
+                        out.write(buffer, 0, n);
+                    }
+                    if (total != size) throw new IOException("Incomplete patch");
+                }
+            } finally { c.disconnect(); }
+            ui(() -> status.setText("Reconstructing and verifying signed APK…"));
+            ApkDelta.apply(base, patch, output, d.getString("baseSha256"), d.getString("sha256"), m.getString("sha256"), target);
+            android.util.Log.i("SophieUpdates", "Delta bytes=" + size + " fullBytes=" + target + " elapsedMs=" + (android.os.SystemClock.elapsedRealtime()-started));
+            return true;
+        } catch (Exception e) {
+            android.util.Log.w("SophieUpdates", "Delta failed; using full APK", e);
+            output.delete();
+            ui(() -> status.setText("Incremental update unavailable; downloading full APK…"));
+            return false;
+        } finally { if (patch != null) patch.delete(); }
+    }
     private void download(JSONObject m){
         if(!enabled())return;
         if(!activity.getPackageManager().canRequestPackageInstalls()){activity.startActivity(new Intent(android.provider.Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,android.net.Uri.parse("package:"+activity.getPackageName())));return;}
@@ -122,6 +166,7 @@ final class DevelopmentUpdates {
             file=File.createTempFile("development-",".apk",activity.getCacheDir());
             long expected=m.getLong("size");long total=0;
             long downloadStarted=android.os.SystemClock.elapsedRealtime();
+            if(tryDelta(m,file)) total=expected;
             for(int attempt=0;attempt<4&&total<expected;attempt++){
                 HttpURLConnection c=null;
                 try{
