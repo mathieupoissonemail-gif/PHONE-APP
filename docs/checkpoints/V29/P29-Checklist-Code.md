@@ -1,0 +1,8 @@
+# P29 Code checklist snapshot — technical audit
+Date 2026-12-13 NZ. Independent living source: project-docs/docs/Checklist-Code.md; IDs A01–A54 carried unchanged unless evidenced.
+- V28 source review details: project-docs/docs/I28-Inspection.md. R28 had 5 source corrections/compile pending, 14 partial and 35 unresolved or unverified at I28; later signed run 49057948997 passed, not a blanket audit closure.
+- P29-01 incremental verified signed APK delta: assess exact-base APK availability/hash and patch format. Must verify base hash, reconstructed signed target hash, app ID, certificate, versionCode, archive retention, backward compatibility and full APK fallback; measure downloads/time.
+- P29-02 responsive chat restructuring: inspect MainActivity and existing activity/dialog views; preserve accessibility, scrolling, keyboard and themes. Cross-reference A03/A04/A10/A11/A22/A35/A37/A52 where applicable; no automatic closure.
+- P29-03 idle expressions/animation: inspect active theme manifest keys, renderer and state reader; ensure eyes-open fallbacks, blinking without expensive bitmap decoding or timers and no impact on speaking/listening transitions. Cross-reference A06/A36 and avatar-related rows without blanket closure.
+- Preservation and security: A43 dependency/runtime/model digest pinning still incomplete; A44/A45/A49/A50 publication/archival/updater checks remain ongoing; A47/A54 private memory backup not implemented or verified. Do not remove working source or downloaded data.
+- V28 owner acceptance and delivery: source 4431c1689531fa2ed4ff0b9e8195ea6576ef9d07; successful signed/archive/pointer run 49057948997; exact installed APK/code unknown. No R29 source changes, build or publish yet.
