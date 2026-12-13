@@ -406,7 +406,7 @@ public class Brain {
                 if(isWakeCommand(text)){listen();return;}
                 previewHandler.removeCallbacks(wakeRetry);
                 previewHandler.postDelayed(wakeRetry,error==null||"No speech recognized".equals(error)?150:2500);
-            },null,partial->{
+            },()->{},partial->{
                 if(closed||!foreground||token!=recognitionEpoch||!standby||!isWakeCommand(partial))return;
                 standby=false;++recognitionEpoch;vosk.stop();previewHandler.post(()->{if(!closed&&foreground&&!maintenance&&wakeEnabled)listen();});
             });
