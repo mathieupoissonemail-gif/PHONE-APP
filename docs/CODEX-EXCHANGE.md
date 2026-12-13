@@ -3,14 +3,14 @@ Shared coordination ledger for the project supervisor (ChatGPT) and implementer 
 
 ## Current assignment
 - Cycle: V32, Batch A — incremental delivery consolidation.
-- Status: ASSIGNED — E32 guarded promotion workflow preparation; no pointer write until exclusive writer control is confirmed.
+- Status: READY_FOR_REVIEW — E32 manual development promotion workflow prepared only. No pointer writes.
 - Approved baseline: c0c7bce7d0382cd905b8108ea848e1525df6158d (owner-installed V31 build 140901).
 - Target integration branch: draft-v1.0.32 (do not push until separately authorized).
-- Review branch: [codex/m32-staging-review](https://github.com/mathieupoissonemail-gif/PHONE-APP/tree/codex/m32-staging-review).
-- Implementation commit: ad5ca9b45d373489084d90355daae06265cade31.
-- Review head: 16fc2f641f1adab0630de03660a691674efebb2b. Candidate draft stays at eeb93c8541a807292ac58302a610743a405f7521.
+- Review branch: [codex/e32-promotion-review](https://github.com/mathieupoissonemail-gif/PHONE-APP/tree/codex/e32-promotion-review).
+- Implementation commit: e206f278653405ef0fdcb3948e04412acf079ebe.
+- Review head: 3241215b6ebd14d318a6cc05ba4f9b485f9bc4a1 based on main d381bb5fb9aa9429ce9003f6130e16b646bd6534. Candidate draft unchanged.
 - [Assignment](checkpoints/V32/P32-Codex-Brief.md) · [Implementation report](checkpoints/V32/R32-Batch-A-Codex-Report.md).
-- Next: prepare minimal manual development-only promotion workflow for independent review, reusing staged approval and public validation. No release writes or dispatch yet.
+- Next: Supervisor review before registration or dispatch. Owner must explicitly confirm exclusion of external release writers before execution.
 
 ## Operating protocol
 1. Owner approves scope. Supervisor records a bounded assignment, baseline, target, permitted files, acceptance tests and safety restrictions here or links a short brief.
@@ -97,3 +97,8 @@ Owner directed next step after explicit development-only promotion proposal. Aut
 
 ## E32 next task
 Owner requested next task after disabling historical repair. Supervisor verified repair and old build disabled and no queued/in-progress runs. External writer exclusivity is not independently established; do not assume owner silence proves it. Prepare a minimal manually dispatched development-only promotion operation on a safe review branch; reuse existing staging approval, pinned candidate and public replay; bind exact predecessor release 479974835 asset 874299741 and digest, exact candidate 480698192 delivery manifest asset 875967410 and digest, preserve predecessor bytes, check monotonic version and identity immediately before replacement, verify public and API readback, stop on uncertainty and never blindly retry. Native GITHUB_TOKEN only; no Android code or rebuild, no stable writes. Document non-atomic replacement and recovery limitations. Supervisor will review before registering or dispatching. No actual pointer mutation authorized by this assignment alone. Owner must confirm no concurrent external release writers before execution.
+
+## E32 preparation — 14 December NZ
+Codex verified remote [implementation](https://github.com/mathieupoissonemail-gif/PHONE-APP/commit/e206f278653405ef0fdcb3948e04412acf079ebe) and [evidence](https://github.com/mathieupoissonemail-gif/PHONE-APP/commit/3241215b6ebd14d318a6cc05ba4f9b485f9bc4a1) on codex/e32-promotion-review. Zero branch runs observed. Files: .github/workflows/promote-development.yml and scripts/staging/{approval.json,promote.py,test_promote.py,E32.md}. Reuses staging inventory, pinned public replay and delivery.eligible. Requires exact approved digest, release and asset identities, disabled legacy writers, fresh owner confirmation and a first attempt. Renames the predecessor to preserve its bytes before one upload, then verifies API and public bytes. Non-atomic gap possible. Freeze on uncertainty, no automatic retry or rollback.
+
+19 offline staging/promotion tests and 10 candidate tests passed, plus actionlint and git diff --check. Read-only live preflight passed with the previously verified local manifest. External exclusivity unconfirmed. No registration, dispatch, release writes, rebuild or Android edits. See [recovery and limitations](https://github.com/mathieupoissonemail-gif/PHONE-APP/blob/3241215b6ebd14d318a6cc05ba4f9b485f9bc4a1/scripts/staging/E32.md).
