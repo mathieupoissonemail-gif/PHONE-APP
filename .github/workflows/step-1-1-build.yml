@@ -204,31 +204,7 @@ jobs:
             test "$(stat -c%s "$RUNNER_TEMP/public-candidate.spd")" = "$(jq -r .delta.size build-manifest.json)"
             test "$(sha256sum "$RUNNER_TEMP/public-candidate.spd" | cut -d ' ' -f1)" = "$(jq -r .delta.sha256 build-manifest.json)"
           fi
-          while IFS=
-          verified=false
-          for attempt in $(seq 1 12); do
-            if curl --fail --location --max-time 30 -H "Cache-Control: no-cache" "https://github.com/$GITHUB_REPOSITORY/releases/download/development-channel/build-manifest.json?verify=$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT-$attempt" -o "$RUNNER_TEMP/public-development.json" && cmp -s build-manifest.json "$RUNNER_TEMP/public-development.json"; then
-              verified=true
-              break
-            fi
-            sleep 10
-          done
-          test "$verified" = true
-      - name: Publish verified update
-        if: success() && github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch' && inputs.publish_stable
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          set -euo pipefail
-          code=$(sed -n 's/.*versionCode = \([0-9]*\).*/\1/p' app/build.gradle.kts)
-          test -n "$code"
-          tag="build-$code"
-          if gh release view "$tag" >/dev/null 2>&1; then
-            echo "Version already published; increment versionCode for a new update."
-          else
-            gh release create "$tag" phone-app.apk --target "$GITHUB_SHA" --title "Phone App build $code" --notes "Verified signed Android update" --latest
-          fi
-\t' read -r asset bytes hash; do
+          while read -r asset bytes hash; do
             curl -fsSL --retry 3 --max-time 120 --max-filesize 209715200 "https://github.com/$GITHUB_REPOSITORY/releases/download/$(jq -r .tag build-manifest.json)/$asset" -o "$RUNNER_TEMP/public-extra.spd"
             test "$(stat -c%s "$RUNNER_TEMP/public-extra.spd")" = "$bytes"
             echo "$hash  $RUNNER_TEMP/public-extra.spd" | sha256sum -c -
