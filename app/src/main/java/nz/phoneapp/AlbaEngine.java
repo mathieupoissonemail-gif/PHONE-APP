@@ -26,7 +26,14 @@ final class AlbaEngine implements AutoCloseable {
         model.setProvider("cpu");
         OfflineTtsConfig config=new OfflineTtsConfig();
         config.setModel(model);
-        tts=new OfflineTts(null,config);
+        android.content.SharedPreferences guard=context.getSharedPreferences("alba_native_guard",0);
+        if(guard.getBoolean("initializing",false))throw new IOException("Previous Alba initialization interrupted; reinstall compatible voice to retry");
+        if(!guard.edit().putBoolean("initializing",true).commit())throw new IOException("Cannot persist Alba initialization guard");
+        try{
+            VoiceTrace.mark("alba_native_constructor_begin");
+            tts=new OfflineTts(null,config);
+            VoiceTrace.mark("alba_native_constructor_complete");
+        }finally{guard.edit().putBoolean("initializing",false).commit();}
     }
     private static void copyAssets(AssetManager assets,String path,File dest)throws IOException{
         String[] children=assets.list(path);
