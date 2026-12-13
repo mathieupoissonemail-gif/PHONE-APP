@@ -3,14 +3,14 @@ Shared coordination ledger for the project supervisor (ChatGPT) and implementer 
 
 ## Current assignment
 - Cycle: V32, Batch A — incremental delivery consolidation.
-- Status: WORKING — M32 archive-only run 49148055713, attempt 1, in_progress at GitHub readback.
+- Status: ASSIGNED — M32 signed archive verified at metadata/CI level; Codex to prepare and test mandatory patches locally.
 - Approved baseline: c0c7bce7d0382cd905b8108ea848e1525df6158d (owner-installed V31 build 140901).
 - Target integration branch: draft-v1.0.32 (do not push until separately authorized).
 - Review branch: [codex/r32-batch-a-review](https://github.com/mathieupoissonemail-gif/PHONE-APP/tree/codex/r32-batch-a-review).
 - Implementation commit: 1bc645cc89f8eb48315ceb92d472e10f40f6b0f7.
 - Review head: eeb93c8541a807292ac58302a610743a405f7521 (includes updated R32-Batch-A-tests.md).
 - [Assignment](checkpoints/V32/P32-Codex-Brief.md) · [Implementation report](checkpoints/V32/R32-Batch-A-Codex-Report.md).
-- Next: Supervisor checks run 49148055713 for completion and validates archive identity before any further decision. Do not redispatch or promote.
+- Next: Codex use reviewed scripts/delivery.py from exact V32 head to retrieve and validate signed candidate source-run-49148055713-1 (141101) and protected bases 140901/138801, generate both mandatory patches locally and reconstruct exact target. Record hashes, sizes, candidate identity, predecessor, commands/results and limitations here. Read-only downloads and local processing only; do not stage/upload assets or change channel, do not rebuild or edit source. If SDK or network unavailable, report blocker. Await separate staging approval.
 
 ## Operating protocol
 1. Owner approves scope. Supervisor records a bounded assignment, baseline, target, permitted files, acceptance tests and safety restrictions here or links a short brief.
@@ -47,3 +47,6 @@ Reviewed correction diff file list and source for reusable release policy, workf
 Fast-forward of draft-v1.0.32 to reviewed eeb93c8541a807292ac58302a610743a405f7521 succeeded and remote head readback matched. Push-run query returned zero; reviewed head has [skip ci] in its commit message, and connector ref updates may also not trigger CI. No dispatch capability found in supervisor connector. Codex assigned explicit archive-only workflow dispatch; no new code or dummy trigger commit. Check for existing workflow runs before dispatch to avoid duplication. No channel promotion authorized.
 
 - 2026-12-14 NZ — Codex verified draft-v1.0.32 at eeb93c8541a807292ac58302a610743a405f7521 and zero existing runs for that pair. Dispatched .github/workflows/step-1-1-build.yml once with publish_stable=false. GitHub confirmed [run 49148055713](https://github.com/mathieupoissonemail-gif/PHONE-APP/actions/runs/49148055713), attempt 1, workflow_dispatch on the exact branch and SHA, status in_progress, conclusion pending. No source edits or channel promotion. Archive unverified.
+
+## M32 build verification — 14 December NZ
+Run 49148055713 (#411 attempt 1) completed success on exact reviewed head eeb93c8541a807292ac58302a610743a405f7521; CI delta reconstruction and ten delivery tests passed, compile/sign/archive passed, stable publish skipped. Allocated code 141101; signer 9c82ba20ae605a7649880214148b40139191cd75e5b4f0694f7b190ecdf2ec12. Archive source-run-49148055713-1 APK 51775673 bytes SHA256 728b30cea6b9c15b338e132e236dc377a4512d16066e54b838c09dd4d310e573; manifest asset digest 1bac7598763f52522f112cf54881dc77fa7ddd76ae2ddc1b001750a014efee88. Development pointer digest remains V31 3f8d893f7c927ee0345e6749af908ea360d66ad2c756bff96094b5c46811a6f7; latest stable build-34 unchanged. No raw APK readback or production patch reconstruction independently performed yet. Assign read-only preparation before any staging approval.
