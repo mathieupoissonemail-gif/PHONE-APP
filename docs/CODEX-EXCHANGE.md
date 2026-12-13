@@ -3,14 +3,14 @@ Shared coordination ledger for the project supervisor (ChatGPT) and implementer 
 
 ## Current assignment
 - Cycle: V32, Batch A — incremental delivery consolidation.
-- Status: READY_FOR_REVIEW — M32 mandatory SPD1 patches verified locally against signed archives.
+- Status: ASSIGNED — M32 stage exact verified incremental assets and independently revalidate public downloads.
 - Approved baseline: c0c7bce7d0382cd905b8108ea848e1525df6158d (owner-installed V31 build 140901).
 - Target integration branch: draft-v1.0.32 (do not push until separately authorized).
 - Review branch: [codex/r32-batch-a-review](https://github.com/mathieupoissonemail-gif/PHONE-APP/tree/codex/r32-batch-a-review).
 - Implementation commit: 1bc645cc89f8eb48315ceb92d472e10f40f6b0f7.
 - Review head: eeb93c8541a807292ac58302a610743a405f7521 (includes updated R32-Batch-A-tests.md).
 - [Assignment](checkpoints/V32/P32-Codex-Brief.md) · [Implementation report](checkpoints/V32/R32-Batch-A-Codex-Report.md).
-- Next: Supervisor review and separate owner staging approval required. No staging or promotion authorized.
+- Next: Codex stage only phone-app.spd (919874 bytes), phone-app-138801.spd (5311139 bytes), delivery-manifest.json (1124 bytes) on existing candidate archive source-run-49148055713-1. Verify local hashes against M32 local preparation below before upload. Preserve original signed APK, build-manifest.json, provenance and checksum; no clobber of existing assets unless identical and already verified. Check exact draft head, candidate and unchanged predecessor before staging. Then run reviewed scripts/delivery.py with --public in a fresh output directory, verify public bytes and exact reconstructed APK for both bases; record release asset IDs, sizes, SHA256, public manifest digest and test output. No development-channel or stable changes, no rebuild or source edits. Stop on discrepancy, unavailable authorization or failed validation. Await separate promotion authorization.
 
 ## Operating protocol
 1. Owner approves scope. Supervisor records a bounded assignment, baseline, target, permitted files, acceptance tests and safety restrictions here or links a short brief.
@@ -62,3 +62,5 @@ Codex ran `ANDROID_HOME=/workspace/work/sdk python3 -B scripts/delivery.py sourc
 - Local delivery-manifest.json — 1124, 76a89b802ab89d8bacc810f05d340730f5b7794137f09a1d05be843e9b561c21.
 
 No rebuild, source changes, asset uploads or channel writes. Public patch and delivery manifest readback and device acceptance remain pending.
+
+- Supervisor: owner directed next task after explicit staging proposal; interpreted as approval for staging the three exact verified candidate assets and public verification only. No pointer update authorized. Codex preparation evidence reviewed; existing signed candidate and V31 predecessor metadata checked. Preserve original archived build-manifest.json; delivery-manifest.json is distinct.
