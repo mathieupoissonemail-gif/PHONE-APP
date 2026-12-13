@@ -3,14 +3,14 @@ Shared coordination ledger for the project supervisor (ChatGPT) and implementer 
 
 ## Current assignment
 - Cycle: V32, Batch A — incremental delivery consolidation.
-- Status: ASSIGNED — M32 stage exact verified incremental assets and independently revalidate public downloads.
+- Status: BLOCKED — M32 staging. GitHub uploads endpoint rejected CLI authentication (HTTP 401). Owner or repository administrator to restore release asset upload access before resuming.
 - Approved baseline: c0c7bce7d0382cd905b8108ea848e1525df6158d (owner-installed V31 build 140901).
 - Target integration branch: draft-v1.0.32 (do not push until separately authorized).
 - Review branch: [codex/r32-batch-a-review](https://github.com/mathieupoissonemail-gif/PHONE-APP/tree/codex/r32-batch-a-review).
 - Implementation commit: 1bc645cc89f8eb48315ceb92d472e10f40f6b0f7.
 - Review head: eeb93c8541a807292ac58302a610743a405f7521 (includes updated R32-Batch-A-tests.md).
 - [Assignment](checkpoints/V32/P32-Codex-Brief.md) · [Implementation report](checkpoints/V32/R32-Batch-A-Codex-Report.md).
-- Next: Codex stage only phone-app.spd (919874 bytes), phone-app-138801.spd (5311139 bytes), delivery-manifest.json (1124 bytes) on existing candidate archive source-run-49148055713-1. Verify local hashes against M32 local preparation below before upload. Preserve original signed APK, build-manifest.json, provenance and checksum; no clobber of existing assets unless identical and already verified. Check exact draft head, candidate and unchanged predecessor before staging. Then run reviewed scripts/delivery.py with --public in a fresh output directory, verify public bytes and exact reconstructed APK for both bases; record release asset IDs, sizes, SHA256, public manifest digest and test output. No development-channel or stable changes, no rebuild or source edits. Stop on discrepancy, unavailable authorization or failed validation. Await separate promotion authorization.
+- Pending after access restoration and fresh checks: Codex stage only phone-app.spd (919874 bytes), phone-app-138801.spd (5311139 bytes), delivery-manifest.json (1124 bytes) on existing candidate archive source-run-49148055713-1. Verify local hashes against M32 local preparation below before upload. Preserve original signed APK, build-manifest.json, provenance and checksum; no clobber of existing assets unless identical and already verified. Check exact draft head, candidate and unchanged predecessor before staging. Then run reviewed scripts/delivery.py with --public in a fresh output directory, verify public bytes and exact reconstructed APK for both bases; record release asset IDs, sizes, SHA256, public manifest digest and test output. No development-channel or stable changes, no rebuild or source edits. Stop on discrepancy, unavailable authorization or failed validation. Await separate promotion authorization.
 
 ## Operating protocol
 1. Owner approves scope. Supervisor records a bounded assignment, baseline, target, permitted files, acceptance tests and safety restrictions here or links a short brief.
@@ -64,3 +64,6 @@ Codex ran `ANDROID_HOME=/workspace/work/sdk python3 -B scripts/delivery.py sourc
 No rebuild, source changes, asset uploads or channel writes. Public patch and delivery manifest readback and device acceptance remain pending.
 
 - Supervisor: owner directed next task after explicit staging proposal; interpreted as approval for staging the three exact verified candidate assets and public verification only. No pointer update authorized. Codex preparation evidence reviewed; existing signed candidate and V31 predecessor metadata checked. Preserve original archived build-manifest.json; delivery-manifest.json is distinct.
+
+## M32 staging attempt — 14 December NZ
+Codex verified [reviewed head](https://github.com/mathieupoissonemail-gif/PHONE-APP/commit/eeb93c8541a807292ac58302a610743a405f7521) on the draft and candidate tag, successful run 49148055713 attempt 1, candidate and predecessor manifest bytes, and all three local sizes and SHA-256 values against M32 preparation. GitHub CLI release upload to uploads.github.com returned HTTP 401 Bad credentials. Stopped per assignment. Readback of [archive 480698192](https://github.com/mathieupoissonemail-gif/PHONE-APP/releases/tag/source-run-49148055713-1) showed only the original four assets with unchanged IDs and digests. No staged IDs or public delivery manifest exist. Development manifest 874299741 unchanged. No rebuild, source edits or promotion. Public reconstruction with --public awaits successful staging. Recheck all preconditions before resuming.
