@@ -527,7 +527,7 @@ public class MainActivity extends Activity {
         catch(java.io.IOException e){
             artwork.setContentDescription("Install Standard theme to display backgrounds");
         }
-        LinearLayout.LayoutParams sceneLayout=new LinearLayout.LayoutParams(-1,0,1.4f);
+        LinearLayout.LayoutParams sceneLayout=new LinearLayout.LayoutParams(-1,0,1f);
         sceneLayout.gravity=android.view.Gravity.TOP;
         home.addView(artwork,sceneLayout);
         artwork.setScaleType(android.widget.ImageView.ScaleType.FIT_START);
@@ -599,7 +599,7 @@ public class MainActivity extends Activity {
         android.widget.ScrollView scroll=new android.widget.ScrollView(this);
         scroll.addView(information);
         conversation.addView(scroll,new LinearLayout.LayoutParams(-1,0,1));
-        LinearLayout.LayoutParams overlayParams=new LinearLayout.LayoutParams(-1,0,1f);
+        LinearLayout.LayoutParams overlayParams=new LinearLayout.LayoutParams(-1,0,1.6f);
         overlayParams.setMargins(inset,4,inset,4);
         home.addView(conversation,overlayParams);
         conversation.setVisibility(android.view.View.VISIBLE);
