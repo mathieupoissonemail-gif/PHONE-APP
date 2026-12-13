@@ -7,6 +7,7 @@ Read [Current Handover](docs/Current-Handover.md) first. It contains the install
 ## 2. Document index
 | Document | Use |
 |---|---|
+| [Codex Exchange](docs/CODEX-EXCHANGE.md) | Shared assignments and review evidence; read at each agent session |
 | [Current Handover](docs/Current-Handover.md) | Latest status, next authorized task; read first |
 | [Permanent development handbook](docs/Sophie-master-handover.md) | PRIME gates, preservation, delivery and lean-session rules |
 | [App Checklist](docs/Checklist-App.md) | Owner/device reports and acceptance |
