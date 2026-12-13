@@ -122,9 +122,9 @@ final class ThemeStore {
                     if(m.optString("name").trim().isEmpty())m.put("name","Sophie V2");
                     Files.write(new File(stage,"manifest.json").toPath(),m.toString().getBytes(java.nio.charset.StandardCharsets.UTF_8));
                 }
-                if(m.getInt("schema")!=1||!"Standard Theme".equals(m.getString("name")))throw new IOException("Unsupported theme schema");
+                if(m.getInt("schema")!=1||!ApprovedThemes.manifest(m))throw new IOException("Unsupported theme schema");
                 JSONObject assets=m.getJSONObject("assets");
-                if(!"avatars/avatar-blink-half.jpg".equals(assets.optString("avatar.blink-half"))||!"avatars/avatar-blink-closed.jpg".equals(assets.optString("avatar.blink-closed")))throw new IOException("Standard blink artwork required");
+                if(ApprovedThemes.STANDARD_NAME.equals(m.optString("name"))&&(!"avatars/avatar-blink-half.jpg".equals(assets.optString("avatar.blink-half"))||!"avatars/avatar-blink-closed.jpg".equals(assets.optString("avatar.blink-closed"))))throw new IOException("Standard blink artwork required");
                 String[][] optional={{"button.close","button-close.png"},{"button.send","button-send.png"},{"preview","theme-preview.png"},{"icon.brain","icon_brain.png"},{"icon.voice","icon_voice.png"},{"icon.language","icon_language.png"},{"icon.clear_brain","icon_clear_brain.png"}};
                 for(String[] pair:optional)if(!assets.has(pair[0])&&new File(stage,pair[1]).isFile())assets.put(pair[0],pair[1]);
                 Files.write(new File(stage,"manifest.json").toPath(),m.toString().getBytes(java.nio.charset.StandardCharsets.UTF_8));
