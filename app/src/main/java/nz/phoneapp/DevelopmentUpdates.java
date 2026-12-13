@@ -92,32 +92,16 @@ final class DevelopmentUpdates {
         if(!BUSY.compareAndSet(false,true)){status.setText("Another update operation is running. Try again shortly.");return;}
         candidate=null;check.setEnabled(false);install.setEnabled(false);status.setText("Checking signed development builds...");
         new Thread(()->{try{
-            JSONArray releases=new JSONArray();
-            for(int page=1;page<=3;page++){JSONArray batch=new JSONArray(new String(read(API+"releases?per_page=30&page="+page,2*1024*1024),"UTF-8"));for(int j=0;j<batch.length();j++)releases.put(batch.getJSONObject(j));if(batch.length()<30)break;}
-            JSONObject best=null;int current=installed();String cert=certificate();String currentVersion=installedVersion();int runChecks=0;boolean incomplete=false;
-            for(int i=0;i<releases.length();i++){
-                JSONObject r=releases.getJSONObject(i);String tag=r.optString("tag_name");
-                if(r.optBoolean("draft")||!r.optBoolean("prerelease")||!tag.matches("source-run-[0-9]+-[0-9]+"))continue;
-                JSONArray assets=r.optJSONArray("assets");if(assets==null)continue;
-                JSONObject apk=null,manifest=null;
-                for(int j=0;j<assets.length();j++){JSONObject a=assets.getJSONObject(j);if("phone-app.apk".equals(a.optString("name")))apk=a;if("build-manifest.json".equals(a.optString("name")))manifest=a;}
-                if(apk==null||manifest==null||!"uploaded".equals(apk.optString("state"))||!"uploaded".equals(manifest.optString("state")))continue;
-                String base=DOWNLOAD+tag+"/";
-                if(! (base+"build-manifest.json").equals(manifest.optString("browser_download_url"))||!(base+"phone-app.apk").equals(apk.optString("browser_download_url")))continue;
-                JSONObject m;
-                try{m=new JSONObject(new String(read(base+"build-manifest.json",16384),"UTF-8"));}catch(Exception e){continue;}
-                int code=m.optInt("versionCode",-1);long size=m.optLong("size",-1);
-                if(best!=null&&code<=best.optInt("versionCode"))continue;
-                if(m.optInt("schema")!=1||!"signed".equals(m.optString("status"))||!tag.equals(m.optString("tag"))||!m.optString("ref").matches("refs/heads/draft-v1\\.0\\.[0-9]+")||!m.optString("commit").matches("[0-9a-f]{40}")||!m.optString("versionName").matches("[0-9]+\\.[0-9]+\\.[0-9]+")||!activity.getPackageName().equals(m.optString("packageId"))||!"phone-app.apk".equals(m.optString("asset"))||!cert.equalsIgnoreCase(m.optString("signingCertificateSha256"))||!m.optString("sha256").matches("[0-9a-f]{64}")||size<=0||size>LIMIT||size!=apk.optLong("size")||code<=current)continue;
-                if(compareVersion(m.optString("versionName"),currentVersion)<0||!m.optString("ref").equals("refs/heads/draft-v"+m.optString("versionName")))continue;
+            JSONObject best=null;boolean incomplete=false;
+            JSONObject m=new JSONObject(new String(read(DOWNLOAD+"development-channel/build-manifest.json",16384),"UTF-8"));
+            int code=m.optInt("versionCode",-1);long size=m.optLong("size",-1);
+            String tag=m.optString("tag");
+            if(m.optInt("schema")!=1||!"signed".equals(m.optString("status"))||!tag.matches("source-run-[0-9]+-[0-9]+")||!m.optString("commit").matches("[0-9a-f]{40}")||!m.optString("versionName").matches("[0-9]+\\.[0-9]+\\.[0-9]+")||!m.optString("ref").equals("refs/heads/draft-v"+m.optString("versionName"))||!activity.getPackageName().equals(m.optString("packageId"))||!"phone-app.apk".equals(m.optString("asset"))||!certificate().equalsIgnoreCase(m.optString("signingCertificateSha256"))||!m.optString("sha256").matches("[0-9a-f]{64}")||size<=0||size>LIMIT)throw new IOException("Invalid development manifest");
+            if(code>installed()&&compareVersion(m.optString("versionName"),installedVersion())>=0){
                 String[] parts=tag.split("-");
-                if(runChecks++>=15){incomplete=true;break;}
-                JSONObject run;
-                try{run=new JSONObject(new String(read(API+"actions/runs/"+parts[2]+"/attempts/"+parts[3],65536),"UTF-8"));}catch(Exception e){incomplete=true;break;}
-                if(!"completed".equals(run.optString("status"))||!"success".equals(run.optString("conclusion"))||!m.optString("commit").equals(run.optString("head_sha"))||!m.optString("ref").equals("refs/heads/"+run.optString("head_branch"))||!".github/workflows/step-1-1-build.yml".equals(run.optString("path"))||code!=100000L+run.optLong("run_number",-1)*100L+run.optInt("run_attempt",-1)||run.optInt("run_attempt",-1)!=Integer.parseInt(parts[3]))continue;
-                if(!("sha256:"+m.optString("sha256")).equals(apk.optString("digest")))continue;
-                if(!currentHead(m))continue;
-                if(best==null||code>best.optInt("versionCode"))best=m;
+                JSONObject run=new JSONObject(new String(read(API+"actions/runs/"+parts[2]+"/attempts/"+parts[3],65536),"UTF-8"));
+                if(!"completed".equals(run.optString("status"))||!"success".equals(run.optString("conclusion"))||!m.optString("commit").equals(run.optString("head_sha"))||!m.optString("ref").equals("refs/heads/"+run.optString("head_branch"))||!".github/workflows/step-1-1-build.yml".equals(run.optString("path"))||code!=100000L+run.optLong("run_number",-1)*100L+run.optInt("run_attempt",-1)||run.optInt("run_attempt",-1)!=Integer.parseInt(parts[3]))throw new IOException("Development build not verified yet; retry shortly");
+                best=m;
             }
             JSONObject found=best;boolean partial=incomplete;ui(()->{if(!enabled()||!status.isAttachedToWindow())return;candidate=found;status.setText(found==null?(partial?"Check incomplete; retry later":"No newer verified development build found in recent archives"):"Development "+found.optString("versionName")+" (build "+found.optInt("versionCode")+")\nCommit: "+found.optString("commit")+"\nBuilt: "+found.optString("builtAt")+"\nSigned candidate");install.setEnabled(found!=null);});
         }catch(Exception e){ui(()->{if(enabled()&&status.isAttachedToWindow())status.setText("Development check failed: "+e.getMessage());});}finally{BUSY.set(false);ui(()->check.setEnabled(enabled()));}}).start();
@@ -134,17 +118,37 @@ final class DevelopmentUpdates {
         check.setEnabled(false);install.setEnabled(false);status.setText("Downloading development build...");
         new Thread(()->{File file=null;int sessionId=-1;PackageInstaller installer=activity.getPackageManager().getPackageInstaller();try{
             int code=m.getInt("versionCode");if(code<=installed()||compareVersion(m.getString("versionName"),installedVersion())<0)throw new IOException("Build is not newer");
-            if(!currentHead(m))throw new IOException("Development build superseded; check again");
+            
             file=File.createTempFile("development-",".apk",activity.getCacheDir());
-            HttpURLConnection c=(HttpURLConnection)new URL(DOWNLOAD+m.getString("tag")+"/phone-app.apk").openConnection();c.setConnectTimeout(15000);c.setReadTimeout(30000);
-            MessageDigest digest=MessageDigest.getInstance("SHA-256");long total=0,expected=m.getLong("size");
-            try(InputStream in=c.getInputStream();FileOutputStream out=new FileOutputStream(file)){byte[] b=new byte[8192];int n;while((n=in.read(b))!=-1){total+=n;if(total>expected||total>LIMIT)throw new IOException("APK size mismatch");digest.update(b,0,n);out.write(b,0,n);}}finally{c.disconnect();}
-            if(total!=expected||!hex(digest.digest()).equals(m.getString("sha256")))throw new IOException("APK integrity mismatch");
+            long expected=m.getLong("size");long total=0;
+            for(int attempt=0;attempt<4&&total<expected;attempt++){
+                HttpURLConnection c=null;
+                try{
+                    total=file.length();
+                    c=(HttpURLConnection)new URL(DOWNLOAD+m.getString("tag")+"/phone-app.apk").openConnection();
+                    c.setConnectTimeout(20000);c.setReadTimeout(60000);
+                    if(total>0)c.setRequestProperty("Range","bytes="+total+"-");
+                    int response=c.getResponseCode();
+                    if(response==200)total=0;
+                    else if(response!=206||!String.valueOf(c.getHeaderField("Content-Range")).startsWith("bytes "+total+"-"))throw new IOException("Unexpected download response "+response);
+                    try(InputStream in=c.getInputStream();FileOutputStream out=new FileOutputStream(file,total>0)){
+                        byte[] buffer=new byte[65536];int n;long last=0;
+                        while((n=in.read(buffer))!=-1){total+=n;if(total>expected||total>LIMIT)throw new IOException("APK size mismatch");out.write(buffer,0,n);
+                            long now=android.os.SystemClock.elapsedRealtime();if(now-last>=500){int percent=(int)(100*total/expected);ui(()->status.setText("Downloading development build: "+percent+"%"));last=now;}
+                        }
+                    }
+                    if(total!=expected)throw new IOException("Incomplete download");
+                }catch(IOException e){total=file.length();if(attempt==3||total>expected)throw e;int retry=attempt+1;ui(()->status.setText("Connection interrupted; retry "+retry+"/3"));Thread.sleep(1500L*retry);}
+                finally{if(c!=null)c.disconnect();}
+            }
+            MessageDigest digest=MessageDigest.getInstance("SHA-256");
+            try(InputStream in=new FileInputStream(file)){byte[] buffer=new byte[65536];int n;while((n=in.read(buffer))!=-1)digest.update(buffer,0,n);}
+            if(file.length()!=expected||!hex(digest.digest()).equals(m.getString("sha256")))throw new IOException("APK integrity mismatch");
             PackageInfo p=activity.getPackageManager().getPackageArchiveInfo(file.getPath(),PackageManager.GET_SIGNATURES);
             if(p==null||!activity.getPackageName().equals(p.packageName)||p.versionCode!=code||!m.getString("versionName").equals(p.versionName)||p.signatures==null||p.signatures.length!=1||!certificate().equals(hex(MessageDigest.getInstance("SHA-256").digest(p.signatures[0].toByteArray())))||code<=installed()||!enabled())throw new IOException("APK identity or channel mismatch");
             PackageInstaller.SessionParams params=new PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL);params.setAppPackageName(activity.getPackageName());sessionId=installer.createSession(params);
             try(PackageInstaller.Session session=installer.openSession(sessionId)){try(InputStream in=new FileInputStream(file);OutputStream out=session.openWrite("base.apk",0,file.length())){byte[] b=new byte[8192];int n;while((n=in.read(b))!=-1)out.write(b,0,n);session.fsync(out);}
-                if(!enabled()||code<=installed()||!currentHead(m))throw new IOException("Update channel, installed version or branch changed");
+                if(!enabled()||code<=installed())throw new IOException("Update channel or installed version changed");
                 Intent callback=new Intent(activity,MainActivity.InstallReceiver.class);PendingIntent pending=PendingIntent.getBroadcast(activity,sessionId,callback,PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_MUTABLE);session.commit(pending.getIntentSender());}
             sessionId=-1;ui(()->status.setText("Confirm installation in Android."));
         }catch(Exception e){if(sessionId>=0)try{installer.abandonSession(sessionId);}catch(Exception ignored){}ui(()->status.setText("Development install failed: "+e.getMessage()));}
