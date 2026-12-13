@@ -66,3 +66,7 @@ Additional current-source reconciliation:
 Project slides: no slide/presentation source identified in the V28 branch repository tree; not claimed updated.
 
 **P28 planning scope proposed; no R28 code changes or stable publication authorized by this document.**
+
+
+### Permanent separate checklist retention rule (owner confirmed P28)
+Maintain two independent living checklists: App (owner-observed device/UI behavior) and Code (source inspection, technical findings). For every version preserve separate version-specific snapshots of both, including open, completed, deferred items and evidence; retain immutable checkpoint references and never overwrite prior version snapshots. Cross-reference IDs without combining the checklists. At version close archive both separately and verify readback; historical gaps must be recorded rather than reconstructed as verified. P28 scope matrix is supplemental only, not a replacement.
