@@ -153,4 +153,6 @@ P29 branch `draft-v1.0.29` created from accepted V28 commit `4431c1689531fa2ed4f
 
 PRIME-CHECKPOINT: v1.0.29-P
 
-V29 visual references saved in ChatGPT Library /Sophie/V29/ (Approved-chat-layout.png, Concept-01.png, Concept-02-not-approved.png). Folder: https://chatgpt.com/library/d/libdir_fde3_d-6b1e0e5592ac81918610389f957a58db_eb721dd8db488191967e422098c3296b . Use approved PNG for P29; binary images not in GitHub. V28 run 49057948997 completed successfully.
+V29 visual references saved in ChatGPT Library /Sophie/V29/ (Approved-chat-layout.png only). Folder: https://chatgpt.com/library/d/libdir_fde3_d-6b1e0e5592ac81918610389f957a58db_eb721dd8db488191967e422098c3296b . Use approved PNG for P29; binary images not in GitHub. V28 run 49057948997 completed successfully.
+
+Owner final decision: mockup 3 (Approved-chat-layout.png) is the sole approved V29 visual reference. Earlier concepts moved to Library trash; no earlier mockup binaries were uploaded to GitHub. Idle eyes must be open despite the reference image.
