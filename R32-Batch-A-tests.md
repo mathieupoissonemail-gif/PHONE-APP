@@ -43,29 +43,6 @@ Predecessor source-run-49101911046-1 manifest SHA256 9376d261abf462689f221218b47
 
 ## I32 corrections
 
-Implementation 1bc645cc89f8eb48315ceb92d472e10f40f6b0f7. Local execution of patch bytes: 51 sha256: 959f4e2116def1b95d9a1dee1732b788f8db05e26c7df687d5255906f8907850
-Delta reconstruction and rejection checks passed
-patch bytes: 51 sha256: 959f4e2116def1b95d9a1dee1732b788f8db05e26c7df687d5255906f8907850
-Delta reconstruction and rejection checks passed
-patch bytes: 51 sha256: 959f4e2116def1b95d9a1dee1732b788f8db05e26c7df687d5255906f8907850
-Delta reconstruction and rejection checks passed
-patch bytes: 51 sha256: 959f4e2116def1b95d9a1dee1732b788f8db05e26c7df687d5255906f8907850
-Delta reconstruction and rejection checks passed
-Delta reconstruction and rejection checks passed
-Delta reconstruction and rejection checks passed
-Delta reconstruction and rejection checks passed
-Delta reconstruction and rejection checks passed
-patch bytes: 51 sha256: 959f4e2116def1b95d9a1dee1732b788f8db05e26c7df687d5255906f8907850
-Delta reconstruction and rejection checks passed
-patch bytes: 51 sha256: 959f4e2116def1b95d9a1dee1732b788f8db05e26c7df687d5255906f8907850
-Delta reconstruction and rejection checks passed
-patch bytes: 51 sha256: 959f4e2116def1b95d9a1dee1732b788f8db05e26c7df687d5255906f8907850
-Delta reconstruction and rejection checks passed
-patch bytes: 51 sha256: 959f4e2116def1b95d9a1dee1732b788f8db05e26c7df687d5255906f8907850
-Delta reconstruction and rejection checks passed
-patch bytes: 51 sha256: 959f4e2116def1b95d9a1dee1732b788f8db05e26c7df687d5255906f8907850
-Delta reconstruction and rejection checks passed
-Predecessor source-run-409-1 manifest SHA256 9376d261abf462689f221218b47543c5ce3680e42c5d5829421a8f35431c5d37
-Predecessor source-run-409-1 manifest SHA256 9376d261abf462689f221218b47543c5ce3680e42c5d5829421a8f35431c5d37 passed all 10 tests in 11.723 seconds. The original six still pass. Added cases cover a future Gradle version and advanced installed floor, a simulated concurrent predecessor change, production APK checks with simulated SDK output and synthetic bytes, and Android consent wiring by source inspection. Real Java SPD1 reconstruction and transfer choice tests ran locally. No Android UI execution, signed artifact validation, live promotion or build.
+Implementation 1bc645cc89f8eb48315ceb92d472e10f40f6b0f7. Both local runs of `python3 -B scripts/test_delivery.py -v` passed all 10 tests (11.723 and 13.738 seconds). The original six still pass. Added cases cover a future Gradle version and advanced installed floor, a simulated concurrent predecessor change, production APK checks with simulated SDK output and synthetic bytes, and Android consent wiring by source inspection. Real Java SPD1 reconstruction and transfer choice tests ran locally. No Android UI execution, signed artifact validation, live promotion or build.
 
 Workflow YAML parsing and bash -n passed. Extracted branch and code checks accepted draft-v1.0.32 at 140902 and rejected 140901 and a mismatched draft-v1.0.31. Git whitespace checks passed. See scripts/promotion-review.md for the proposed exclusive manual gate and remaining non-atomic replacement risk.
