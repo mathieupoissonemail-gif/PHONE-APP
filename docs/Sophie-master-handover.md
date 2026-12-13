@@ -340,3 +340,7 @@ Source 4ad3a1e10990d9af27c6713d66087342efeddc36 adds VoiceTrace.java, bounded pe
 
 ### M27 authorized
 Owner authorized signed diagnostic test build of inspected draft f47b4f785d84864f9be333af6f07bc455441622d. I27 source inspection complete; no stable publication. Existing draft push workflow archives signed APK; verify exact run and device A/B test. Root cause not yet confirmed.
+
+
+### PRIME build ownership
+Once owner authorizes M, assistant must initiate and verify CI using the existing draft push trigger or available dispatch, without asking owner to press Run workflow unless a genuine access/CI blocker remains. If needed commit a documentation-only build request on the inspected draft; preserve source and main-only publication guard. Record exact build commit and run; owner performs device testing and explicitly authorizes E.
