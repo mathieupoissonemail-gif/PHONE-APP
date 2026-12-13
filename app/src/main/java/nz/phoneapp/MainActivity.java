@@ -9,7 +9,7 @@ public class MainActivity extends Activity {
     private Brain brain;
     private final ThemeDownloadController themeDownloadController = new ThemeDownloadController(this);
     private final ThemePreviewController themePreviewController = new ThemePreviewController(this);
-    private final AlbaImportController albaImportController = new AlbaImportController(this);
+    private volatile String albaImportState="";
     private final ThemePresentation themePresentation = new ThemePresentation(this);
     private final DiagnosticsController diagnosticsController = new DiagnosticsController(this);
     private final ArtworkController artworkController = new ArtworkController(this);
@@ -179,10 +179,6 @@ public class MainActivity extends Activity {
         super.onActivityResult(request,result,data);
         if(request==607){
             if(result==RESULT_OK)importTheme(data);
-            return;
-        }
-        if(request==605||request==606){
-            albaImportController.albaSelected(request,result,data, () -> brain);
             return;
         }
         if(request==604){
@@ -363,15 +359,15 @@ public class MainActivity extends Activity {
         importAlba.setText("Download compatible Alba voice");
         // R26: accessed through compact Voice control.
         importAlba.setOnClickListener(v->{
-            if("Installing".equals(albaImportController.importState))return;
-            albaImportController.importState="Installing";
+            if("Installing".equals(albaImportState))return;
+            albaImportState="Installing";
             importAlba.setEnabled(false);
             new Thread(()->{
                 String result;
                 try{new AlbaModelStore(this).downloadCompatible();result="Compatible Alba downloaded. Disable Android diagnostic voice to test.";}
                 catch(Exception e){result="Alba download failed: "+e.getMessage();}
                 final String message=result;
-                albaImportController.importState=message.startsWith("Alba download failed")?"Error":"";
+                albaImportState=message.startsWith("Alba download failed")?"Error":"";
                 runOnUiThread(()->{if(!isFinishing()&&!isDestroyed()){importAlba.setEnabled(true);android.widget.Toast.makeText(this,message,android.widget.Toast.LENGTH_LONG).show();}});
             },"alba-compatible-download").start();}
         );
@@ -670,7 +666,7 @@ public class MainActivity extends Activity {
                 if(isFinishing()||isDestroyed())return;if(brain.voice instanceof AlbaSophieVoice){
                     AlbaSophieVoice v=(AlbaSophieVoice)brain.voice;boolean installed=new AlbaModelStore(MainActivity.this).installed();boolean played=installed&&v.status().equals("Alba playback completed");albaStatus.setText((installed?"✓ Alba files installed":"○ Alba not installed")+" — "+(played?"✓ Voice playback verified":v.status()));albaStatus.setTextColor(played?0xFF55CC77:installed?0xFFFFCC66:0xFFBBBBBB);}
                 String modelPath=getPreferences(0).getString("brainPath","");boolean brainInstalled=!modelPath.isEmpty()&&new java.io.File(modelPath).isFile();boolean speechInstalled=new java.io.File(getFilesDir(),"vosk-en/am/final.mdl").isFile()&&new java.io.File(getFilesDir(),"vosk-en/conf/model.conf").isFile();brainReady.setText(brainInstalled?"✓ Offline brain file installed":"○ Offline brain not installed");brainReady.setTextColor(brainInstalled?0xFF55CC77:0xFFBBBBBB);voskReady.setText(speechInstalled?"✓ Vosk speech files installed":"○ Vosk speech not installed");voskReady.setTextColor(speechInstalled?0xFF55CC77:0xFFBBBBBB);boolean[] installed={brainInstalled,!brain.groqKey.isEmpty(),new AlbaModelStore(MainActivity.this).installed(),speechInstalled,true};
-                for(int k=0;k<5;k++){int color=installed[k]?0xFF55CC77:0xFFBBBBBB;badges[k].setText(k==4?"Available":k==1?(installed[k]?"Configured":"Not configured"):(installed[k]?"Installed":"Not installed"));String operation=brain.status.getText().toString();String state=null;if(k==0){if(operation.startsWith("Importing brain"))state="Installing";else if(operation.startsWith("Import failed"))state="Error";}if(k==3){if(operation.startsWith("Installing English speech"))state="Installing";else if(operation.startsWith("Speech import failed"))state="Error";}if(k==2&&!albaImportController.importState.isEmpty())state=albaImportController.importState;if(state!=null){color=state.equals("Error")?0xFFFF6666:0xFFFFCC66;badges[k].setText(state);}badges[k].setTextColor(k==4?0xFFBBBBBB:color);android.graphics.drawable.GradientDrawable pill=new android.graphics.drawable.GradientDrawable();pill.setColor(0xFF101B2D);pill.setCornerRadius(12*getResources().getDisplayMetrics().density);pill.setStroke(1,k==4?0xFFBBBBBB:color);badges[k].setBackground(pill);compact[k].setEnabled(actions[k].isEnabled());}albaStatus.postDelayed(this,1000);}
+                for(int k=0;k<5;k++){int color=installed[k]?0xFF55CC77:0xFFBBBBBB;badges[k].setText(k==4?"Available":k==1?(installed[k]?"Configured":"Not configured"):(installed[k]?"Installed":"Not installed"));String operation=brain.status.getText().toString();String state=null;if(k==0){if(operation.startsWith("Importing brain"))state="Installing";else if(operation.startsWith("Import failed"))state="Error";}if(k==3){if(operation.startsWith("Installing English speech"))state="Installing";else if(operation.startsWith("Speech import failed"))state="Error";}if(k==2&&!albaImportState.isEmpty())state=albaImportState;if(state!=null){color=state.equals("Error")?0xFFFF6666:0xFFFFCC66;badges[k].setText(state);}badges[k].setTextColor(k==4?0xFFBBBBBB:color);android.graphics.drawable.GradientDrawable pill=new android.graphics.drawable.GradientDrawable();pill.setColor(0xFF101B2D);pill.setCornerRadius(12*getResources().getDisplayMetrics().density);pill.setStroke(1,k==4?0xFFBBBBBB:color);badges[k].setBackground(pill);compact[k].setEnabled(actions[k].isEnabled());}albaStatus.postDelayed(this,1000);}
         }
         );
         TextView transcript=new TextView(this);
