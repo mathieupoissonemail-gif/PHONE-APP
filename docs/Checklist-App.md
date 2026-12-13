@@ -310,3 +310,7 @@ Owner reports immediate startup crash after V29 in-place update (APP-010); Andro
 
 ### V30 approved memory synchronization (deferred until V29 recovery)
 Owner requests local-first conversation memory with automatic encrypted backup and synchronization when online, using a private GitHub repository only. Restore/merge without overwriting newer conversations; protect credentials and encryption keys, handle offline changes and verify recovery. Cross-reference A47/A54; implementation and device tests pending. Never upload plaintext memory to public PHONE-APP.
+
+
+### V29 recovery rejected — owner device test
+Signed recovery run 49069303942 (commit 5dfa2bea0c1be60860b79898ba10053226838a84) compiled and archived, but development manifest refresh failed. Owner manually installed newest build and reports immediate crash after update and on reopening; Android suggests clearing cache. APP-010 remains open; root cause unconfirmed. Preserve all data and V29 source. Proposed next recovery: known-good V28 source with strictly higher signed build code; V30 suspended until owner acceptance.
