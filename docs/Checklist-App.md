@@ -409,3 +409,6 @@ Owner follow-up: Hello Sophie and stop listening both work on currently installe
 
 
 Owner acceptance follow-up — V31 corrective delivery (140901), 2026-12-14 NZ: incremental installation successful from V30 138801; natural blinking and breathing confirmed working. Breathing is subtle image scaling only; future realism refinement deferred. Hello Sophie, hands-free interruption, stop listening and retention/restart regression tests remain pending on this installed version. Permanent incremental delivery pipeline consolidation remains open separately.
+
+
+Owner follow-up on corrective build 140901: remaining tests broadly appear functional; owner reports choppy start-stop speech while AI is still generating. Investigate speech queue starvation / synthesis latency before changing code; improve adaptive buffering and complete phrase boundaries, preserve fast initial response, synchronized subtitles and interruption. Record as next-cycle refinement, not confirmed root cause. No new implementation authorized by this observation alone.
