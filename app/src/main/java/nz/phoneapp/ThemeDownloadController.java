@@ -41,7 +41,7 @@ final class ThemeDownloadController {
                 finally{
                     if(connection!=null)connection.disconnect();}
                 final String status=message;final boolean installed=success;activity.runOnUiThread(()->{
-                    if(activity.isFinishing()||activity.isDestroyed())return;onlineThemeButton.setEnabled(true);importThemeButton.setEnabled(true);onlineThemeButton.setEnabled(true);themeStatusView.setText(status);refreshThemeName.run();if(installed){
+                    if(activity.isFinishing()||activity.isDestroyed())return;onlineThemeButton.setEnabled(true);importThemeButton.setEnabled(true);themeStatusView.setText(status);refreshThemeName.run();if(installed){
                         onInstalled.run();}
                 }
                 );}
