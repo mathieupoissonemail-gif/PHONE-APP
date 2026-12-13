@@ -527,7 +527,7 @@ public class MainActivity extends Activity {
         catch(java.io.IOException e){
             artwork.setContentDescription("Install Standard theme to display backgrounds");
         }
-        LinearLayout.LayoutParams sceneLayout=new LinearLayout.LayoutParams(-1,0,1.4f);
+        LinearLayout.LayoutParams sceneLayout=new LinearLayout.LayoutParams(-1,0,1f);
         sceneLayout.gravity=android.view.Gravity.TOP;
         home.addView(artwork,sceneLayout);
         artwork.setScaleType(android.widget.ImageView.ScaleType.FIT_START);
@@ -571,17 +571,19 @@ public class MainActivity extends Activity {
         avatarFrame.setCornerRadius(3*getResources().getDisplayMetrics().density);
         avatarFrame.setStroke(Math.max(1,Math.round(getResources().getDisplayMetrics().density)),0x8090CFE8);
         portrait.setForeground(avatarFrame);
-        int avatarSize=(int)(64*getResources().getDisplayMetrics().density+.5f);
+        int avatarSize=(int)(96*getResources().getDisplayMetrics().density+.5f);
         LinearLayout.LayoutParams portraitParams=new LinearLayout.LayoutParams(avatarSize,avatarSize);
         portraitParams.gravity=android.view.Gravity.START;
-        portraitParams.setMargins(inset,0,0,4);
-        TextView label=new TextView(this);
-        label.setText("Conversation");
-        label.setTextColor(ICE_BLUE);
-        label.setTextSize(17);
-        label.setTypeface(null,1);
-        label.setShadowLayer(5,0,0,0xFF36CFFF);
-        header.addView(label,new LinearLayout.LayoutParams(0,-2,1));
+        portraitParams.setMargins(0,0,inset,0);
+        header.setGravity(android.view.Gravity.END | android.view.Gravity.CENTER_VERTICAL);
+        Button minimize=new Button(this);
+        minimize.setText("−");
+        minimize.setContentDescription("Minimize conversation");
+        minimize.setMinWidth(0);minimize.setMinimumWidth(0);
+        minimize.setMinHeight(0);minimize.setMinimumHeight(0);
+        minimize.setPadding(0,0,0,0);
+        int controlSize=Math.round(40*getResources().getDisplayMetrics().density);
+        header.addView(minimize,new LinearLayout.LayoutParams(controlSize,controlSize));
         Button close=new Button(this);
         themedClose=close;
         close.setText("×");
@@ -597,11 +599,16 @@ public class MainActivity extends Activity {
         header.addView(close,new LinearLayout.LayoutParams((int)(48*getResources().getDisplayMetrics().density+.5f),(int)(48*getResources().getDisplayMetrics().density+.5f)));
         conversation.addView(header);
         android.widget.ScrollView scroll=new android.widget.ScrollView(this);
+        android.graphics.drawable.GradientDrawable transcriptFrame=new android.graphics.drawable.GradientDrawable();
+        transcriptFrame.setColor(android.graphics.Color.TRANSPARENT);
+        transcriptFrame.setCornerRadius(inset/2f);
+        transcriptFrame.setStroke(Math.max(1,Math.round(getResources().getDisplayMetrics().density)),0x8090CFE8);
+        scroll.setBackground(transcriptFrame);
+        scroll.setPadding(inset/2,inset/2,inset/2,inset/2);
         scroll.addView(information);
         conversation.addView(scroll,new LinearLayout.LayoutParams(-1,0,1));
-        LinearLayout.LayoutParams overlayParams=new LinearLayout.LayoutParams(-1,0,1f);
+        LinearLayout.LayoutParams overlayParams=new LinearLayout.LayoutParams(-1,0,1.6f);
         overlayParams.setMargins(inset,4,inset,4);
-        home.addView(portrait,portraitParams);
         home.addView(conversation,overlayParams);
         conversation.setVisibility(android.view.View.VISIBLE);
         chat.setVisibility(android.view.View.GONE);
@@ -712,6 +719,7 @@ public class MainActivity extends Activity {
         brain.answer.addTextChangedListener(autoScroll);
         LinearLayout composer=new LinearLayout(this);
         composer.setGravity(android.view.Gravity.CENTER_VERTICAL);
+        composer.addView(portrait,portraitParams);
         composer.addView(brain.question,new LinearLayout.LayoutParams(0,-2,1));
         themedSend=brain.send;
         brain.send.setText("➤");
@@ -732,6 +740,7 @@ public class MainActivity extends Activity {
         close.setOnClickListener(v->{
             conversation.setVisibility(android.view.View.GONE);portrait.setVisibility(android.view.View.GONE);chat.setVisibility(android.view.View.VISIBLE);((android.view.inputmethod.InputMethodManager)getSystemService(INPUT_METHOD_SERVICE)).hideSoftInputFromWindow(brain.question.getWindowToken(),0);}
         );
+        minimize.setOnClickListener(v->close.performClick());
         waveform.state=()->brain.waveformState();
         waveform.audio=()->brain.voice.amplitude();
         waveform.setOnClickListener(v->brain.toggleListening());
