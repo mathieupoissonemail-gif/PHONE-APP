@@ -1,3 +1,15 @@
+# Sophie — current entry point
+
+## Mandatory lean-session protocol (owner-approved 13 December 2026)
+Maximize conversation longevity: minimize context ingestion, tool output, repeated analysis and reporting without compromising PRIME, verification, safety or acceptance. This supersedes earlier blanket full-history reading instructions. Start with the compact current handover only; read relevant current sections of canonical documents and exact source files on demand. Use V30 as the working baseline, V29 or earlier only when a specific regression, dependency or unresolved requirement demands it. Never discard history, checklist IDs, archives or evidence. Keep App and Code checklists separate; update affected records and required PRIME checkpoints, preserving existing approval and verification gates. Reuse verified findings unless source changes or evidence is stale; distinguish verified facts from open checks. Batch independent reads, limit output to relevant excerpts, avoid repeated scans and lengthy status reports. “Move to next task” means execute the next authorized task directly, stopping only for a real blocker or required owner decision. Maintain a compact rolling handover with baseline, branch, stage, completed work, next action, blockers and deferrals. No app changes or builds authorized by this documentation update.
+
+## Current session
+Read [P30.1 handover](docs/P30.1-Handover.md) first. V30 build 138801 is the partially accepted development baseline; P30.1 remains open. Standard is the sole supported theme. Next: verify actual Standard ZIP manifest and runtime mappings, finish planning checkpoint, then follow PRIME. No stable publication authorized.
+
+Canonical references (read relevant sections only): [Master handover](docs/Sophie-master-handover.md), [Checklist Code](docs/Checklist-Code.md), [Checklist App](docs/Checklist-App.md), [Version Register](docs/Version-Register.md). Never merge stale app source from project-docs.
+
+Historical entry-point records follow for reference only; do not read them routinely.
+
 # Sophie — permanent project entry point
 
 Read [Master handover](docs/Sophie-master-handover.md), [Checklist Code](docs/Checklist-Code.md), [Checklist App](docs/Checklist-App.md), [Version Register](docs/Version-Register.md). Follow PRIME; verify live state; update documents at each stage. Never merge stale app source from this branch.
