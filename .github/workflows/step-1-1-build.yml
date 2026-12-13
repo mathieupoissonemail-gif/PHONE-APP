@@ -100,6 +100,23 @@ jobs:
             assets+=(phone-app.apk phone-app.apk.sha256 build-manifest.json)
           fi
           gh release create "$tag" "${assets[@]}" --verify-tag --prerelease --latest=false --title "Build archive $GITHUB_RUN_ID attempt $GITHUB_RUN_ATTEMPT" --notes "Permanent build checkpoint; not a stable update."
+      - name: Refresh development channel manifest
+        if: success() && startsWith(github.ref, 'refs/heads/draft-v1.0.')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          branch="${GITHUB_REF#refs/heads/}"
+          test "$(gh api "repos/$GITHUB_REPOSITORY/branches/$branch" --jq .commit.sha)" = "$GITHUB_SHA" || exit 0
+          if ! gh release view development-channel >/dev/null 2>&1; then
+            gh release create development-channel --target "$GITHUB_SHA" --prerelease --latest=false --title "Development update channel" --notes "Mutable pointer to a signed archived development APK." || gh release view development-channel >/dev/null
+          fi
+          if gh release download development-channel -p build-manifest.json -O "$RUNNER_TEMP/previous-development.json" 2>/dev/null; then
+            old=$(jq -r .versionCode "$RUNNER_TEMP/previous-development.json")
+            new=$(jq -r .versionCode build-manifest.json)
+            if [ "$old" -ge "$new" ]; then exit 0; fi
+          fi
+          gh release upload development-channel build-manifest.json --clobber
       - name: Publish verified update
         if: github.ref == 'refs/heads/main'
         env:
