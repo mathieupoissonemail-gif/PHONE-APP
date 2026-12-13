@@ -503,3 +503,7 @@ Owner stopped work for the day; no further app source changes or builds authoriz
 
 ### P30.1 — sole Standard theme clarification
 P30.1-03 technical amendment: identify authoritative Standard ZIP hash and manifest, inspect frame names and decoding, unify build/runtime/gallery references, accommodate verified package size with bounded validation, safely migrate obsolete active theme if necessary without deleting historical files. No obsolete theme fallback. Open; no source edits.
+
+
+### P30.1 — Standard ZIP inventory verified
+Direct base64 retrieval and ZIP central-directory inspection confirms current artwork-library/themes/Standard-Theme.zip blob f87971d0563f6a5dd79090424d4c8becd33afca6 (4214111 bytes) contains wrapped Standard-Theme/manifest.json, title, preview, close/send buttons, eight backgrounds, twelve facial expressions, default portrait, avatar-blink-half.jpg and avatar-blink-closed.jpg. Older pinned cbb47a928ac3a0a1dd3e44cc8511e4deb06860b9 ZIP blob 14a30634c30176e7a4cfe4c708cfc6fcc952925d lacks both blink files. Current full ZIP exceeds legacy 4 MiB limit; wrapper normalization and manifest alias mapping (blink-closed) require inspection. No new blink art required. Exact current manifest contents, decoded image validity, installed phone theme and all runtime references remain unverified. Preserve both packages; sole Standard support per owner. No source or artwork changes. P remains open.
