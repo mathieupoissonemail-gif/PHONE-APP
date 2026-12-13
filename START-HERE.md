@@ -165,3 +165,7 @@ Continue original R29 checklist, then I29/M29. Do not claim device acceptance or
 
 ## V29 recovery — 13 December 2026 NZ
 Owner reports immediate startup crash after V29 in-place update (APP-010); Android cache suggestion is not root-cause evidence. V29 rejected pending recovery; V30 suspended, APP-008/009 retained. Verified draft-v1.0.29 is 22 commits ahead of accepted V28 4431c1689531fa2ed4ff0b9e8195ea6576ef9d07, 12 changed files, no file deletions. Preserve all source, archives and local data. Reopen R29/I29/M29 for startup diagnosis, narrowly scoped correction, signed higher-versionCode recovery APK, public delivery verification and owner launch test. No uninstall, clear storage or stable promotion. Crash trace and exact installed code unavailable; fix and recovery build not yet verified.
+
+
+## Revised V29 — owner approved incremental updates only
+Recovery 2 also crashed on owner device. Preserve rejected source at archive/v29-rejected-recovery2 (689606c6bc76aae6bd0dace63818eb5efd8352e6). Restore accepted V28 baseline 4431c1689531fa2ed4ff0b9e8195ea6576ef9d07; revised draft head a8024a365e963730f369a5ce509884b7cd25aaa5 differs only in five updater/test/workflow files. Original artwork pin restored; public manifest verification retries added. All visual/cache changes deferred. APP-010 remains open until device launch succeeds. V30 suspended; no stable promotion. CI 49071730560 pending; source version bump, signed delivery and device tests pending. Full APK bootstrap required for crashed app; subsequent exact-base delta with full fallback.
