@@ -161,3 +161,7 @@ Owner final decision: mockup 3 (Approved-chat-layout.png) is the sole approved V
 ### R29 progress — 13 December 2026 NZ
 R29 source checkpoint draft-v1.0.29 at f2f28cde2c8f2e2b21fe24a30c054cd11d44c860; implementation underway, not final inspection. V28 remains accepted baseline; exact installed code unknown; source version still 1.0.28/code 40. Stable build-34 unchanged. CI 49062107755 passed synthetic delta tests and signed build; 49066498409 passed avatar source build. Later changes not yet verified. Actual V29 delivery, device tests and stable publication pending. No additional PRIME stages.
 Continue original R29 checklist, then I29/M29. Do not claim device acceptance or publish stable without approval.
+
+
+## V29 recovery — 13 December 2026 NZ
+Owner reports immediate startup crash after V29 in-place update (APP-010); Android cache suggestion is not root-cause evidence. V29 rejected pending recovery; V30 suspended, APP-008/009 retained. Verified draft-v1.0.29 is 22 commits ahead of accepted V28 4431c1689531fa2ed4ff0b9e8195ea6576ef9d07, 12 changed files, no file deletions. Preserve all source, archives and local data. Reopen R29/I29/M29 for startup diagnosis, narrowly scoped correction, signed higher-versionCode recovery APK, public delivery verification and owner launch test. No uninstall, clear storage or stable promotion. Crash trace and exact installed code unavailable; fix and recovery build not yet verified.
