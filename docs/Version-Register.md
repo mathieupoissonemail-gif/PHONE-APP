@@ -295,3 +295,7 @@ Owner confirms V30 updated on phone (exact installed versionCode and incremental
 
 ### M30 additional owner device result — speech interruption
 Owner confirms manual microphone-button interruption works, but speaking to Sophie during her response does not interrupt playback. Automatic voice barge-in failed; retain as an open V30.1 corrective item alongside natural blinking and Hello Sophie activation. Existing monitorSpeech defers microphone recognition while voice.isSpeaking() or send is disabled, a source-level candidate cause to verify. Correct with foreground-only recognition, echo rejection and cancellation guards; avoid self-interruption, unintended cloud audio and regressions. No device acceptance or stable promotion.
+
+
+### M30 consolidated owner feedback — incremental delivery confirmed
+Owner confirms V30 installed through incremental update, speech/subtitle synchronization, idle calm face, spoken Stop listening and manual microphone interruption work. Hello Sophie activation, automatic speech interruption and natural blinking fail. Breathing animation not visibly apparent; current implementation uses up to 1.6% vertical scale of existing art, no new breathing artwork was established. Treat breathing as unresolved visibility/implementation verification, not proven absent. Avatar state transitions and faster first speech remain unverified. V30.1 corrective scope: these four items only, preserve working behavior and incremental delivery. No unrelated V31 features, no stable publication. Exact installed versionCode remains unverified.
