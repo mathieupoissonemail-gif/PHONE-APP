@@ -411,3 +411,6 @@ Owner final decision: mockup 3 (Approved-chat-layout.png) is the sole approved V
 ### R29 progress — 13 December 2026 NZ
 R29 source checkpoint draft-v1.0.29 at f2f28cde2c8f2e2b21fe24a30c054cd11d44c860; implementation underway, not final inspection. V28 remains accepted baseline; exact installed code unknown; source version still 1.0.28/code 40. Stable build-34 unchanged. CI 49062107755 passed synthetic delta tests and signed build; 49066498409 passed avatar source build. Later changes not yet verified. Actual V29 delivery, device tests and stable publication pending. No additional PRIME stages.
 A10/A13 manifest cache and invalidation; A11/A35 sampled avatar decoding; A31 reduced diagnostic polling; A43 upstream release SHA256 pins for Sherpa/eSpeak. Source changes only, final compile and performance verification pending. SPD1 synthetic reconstruction passed; actual signed patch/public readback pending. Check nested theme ZIP installation, alias mapping, fallback and latest compile before delivery.
+
+## V30 priority — APP-008/009
+Investigate Alba first-audio latency and playback-synchronized progressive subtitles. Trace Brain streaming, synthesis queue and audio playback progress; evaluate short clause synthesis, preserve full history and text-only fallback. Test interruption and offline/online modes. Root cause unverified.
