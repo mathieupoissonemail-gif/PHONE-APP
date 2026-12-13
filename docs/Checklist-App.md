@@ -327,3 +327,7 @@ Device acceptance pending: drag/pinch/reset, persistence after restart, tab visi
 
 ### V29 incremental delivery correction
 Owner reports previous two incremental downloads worked; offered build 136401 requests full APK. Installed code unknown. Existing single-base patch limitation confirmed in source, exact device fallback cause not verified. Approved correction: 94ad985fd7c6c1c0b9d29a9dc01807dbb1ace5d3 updater selects matching base and shows installed code; 8f651d3cc1e7dc6a75e84393c290c8f15ff47664 CI generates up to six extra verified patches. Legacy updater still reads only primary delta, so bootstrap may require full APK. CI and device acceptance pending; no stable promotion. No aesthetic changes in this correction.
+
+
+### V29 build 136801 — owner acceptance (2026-12-13)
+CI run 49076685441, source 5dfda2ee768f109897141136ee88e6071f2bd5dd, succeeded. Archive and development manifest digest match (91aafbbd2a82baed6213ad394be7be19e357d260c415af1e7c40ddeee87f480d); seven patches archived. Owner reports successful incremental update, memory and voice working, keyboard Send and expanded conversation space working, avatar movement and resizing working. Avatar position/size persistence after restart remains untested. Exact installed versionCode and transferred patch byte count not independently verified. Stable promotion not authorized.
