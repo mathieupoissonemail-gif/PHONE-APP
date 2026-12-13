@@ -92,6 +92,7 @@ val fetchR22Branding = tasks.register("fetchR22Branding") {
   connection.getInputStream().use { input -> archive.outputStream().use { input.copyTo(it) } }
   val digest = MessageDigest.getInstance("SHA-256").digest(archive.readBytes()).joinToString("") { "%02x".format(it.toInt() and 255) }
   require(digest == expected) { "R22 branding archive checksum mismatch" }
+  archive.copyTo(File(brandingAssets.get().asFile.apply { mkdirs() }, "standard-theme.zip"), overwrite = true)
   val target = File(brandingAssets.get().asFile, "sophie-title-r22.jpg")
   target.parentFile.mkdirs()
   ZipFile(archive).use { zip ->
