@@ -215,3 +215,7 @@ Draft source checkpoint 203d29a317a89611379b15809f80fb997431a4c6: Groq response/
 
 ### Revised R27 / I27 diagnostic correction
 Source 4ad3a1e10990d9af27c6713d66087342efeddc36 adds VoiceTrace.java, bounded persistent phase report and Settings copy dialog, Android fallback availability marker. Readback and diff inspected: only VoiceTrace, MainActivity, Brain and AlbaSophieVoice changed since prior R27. Synchronous preference writes intentionally retain pre-native-call evidence; UI latency and persistence need device testing. No conversation text or keys in report. Earlier R27 tag correctly points to documentation commit 836dd70f9b64744a0463e95a93b01b1a5ed56812; preserve it. Revised documentation archive and build readiness pending. Native root cause remains unknown. No publication.
+
+
+### V27 updater repair — M27
+Owner approved narrow repair after V26 development check/download failure. Source updater 78e34b8c80e63f3c5a969ed745c49b4504b37267 replaces 90-release scan with single channel manifest and run verification, progress and bounded retry/range resume; retains APK hash/package/cert/version checks. Workflow 3af3c24aa4fabb0b01f583d438f9a82b26d457a1 publishes pointer after signed archive; 38421b8cc1a4aa34f30ea73fb56ee4bf5e9c6600 serializes builds (GitHub may cancel superseded pending runs). M27 build triggered by push; compilation, public pointer and device update test pending. Stable publication prohibited. Manual bootstrap may be required. Voice diagnostics retained.
