@@ -375,3 +375,5 @@ Maintain two independent living checklists: App (owner-observed device/UI behavi
 - R28.04: updater now reports bytes, throughput, ETA and separate verification/install stages; 256 KiB transfer buffers, identity encoding, elapsed download logging. Existing retry, digest and certificate checks retained. Source verified; actual speed improvement and root cause unproven.
 
 - R28.05: persisted native synthesis crash-loop guard, reset on successful compatible model import; queued speech honors failure fallback, idempotent synchronized close and guarded reload/release. Source verified; native first-crash isolation not implemented, compile and device regression pending.
+
+- R28.06 / A43,A44: bounded Sherpa and eSpeak downloads and eSpeak expanded bytes; explicit workflow-dispatch flags for development pointer and stable publication, branch/version match required. Source verified on draft only; trusted dependency digests remain outstanding, main workflow unchanged until authorized promotion. Automatic push builds still archive candidates but new draft workflow does not promote them. Compile/workflow tests pending.
