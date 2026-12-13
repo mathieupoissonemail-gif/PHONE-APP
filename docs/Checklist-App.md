@@ -259,3 +259,5 @@ Maintain two independent living checklists: App (owner-observed device/UI behavi
 - R28.04: development update progress/speed/ETA implemented. Owner to time next download and report stalls; speed improvement not yet verified.
 
 - APP-002 / R28.05: voice lifecycle and fallback safeguards committed. Verify repeated speech, interruption, background/foreground and restart; first native crash still possible, no device confirmation yet.
+
+- R28.06: publication gating and dependency size safeguards implemented; no user-facing acceptance yet. Existing installed models untouched.
