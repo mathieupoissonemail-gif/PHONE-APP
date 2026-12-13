@@ -515,3 +515,45 @@ Live project-docs head verified at b2f773f6b9009fdfdf3bf14607e186db2d829308; dra
 
 ### R30.1 implementation checkpoint — pending build and device acceptance
 Draft `draft-v1.0.30.1`: Standard ZIP offline migration and extensible approved-theme registry; blink-closed alias; 3.6% breathing; offline partial wake recognition/retry; barge-in with spoken-text echo guard. Source review corrected duplicate return (`b0eb91c62755da4948bd30a0c0a92e77a7778dfe`). All four are implemented, NOT accepted or compiled. Preserve existing checklist IDs/statuses, deferred V31 backup/audit scope, V30 baseline and stable channel. Next: verify build workflow and compile; test incremental install and all four behaviors. Gallery remains permanent and expandable. Theme fallback and runtime echo behavior require regression verification.
+
+
+## Independent Codex audit — build 140901
+
+Source: Codex (independent read-only audit, 13 Dec 2026), source commit `c0c7bce7d0382cd905b8108ea848e1525df6158d`. [Complete original report](audits/Sophie-Independent-Audit-1.0.31-140901.md), archived unchanged (blob `8df9d96dd3a0dd96e5beedc77b97d072b11e0bbb`). 32 findings: 15 High, 14 Medium, 3 Low, 0 Critical. CX-032 has High engineering priority despite Low runtime severity. Original A IDs are primary-assistant audit records; CX IDs are Codex records. The relationship column preserves Codex's own cross-references, not a new claim of independent verification. For overlaps, retain both source IDs and evidence but plan and close a single work item; related/new extensions require scope reconciliation. Existing statuses remain untouched; no implementation or release authorized. Consult linked report for evidence, complexity, regression risk, corrective recommendations and limitations. All entries are pending joint review, not necessarily new defects.
+
+| Codex ID | Severity | Finding | Relationship to existing checklist (Codex assessment) | Integration status |
+|---|---|---|---|---|
+| [CX-001](audits/Sophie-Independent-Audit-1.0.31-140901.md#L82) | High | Confirmed installed base can disappear from coverage | Existing P30.1 permanent delivery requirement, independently confirmed. | Review pending |
+| [CX-002](audits/Sophie-Independent-Audit-1.0.31-140901.md#L90) | High | Full APK download starts without separate consent | Existing P30.1 delivery requirement. | Review pending |
+| [CX-003](audits/Sophie-Independent-Audit-1.0.31-140901.md#L98) | High | Promotion can succeed without required patches | Existing delivery direction, separate publication control from CX-001. | Review pending |
+| [CX-004](audits/Sophie-Independent-Audit-1.0.31-140901.md#L106) | High | Previous channel comparison can be skipped | New, related to A44. | Review pending |
+| [CX-005](audits/Sophie-Independent-Audit-1.0.31-140901.md#L114) | Medium | Historical repair still has write capability | Existing handover direction, related to A46. | Review pending |
+| [CX-006](audits/Sophie-Independent-Audit-1.0.31-140901.md#L122) | Medium | Version allocation depends on workflow continuity | Extension of A44 and channel work. | Review pending |
+| [CX-007](audits/Sophie-Independent-Audit-1.0.31-140901.md#L130) | Medium | Transfer accounting obscures fallback reasons | New diagnostic finding. | Review pending |
+| [CX-008](audits/Sophie-Independent-Audit-1.0.31-140901.md#L138) | Medium | Stable and development installers duplicate operations | New consolidation recommendation related to A49/A50. | Review pending |
+| [CX-009](audits/Sophie-Independent-Audit-1.0.31-140901.md#L148) | High | Alba serializes synthesis and playback | New, distinct from queued cancellation in A08. | Review pending |
+| [CX-010](audits/Sophie-Independent-Audit-1.0.31-140901.md#L156) | High | Speech starts without a playable reserve | New. | Review pending |
+| [CX-011](audits/Sophie-Independent-Audit-1.0.31-140901.md#L164) | High | Incomplete online replies enter normal memory | New, related to A26. | Review pending |
+| [CX-012](audits/Sophie-Independent-Audit-1.0.31-140901.md#L172) | High | Genuine short interruptions can be discarded | New edge case extending A34 and P30.1. | Review pending |
+| [CX-013](audits/Sophie-Independent-Audit-1.0.31-140901.md#L180) | Medium | Visible subtitle text serves as echo reference | New P30.1 interruption risk. | Review pending |
+| [CX-014](audits/Sophie-Independent-Audit-1.0.31-140901.md#L188) | High | Recognition lifecycle can block the UI | A16, with additional wake-path analysis. | Review pending |
+| [CX-015](audits/Sophie-Independent-Audit-1.0.31-140901.md#L196) | Medium | Continuous recognition recreates timed sessions | Related to A25, current mechanism differs. | Review pending |
+| [CX-016](audits/Sophie-Independent-Audit-1.0.31-140901.md#L204) | High | Disabling cloud processing can leave an active session eligible | Specific new in-flight issue related to A18. | Review pending |
+| [CX-017](audits/Sophie-Independent-Audit-1.0.31-140901.md#L212) | High | Offline prompts can exceed native token capacity | A28/A41 interaction. | Review pending |
+| [CX-018](audits/Sophie-Independent-Audit-1.0.31-140901.md#L220) | Medium | Generation repeatedly converts the accumulated response | A27. | Review pending |
+| [CX-019](audits/Sophie-Independent-Audit-1.0.31-140901.md#L228) | Medium | Voice selection repeatedly inspects model installation | A07/A15. | Review pending |
+| [CX-020](audits/Sophie-Independent-Audit-1.0.31-140901.md#L238) | High | Fact changes erase unrelated history | A02. | Review pending |
+| [CX-021](audits/Sophie-Independent-Audit-1.0.31-140901.md#L246) | High | Conversation protection and recovery policy is incomplete | A47/A54 and deferred encrypted backup. | Review pending |
+| [CX-022](audits/Sophie-Independent-Audit-1.0.31-140901.md#L254) | Medium | Malformed history can be overwritten as empty | New corruption case related to A01. | Review pending |
+| [CX-023](audits/Sophie-Independent-Audit-1.0.31-140901.md#L262) | Medium | Clear confirmation understates deletion scope | A30. | Review pending |
+| [CX-024](audits/Sophie-Independent-Audit-1.0.31-140901.md#L270) | High | External binary inputs lack consistent digest verification | A43. | Review pending |
+| [CX-025](audits/Sophie-Independent-Audit-1.0.31-140901.md#L280) | High | Startup migration and duplicate face decoding | A35 plus current Standard migration. | Review pending |
+| [CX-026](audits/Sophie-Independent-Audit-1.0.31-140901.md#L288) | Medium | Theme lookups repeat manifest reads | A10/A13. | Review pending |
+| [CX-027](audits/Sophie-Independent-Audit-1.0.31-140901.md#L296) | Medium | Native model remains resident after inference | A40. | Review pending |
+| [CX-028](audits/Sophie-Independent-Audit-1.0.31-140901.md#L304) | Medium | Language and native assets dominate the package | New measured analysis related to A43 and storage discussions. | Review pending |
+| [CX-029](audits/Sophie-Independent-Audit-1.0.31-140901.md#L314) | Medium | Hidden artwork continues scheduled work | A06/A36, partially addressed. | Review pending |
+| [CX-030](audits/Sophie-Independent-Audit-1.0.31-140901.md#L322) | Low | Theme identity checks vary by entry point | New consistency recommendation extending P30.1. | Review pending |
+| [CX-031](audits/Sophie-Independent-Audit-1.0.31-140901.md#L332) | Low | Preview state and concentrated activity responsibilities | A29 plus architectural observation. | Review pending |
+| [CX-032](audits/Sophie-Independent-Audit-1.0.31-140901.md#L340) | Low runtime severity | Automated tests concentrate on patch reconstruction | New overall coverage assessment related to historical acceptance requirements. | Review pending |
+
+**Review order proposed by Codex:** protect baseline; consolidate delivery (CX-001–007, 024); protect memory/privacy (011, 016, 020–023 and context budgeting 017); improve speech continuity (009, 010, 018, 019); validate recognition (012–015); optimize startup/resources (025–030); consolidate safely (008, 031); regression testing (032) throughout. Owner approval required before implementation. Preserve all working functionality and signed archives. Owner confirmed incremental installation of 140901 and blinking/breathing; report independently verified artifact reconstruction, not physical-device acceptance. Do not treat Codex device measurements as established.
