@@ -302,3 +302,7 @@ Owner testing pending: compact chat controls, thin transcript frame, enlarged co
 
 ## V29 critical regression — owner reported
 APP-010: Immediately after in-place V29 update, app crashes on startup and cannot reopen. Android suggested cache clearing; cause unverified. V29 acceptance blocked; suspend V30. Preserve all data; recover via higher-versionCode signed in-place APK, no uninstall or clear storage. Obtain crash trace and inspect V29 startup changes.
+
+
+## V29 recovery — 13 December 2026 NZ
+Owner reports immediate startup crash after V29 in-place update (APP-010); Android cache suggestion is not root-cause evidence. V29 rejected pending recovery; V30 suspended, APP-008/009 retained. Verified draft-v1.0.29 is 22 commits ahead of accepted V28 4431c1689531fa2ed4ff0b9e8195ea6576ef9d07, 12 changed files, no file deletions. Preserve all source, archives and local data. Reopen R29/I29/M29 for startup diagnosis, narrowly scoped correction, signed higher-versionCode recovery APK, public delivery verification and owner launch test. No uninstall, clear storage or stable promotion. Crash trace and exact installed code unavailable; fix and recovery build not yet verified.
