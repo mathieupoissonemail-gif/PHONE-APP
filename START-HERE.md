@@ -201,3 +201,7 @@ Speech interruption source commits 74a0505221fb7afc59bfab57de662c0b5cf119c7 and 
 Source 4068e3efd264cdfc790062e20da2daf1bad85073; 13 commits ahead of V29, three modified Java files, no deletions. Separate R30 App and Code snapshots archived in Git. Owner scope freeze; I30 inspection and version bump pending. No device acceptance or stable promotion.
 
 PRIME-CHECKPOINT: v1.0.30-R
+
+
+### R30 final owner-approved wake commands
+R30 reopened for owner-requested Hello Sophie activation and Stop listening deactivation only. Source commits 2baeea002d3845b4a8a82a0ce0058056e22f5960, 2b1cbf85bab02f3a6c3b953944b1495157cf969b, 21c22233509e981ecec26a50dc1759d6677ad12f implement foreground local Vosk standby, exact normalized control phrases, switch to disable wake standby (default enabled with existing microphone permission), manual control, lifecycle stop/resume and local control phrase filtering before cloud transcription. Standby does not accumulate audio for cloud upload. Active conversation retains prior cloud recognition behavior. No closed-app wake detection. Automatic detection during playback, false triggers, battery consumption, permission and lifecycle behavior require testing; no device acceptance. Repeat R checkpoint and I30 before M30; no more features; V31 deferrals retained.
