@@ -848,7 +848,7 @@ public class MainActivity extends Activity {
         };
         loadBlinkFrames.run();
         portrait.post(new Runnable(){
-            String previous="",candidate="",spokenMood="calm";int lastMode=-1,blinkPhase=0;long candidateSince=0,changed=0,nextBlink=0,blinkUntil=0;
+            String previous="",candidate="",spokenMood="calm";int lastMode=-1,blinkPhase=0;long candidateSince=0,nextBlink=0,blinkUntil=0;
             public void run(){
                 if(isFinishing()||isDestroyed())return;
                 long now=android.os.SystemClock.uptimeMillis();int mode=brain.waveformState();
@@ -858,7 +858,7 @@ public class MainActivity extends Activity {
                 if(android.os.Build.VERSION.SDK_INT>=26&&!android.animation.ValueAnimator.areAnimatorsEnabled())breathe=false;
                 float target=breathe?(float)(1.0+0.008*(1.0-Math.cos(2.0*Math.PI*(now%4400L)/4400.0))):1f;
                 if(blinkPhase==0){
-                    if(breathe)portrait.animate().scaleY(target).setDuration(350).setInterpolator(new android.view.animation.LinearInterpolator()).start();
+                    if(breathe)portrait.animate().scaleY(target).setDuration(150).setInterpolator(new android.view.animation.LinearInterpolator()).start();
                     else {portrait.animate().cancel();portrait.setScaleY(1f);}
                 }
                 if(nextBlink==0)nextBlink=now+3500;
@@ -874,17 +874,27 @@ public class MainActivity extends Activity {
                     nextBlink=now+java.util.concurrent.ThreadLocalRandom.current().nextLong(3000,7001);
                     if(calm!=null&&full!=null){portrait.setImageDrawable(half!=null?half:full);blinkPhase=half!=null?1:2;long duration=half!=null?60:100;blinkUntil=now+duration;portrait.postDelayed(this,duration);return;}
                 }
-                if(mode==3&&lastMode!=3)spokenMood=AvatarExpression.expressionFor(brain.answer.getText().toString().toLowerCase(java.util.Locale.ROOT));String mood=mode==3?spokenMood:mode==1?"listening":mode==2?"thoughtful":"calm";lastMode=mode;if(!mood.equals(candidate)){
-                    candidate=mood;candidateSince=now;}
-                if(previous.isEmpty()||portrait.getDrawable()==null||(!candidate.equals(previous)&&now-candidateSince>=1800&&now-changed>=6000)){
-                    android.graphics.drawable.Drawable face=faces.get(candidate);if(face==null)face=faces.get("calm");if(face==null)face=portrait.getDrawable();if(face instanceof android.graphics.drawable.TransitionDrawable)face=((android.graphics.drawable.TransitionDrawable)face).getDrawable(1);android.graphics.drawable.Drawable old=portrait.getDrawable();if(old instanceof android.graphics.drawable.TransitionDrawable)old=((android.graphics.drawable.TransitionDrawable)old).getDrawable(1);if(old!=null&&face!=null&&old!=face){
-                        android.graphics.drawable.TransitionDrawable transition=new android.graphics.drawable.TransitionDrawable(new android.graphics.drawable.Drawable[]{
-                            old,face}
-                        );transition.setCrossFadeEnabled(true);portrait.setImageDrawable(transition);transition.startTransition(900);}
-                    else portrait.setImageDrawable(face);if(conversation.isShown())portrait.setVisibility(android.view.View.VISIBLE);previous=candidate;changed=now;}
-                portrait.postDelayed(this,portrait.isShown()&&hasWindowFocus()?350:2000);}
-        }
-        );
+                boolean stateChanged=mode!=lastMode;
+                if(mode==3&&stateChanged)spokenMood=AvatarExpression.expressionFor(brain.answer.getText().toString().toLowerCase(java.util.Locale.ROOT));
+                String mood=mode==3?spokenMood:mode==1?"listening":mode==2?"thoughtful":"calm";
+                lastMode=mode;
+                if(!mood.equals(candidate)){candidate=mood;candidateSince=now;}
+                if(visible&&(stateChanged||previous.isEmpty()||portrait.getDrawable()==null||(!candidate.equals(previous)&&now-candidateSince>=150))){
+                    android.graphics.drawable.Drawable face=faces.get(candidate);
+                    if(face==null)face=faces.get("calm");
+                    if(face==null)face=portrait.getDrawable();
+                    if(face instanceof android.graphics.drawable.TransitionDrawable)face=((android.graphics.drawable.TransitionDrawable)face).getDrawable(1);
+                    android.graphics.drawable.Drawable old=portrait.getDrawable();
+                    if(old instanceof android.graphics.drawable.TransitionDrawable)old=((android.graphics.drawable.TransitionDrawable)old).getDrawable(1);
+                    if(old!=null&&face!=null&&old!=face){
+                        android.graphics.drawable.TransitionDrawable transition=new android.graphics.drawable.TransitionDrawable(new android.graphics.drawable.Drawable[]{old,face});
+                        transition.setCrossFadeEnabled(true);portrait.setImageDrawable(transition);transition.startTransition(180);
+                    }else portrait.setImageDrawable(face);
+                    previous=candidate;
+                }
+                portrait.postDelayed(this,visible?150:1000);
+            }
+        });
         java.util.List<String> scenes=new java.util.ArrayList<>();
         final int[] sceneIndex={0};
         final long[] nextScene={0};
