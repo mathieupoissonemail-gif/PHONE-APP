@@ -16,8 +16,8 @@ android {
   applicationId = "nz.phoneapp"
   minSdk = 26
   targetSdk = 34
-  versionCode = 41
-  versionName = "1.0.29"
+  versionCode = 40
+  versionName = "1.0.28"
   ndk { abiFilters += "arm64-v8a" }
  }
  externalNativeBuild { cmake { path = file("src/main/cpp/CMakeLists.txt"); version = "3.22.1" } }
@@ -28,7 +28,6 @@ dependencies { implementation("com.alphacephei:vosk-android:0.3.47"); implementa
 // Pinned upstream Android runtime; fetched by the build, not committed as a binary.
 val sherpaAar = layout.buildDirectory.file("voice-runtime/sherpa-onnx-1.12.20.aar")
 val fetchSherpaRuntime = tasks.register("fetchSherpaRuntime") {
- inputs.property("archiveSha256", "e3905b1258b577d8d374db798618602ceaaff5805cbf9b356ab25267cd98144d")
  outputs.file(sherpaAar)
  doLast {
   val target = sherpaAar.get().asFile
@@ -38,7 +37,6 @@ val fetchSherpaRuntime = tasks.register("fetchSherpaRuntime") {
   connection.connectTimeout = 30000
   connection.readTimeout = 120000
   connection.getInputStream().use { input -> temp.outputStream().use { out -> val buf = ByteArray(65536); var total = 0L; while (true) { val n = input.read(buf); if (n < 0) break; total += n; require(total <= 250L * 1024 * 1024) { "Sherpa archive too large" }; out.write(buf, 0, n) } } }
-  require(sha256File(temp) == "e3905b1258b577d8d374db798618602ceaaff5805cbf9b356ab25267cd98144d") { "Sherpa checksum mismatch" }
   ZipFile(temp).use { zip -> require(zip.getEntry("jni/arm64-v8a/libsherpa-onnx-jni.so") != null) { "Missing ARM64 speech runtime" } }
   Files.move(temp.toPath(), target.toPath(), StandardCopyOption.REPLACE_EXISTING)
  }
@@ -50,7 +48,6 @@ tasks.named("preBuild") { dependsOn(fetchSherpaRuntime) }
  // Bundle offline phonemization data in the APK; no network needed at speech time.
 val espeakAssets = layout.buildDirectory.dir("generated/espeak-assets")
 val fetchEspeakData = tasks.register("fetchEspeakData") {
- inputs.property("archiveSha256", "bc4525eafe31b4e3f5e43aea495f3169e97dd2544f1bbfe95514ce8a61baee39")
  outputs.dir(espeakAssets)
  doLast {
   val root = espeakAssets.get().asFile
@@ -59,7 +56,6 @@ val fetchEspeakData = tasks.register("fetchEspeakData") {
   connection.connectTimeout = 30000
   connection.readTimeout = 120000
   connection.getInputStream().use { input -> archive.outputStream().use { out -> val buf = ByteArray(65536); var total = 0L; while (true) { val n = input.read(buf); if (n < 0) break; total += n; require(total <= 50L * 1024 * 1024) { "eSpeak archive too large" }; out.write(buf, 0, n) } } }
-  require(sha256File(archive) == "bc4525eafe31b4e3f5e43aea495f3169e97dd2544f1bbfe95514ce8a61baee39") { "eSpeak checksum mismatch" }
   var expanded = 0L
   ZipFile(archive).use { zip ->
    val entries = zip.entries()
@@ -154,9 +150,3 @@ val extractSettingsArt = tasks.register("extractR26SettingsArt") {
 }
 android.sourceSets.getByName("main").assets.srcDir(settingsArt)
 tasks.named("preBuild") { dependsOn(extractSettingsArt) }
-
-fun sha256File(file: File): String {
- val digest = MessageDigest.getInstance("SHA-256")
- file.inputStream().use { input -> val buffer = ByteArray(65536); while(true) { val n = input.read(buffer); if(n < 0) break; digest.update(buffer,0,n) } }
- return digest.digest().joinToString("") { "%02x".format(it.toInt() and 255) }
-}

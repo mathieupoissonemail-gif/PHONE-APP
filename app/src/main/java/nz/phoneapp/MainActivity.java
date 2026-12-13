@@ -522,12 +522,12 @@ public class MainActivity extends Activity {
         artwork.setScaleType(android.widget.ImageView.ScaleType.FIT_CENTER);
         artwork.setPadding(0,0,0,0);
         try(java.io.InputStream image=artworkController.openArtwork("sophie-scene-1.jpg")){
-            artwork.setImageDrawable(artworkController.loadArtwork("sophie-scene-1.jpg",1024));
+            artwork.setImageDrawable(android.graphics.drawable.Drawable.createFromStream(image,null));
         }
         catch(java.io.IOException e){
             artwork.setContentDescription("Install Standard theme to display backgrounds");
         }
-        LinearLayout.LayoutParams sceneLayout=new LinearLayout.LayoutParams(-1,0,1f);
+        LinearLayout.LayoutParams sceneLayout=new LinearLayout.LayoutParams(-1,0,1.4f);
         sceneLayout.gravity=android.view.Gravity.TOP;
         home.addView(artwork,sceneLayout);
         artwork.setScaleType(android.widget.ImageView.ScaleType.FIT_START);
@@ -556,7 +556,7 @@ public class MainActivity extends Activity {
         android.widget.ImageView portrait=new android.widget.ImageView(this);
         portrait.setScaleType(android.widget.ImageView.ScaleType.FIT_CENTER);
         try(java.io.InputStream image=artworkController.openArtwork("sophie-v15-portrait.jpg")){
-            portrait.setImageDrawable(artworkController.loadArtwork("sophie-v15-portrait.jpg",384));
+            portrait.setImageDrawable(android.graphics.drawable.Drawable.createFromStream(image,null));
         }
         catch(java.io.IOException ignored){
         }
@@ -571,19 +571,17 @@ public class MainActivity extends Activity {
         avatarFrame.setCornerRadius(3*getResources().getDisplayMetrics().density);
         avatarFrame.setStroke(Math.max(1,Math.round(getResources().getDisplayMetrics().density)),0x8090CFE8);
         portrait.setForeground(avatarFrame);
-        int avatarSize=(int)(96*getResources().getDisplayMetrics().density+.5f);
+        int avatarSize=(int)(64*getResources().getDisplayMetrics().density+.5f);
         LinearLayout.LayoutParams portraitParams=new LinearLayout.LayoutParams(avatarSize,avatarSize);
         portraitParams.gravity=android.view.Gravity.START;
-        portraitParams.setMargins(0,0,inset,0);
-        header.setGravity(android.view.Gravity.END | android.view.Gravity.CENTER_VERTICAL);
-        Button minimize=new Button(this);
-        minimize.setText("−");
-        minimize.setContentDescription("Minimize conversation");
-        minimize.setMinWidth(0);minimize.setMinimumWidth(0);
-        minimize.setMinHeight(0);minimize.setMinimumHeight(0);
-        minimize.setPadding(0,0,0,0);
-        int controlSize=Math.round(40*getResources().getDisplayMetrics().density);
-        header.addView(minimize,new LinearLayout.LayoutParams(controlSize,controlSize));
+        portraitParams.setMargins(inset,0,0,4);
+        TextView label=new TextView(this);
+        label.setText("Conversation");
+        label.setTextColor(ICE_BLUE);
+        label.setTextSize(17);
+        label.setTypeface(null,1);
+        label.setShadowLayer(5,0,0,0xFF36CFFF);
+        header.addView(label,new LinearLayout.LayoutParams(0,-2,1));
         Button close=new Button(this);
         themedClose=close;
         close.setText("×");
@@ -599,16 +597,11 @@ public class MainActivity extends Activity {
         header.addView(close,new LinearLayout.LayoutParams((int)(48*getResources().getDisplayMetrics().density+.5f),(int)(48*getResources().getDisplayMetrics().density+.5f)));
         conversation.addView(header);
         android.widget.ScrollView scroll=new android.widget.ScrollView(this);
-        android.graphics.drawable.GradientDrawable transcriptFrame=new android.graphics.drawable.GradientDrawable();
-        transcriptFrame.setColor(android.graphics.Color.TRANSPARENT);
-        transcriptFrame.setCornerRadius(inset/2f);
-        transcriptFrame.setStroke(Math.max(1,Math.round(getResources().getDisplayMetrics().density)),0x8090CFE8);
-        scroll.setBackground(transcriptFrame);
-        scroll.setPadding(inset/2,inset/2,inset/2,inset/2);
         scroll.addView(information);
         conversation.addView(scroll,new LinearLayout.LayoutParams(-1,0,1));
-        LinearLayout.LayoutParams overlayParams=new LinearLayout.LayoutParams(-1,0,1.6f);
+        LinearLayout.LayoutParams overlayParams=new LinearLayout.LayoutParams(-1,0,1f);
         overlayParams.setMargins(inset,4,inset,4);
+        home.addView(portrait,portraitParams);
         home.addView(conversation,overlayParams);
         conversation.setVisibility(android.view.View.VISIBLE);
         chat.setVisibility(android.view.View.GONE);
@@ -676,10 +669,10 @@ public class MainActivity extends Activity {
         TextView legend=new TextView(this);legend.setText(android.text.Html.fromHtml("<font color=\"#55CC77\">● Installed</font>　<font color=\"#FFCC66\">● Installing</font>　<font color=\"#BBBBBB\">● Not installed</font>　<font color=\"#FF6666\">● Error</font>",0));legend.setTextSize(10);legend.setGravity(android.view.Gravity.CENTER);settingsPanel.addView(legend);legend.setPadding(0,12,0,12);
         albaStatus.post(new Runnable(){
             public void run(){
-                if(isFinishing()||isDestroyed())return;if(!albaStatus.isShown()&&!settingsPanel.isShown()){albaStatus.postDelayed(this,2000);return;}boolean albaInstalled=new AlbaModelStore(MainActivity.this).installed();if(brain.voice instanceof AlbaSophieVoice){
-                    AlbaSophieVoice v=(AlbaSophieVoice)brain.voice;boolean installed=albaInstalled;boolean played=installed&&v.status().equals("Alba playback completed");albaStatus.setText((installed?"✓ Alba files installed":"○ Alba not installed")+" — "+(played?"✓ Voice playback verified":v.status()));albaStatus.setTextColor(played?0xFF55CC77:installed?0xFFFFCC66:0xFFBBBBBB);}
-                String modelPath=getPreferences(0).getString("brainPath","");boolean brainInstalled=!modelPath.isEmpty()&&new java.io.File(modelPath).isFile();boolean speechInstalled=new java.io.File(getFilesDir(),"vosk-en/am/final.mdl").isFile()&&new java.io.File(getFilesDir(),"vosk-en/conf/model.conf").isFile();brainReady.setText(brainInstalled?"✓ Offline brain file installed":"○ Offline brain not installed");brainReady.setTextColor(brainInstalled?0xFF55CC77:0xFFBBBBBB);voskReady.setText(speechInstalled?"✓ Vosk speech files installed":"○ Vosk speech not installed");voskReady.setTextColor(speechInstalled?0xFF55CC77:0xFFBBBBBB);boolean[] installed={brainInstalled,!brain.groqKey.isEmpty(),albaInstalled,speechInstalled,true};
-                for(int k=0;k<5;k++){int color=installed[k]?0xFF55CC77:0xFFBBBBBB;badges[k].setText(k==4?"Available":k==1?(installed[k]?"Configured":"Not configured"):(installed[k]?"Installed":"Not installed"));String operation=brain.status.getText().toString();String state=null;if(k==0){if(operation.startsWith("Importing brain"))state="Installing";else if(operation.startsWith("Import failed"))state="Error";}if(k==3){if(operation.startsWith("Installing English speech"))state="Installing";else if(operation.startsWith("Speech import failed"))state="Error";}if(k==2&&!albaImportState.isEmpty())state=albaImportState;if(state!=null){color=(state.equals("Error")||state.startsWith("Alba download failed"))?0xFFFF6666:0xFFFFCC66;badges[k].setText(state);}badges[k].setTextColor(k==4?0xFFBBBBBB:color);android.graphics.drawable.GradientDrawable pill=new android.graphics.drawable.GradientDrawable();pill.setColor(0xFF101B2D);pill.setCornerRadius(12*getResources().getDisplayMetrics().density);pill.setStroke(1,k==4?0xFFBBBBBB:color);badges[k].setBackground(pill);compact[k].setEnabled(actions[k].isEnabled());}albaStatus.postDelayed(this,1500);}
+                if(isFinishing()||isDestroyed())return;if(brain.voice instanceof AlbaSophieVoice){
+                    AlbaSophieVoice v=(AlbaSophieVoice)brain.voice;boolean installed=new AlbaModelStore(MainActivity.this).installed();boolean played=installed&&v.status().equals("Alba playback completed");albaStatus.setText((installed?"✓ Alba files installed":"○ Alba not installed")+" — "+(played?"✓ Voice playback verified":v.status()));albaStatus.setTextColor(played?0xFF55CC77:installed?0xFFFFCC66:0xFFBBBBBB);}
+                String modelPath=getPreferences(0).getString("brainPath","");boolean brainInstalled=!modelPath.isEmpty()&&new java.io.File(modelPath).isFile();boolean speechInstalled=new java.io.File(getFilesDir(),"vosk-en/am/final.mdl").isFile()&&new java.io.File(getFilesDir(),"vosk-en/conf/model.conf").isFile();brainReady.setText(brainInstalled?"✓ Offline brain file installed":"○ Offline brain not installed");brainReady.setTextColor(brainInstalled?0xFF55CC77:0xFFBBBBBB);voskReady.setText(speechInstalled?"✓ Vosk speech files installed":"○ Vosk speech not installed");voskReady.setTextColor(speechInstalled?0xFF55CC77:0xFFBBBBBB);boolean[] installed={brainInstalled,!brain.groqKey.isEmpty(),new AlbaModelStore(MainActivity.this).installed(),speechInstalled,true};
+                for(int k=0;k<5;k++){int color=installed[k]?0xFF55CC77:0xFFBBBBBB;badges[k].setText(k==4?"Available":k==1?(installed[k]?"Configured":"Not configured"):(installed[k]?"Installed":"Not installed"));String operation=brain.status.getText().toString();String state=null;if(k==0){if(operation.startsWith("Importing brain"))state="Installing";else if(operation.startsWith("Import failed"))state="Error";}if(k==3){if(operation.startsWith("Installing English speech"))state="Installing";else if(operation.startsWith("Speech import failed"))state="Error";}if(k==2&&!albaImportState.isEmpty())state=albaImportState;if(state!=null){color=(state.equals("Error")||state.startsWith("Alba download failed"))?0xFFFF6666:0xFFFFCC66;badges[k].setText(state);}badges[k].setTextColor(k==4?0xFFBBBBBB:color);android.graphics.drawable.GradientDrawable pill=new android.graphics.drawable.GradientDrawable();pill.setColor(0xFF101B2D);pill.setCornerRadius(12*getResources().getDisplayMetrics().density);pill.setStroke(1,k==4?0xFFBBBBBB:color);badges[k].setBackground(pill);compact[k].setEnabled(actions[k].isEnabled());}albaStatus.postDelayed(this,1000);}
         }
         );
         TextView transcript=new TextView(this);
@@ -719,7 +712,6 @@ public class MainActivity extends Activity {
         brain.answer.addTextChangedListener(autoScroll);
         LinearLayout composer=new LinearLayout(this);
         composer.setGravity(android.view.Gravity.CENTER_VERTICAL);
-        composer.addView(portrait,portraitParams);
         composer.addView(brain.question,new LinearLayout.LayoutParams(0,-2,1));
         themedSend=brain.send;
         brain.send.setText("➤");
@@ -740,23 +732,22 @@ public class MainActivity extends Activity {
         close.setOnClickListener(v->{
             conversation.setVisibility(android.view.View.GONE);portrait.setVisibility(android.view.View.GONE);chat.setVisibility(android.view.View.VISIBLE);((android.view.inputmethod.InputMethodManager)getSystemService(INPUT_METHOD_SERVICE)).hideSoftInputFromWindow(brain.question.getWindowToken(),0);}
         );
-        minimize.setOnClickListener(v->close.performClick());
         waveform.state=()->brain.waveformState();
         waveform.audio=()->brain.voice.amplitude();
         waveform.setOnClickListener(v->brain.toggleListening());
         waveform.setContentDescription("Toggle Sophie microphone");
         java.util.Map<String,android.graphics.drawable.Drawable> faces=new java.util.HashMap<>();
         for(String mood:new String[]{
-            "calm","happy","playful","thoughtful","listening","mechanic","concerned","surprised","serious","confident","tired","caring","blink-half","blink-closed"}
+            "calm","happy","playful","thoughtful","listening","mechanic","concerned","surprised","serious","confident","tired","caring"}
         ){
-            try{
-                faces.put(mood,artworkController.loadArtwork("sophie-face-"+mood+".jpg",Math.max(192,avatarSize)));
+            try(java.io.InputStream in=artworkController.openArtwork("sophie-face-"+mood+".jpg")){
+                faces.put(mood,android.graphics.drawable.Drawable.createFromStream(in,null));
             }
             catch(java.io.IOException ignored){
             }
         }
         portrait.post(new Runnable(){
-            String previous="",candidate="",spokenMood="calm";int lastMode=-1;long candidateSince=0,changed=0,nextBlink=0,blinkStart=0;public void run(){
+            String previous="",candidate="",spokenMood="calm";int lastMode=-1;long candidateSince=0,changed=0;public void run(){
                 if(isFinishing()||isDestroyed())return;long now=android.os.SystemClock.uptimeMillis();int mode=brain.waveformState();if(mode==3&&lastMode!=3)spokenMood=AvatarExpression.expressionFor(brain.answer.getText().toString().toLowerCase(java.util.Locale.ROOT));String mood=mode==3?spokenMood:mode==1?"listening":mode==2?"thoughtful":"calm";lastMode=mode;if(!mood.equals(candidate)){
                     candidate=mood;candidateSince=now;}
                 if(previous.isEmpty()||portrait.getDrawable()==null||(!candidate.equals(previous)&&now-candidateSince>=1800&&now-changed>=6000)){
@@ -765,28 +756,7 @@ public class MainActivity extends Activity {
                             old,face}
                         );transition.setCrossFadeEnabled(true);portrait.setImageDrawable(transition);transition.startTransition(900);}
                     else portrait.setImageDrawable(face);if(conversation.isShown())portrait.setVisibility(android.view.View.VISIBLE);previous=candidate;changed=now;}
-                boolean idle=mode==0&&portrait.isShown()&&hasWindowFocus();
-                boolean canBlink=faces.get("calm")!=null&&faces.get("blink-half")!=null&&faces.get("blink-closed")!=null;
-                if(!canBlink){blinkStart=0;nextBlink=0;}
-                if(idle){
-                    portrait.setTranslationY((float)Math.sin(now/1100.0)*getResources().getDisplayMetrics().density);
-                    if(canBlink&&"calm".equals(previous)){
-                        if(nextBlink==0)nextBlink=now+3500;
-                        if(blinkStart==0&&now>=nextBlink)blinkStart=now;
-                        if(blinkStart!=0){
-                            long elapsed=now-blinkStart;
-                            if(elapsed<90)portrait.setImageDrawable(faces.get("blink-half"));
-                            else if(elapsed<180)portrait.setImageDrawable(faces.get("blink-closed"));
-                            else if(elapsed<270)portrait.setImageDrawable(faces.get("blink-half"));
-                            else {portrait.setImageDrawable(faces.get("calm"));blinkStart=0;nextBlink=now+3500+java.util.concurrent.ThreadLocalRandom.current().nextInt(3500);}
-                        }
-                    }
-                }else{
-                    portrait.setTranslationY(0);
-                    if(blinkStart!=0&&faces.get("calm")!=null){portrait.setImageDrawable(faces.get("calm"));previous="calm";}
-                    blinkStart=0;nextBlink=0;
-                }
-                portrait.postDelayed(this,blinkStart!=0?45:idle?100:portrait.isShown()&&hasWindowFocus()?350:2000);}
+                portrait.postDelayed(this,portrait.isShown()&&hasWindowFocus()?350:2000);}
         }
         );
         java.util.List<String> scenes=new java.util.ArrayList<>();
@@ -843,15 +813,15 @@ public class MainActivity extends Activity {
             brandFallback.setVisibility(hasBrand?android.view.View.GONE:android.view.View.VISIBLE);
             brandExpansion.setVisibility(hasBrand?android.view.View.GONE:android.view.View.VISIBLE);
             try(java.io.InputStream in=artworkController.openArtwork("sophie-scene-1.jpg")){
-                artwork.setImageDrawable(artworkController.loadArtwork("sophie-scene-1.jpg",1024));
+                artwork.setImageDrawable(android.graphics.drawable.Drawable.createFromStream(in,null));
             }
             catch(Exception ignored){
             }
             for(String mood:new String[]{
-                "calm","happy","playful","thoughtful","listening","mechanic","concerned","surprised","serious","confident","tired","caring","blink-half","blink-closed"}
+                "calm","happy","playful","thoughtful","listening","mechanic","concerned","surprised","serious","confident","tired","caring"}
             ){
-                try{
-                    faces.put(mood,artworkController.loadArtwork("sophie-face-"+mood+".jpg",Math.max(192,avatarSize)));
+                try(java.io.InputStream in=artworkController.openArtwork("sophie-face-"+mood+".jpg")){
+                    faces.put(mood,android.graphics.drawable.Drawable.createFromStream(in,null));
                 }
                 catch(Exception ignored){
                 }

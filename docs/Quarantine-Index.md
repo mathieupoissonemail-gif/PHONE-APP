@@ -33,6 +33,3 @@ DevelopmentHistory.java and development-history.md archived verbatim at quaranti
 
 ## I26 reconciliation
 P26 planning checkpoint run 49037330685 succeeded at 36bb60b5371e22bb14531623bec9fb74dfd3bf63. R26 History archive verified and active files removed. I26 fixes: manifest icon keys dda7542d/4a7aac53; gallery cache target 220 MiB 53668cf1; navigation mapping ac1369be/309b9e23. Existing themes use Android fallback until custom PNGs supplied; custom package artwork remains pending, not claimed complete. Compilation, device performance and launcher appearance remain M26 tests. Final R/I checkpoint pending. No stable publication.
-
-## V29 artwork quarantine
-Artwork-library commit 17d3cdfeec1926d92dc373a4089a910f020776c4 moved prior Neon-Theme.zip, New standard-Theme.zip and Standard-Theme.zip into quarantine/V29/. No permanent deletion; immutable old pins remain accessible. Active Standard-Theme.zip SHA256 6bd9423018a4d6f8274d34f68e478993772118028bc70e0c9ef2eede4e1499d6. Older chunked Standard files retained. No new Java quarantine in R29.
