@@ -121,33 +121,38 @@ final class DevelopmentUpdates {
             
             file=File.createTempFile("development-",".apk",activity.getCacheDir());
             long expected=m.getLong("size");long total=0;
+            long downloadStarted=android.os.SystemClock.elapsedRealtime();
             for(int attempt=0;attempt<4&&total<expected;attempt++){
                 HttpURLConnection c=null;
                 try{
                     total=file.length();
                     c=(HttpURLConnection)new URL(DOWNLOAD+m.getString("tag")+"/phone-app.apk").openConnection();
-                    c.setConnectTimeout(20000);c.setReadTimeout(60000);
+                    c.setConnectTimeout(20000);c.setReadTimeout(60000);c.setRequestProperty("Accept-Encoding","identity");
                     if(total>0)c.setRequestProperty("Range","bytes="+total+"-");
                     int response=c.getResponseCode();
                     if(response==200)total=0;
                     else if(response!=206||!String.valueOf(c.getHeaderField("Content-Range")).startsWith("bytes "+total+"-"))throw new IOException("Unexpected download response "+response);
                     try(InputStream in=c.getInputStream();FileOutputStream out=new FileOutputStream(file,total>0)){
-                        byte[] buffer=new byte[65536];int n;long last=0;
+                        byte[] buffer=new byte[262144];int n;long last=android.os.SystemClock.elapsedRealtime(),lastBytes=total;
                         while((n=in.read(buffer))!=-1){total+=n;if(total>expected||total>LIMIT)throw new IOException("APK size mismatch");out.write(buffer,0,n);
-                            long now=android.os.SystemClock.elapsedRealtime();if(now-last>=500){int percent=(int)(100*total/expected);ui(()->status.setText("Downloading development build: "+percent+"%"));last=now;}
+                            long now=android.os.SystemClock.elapsedRealtime();if(now-last>=750){int percent=(int)(100*total/expected);double speed=(total-lastBytes)*1000.0/Math.max(1,now-last);long eta=speed>0?(long)Math.ceil((expected-total)/speed):-1;String detail=String.format(java.util.Locale.ROOT,"Downloading: %d%% · %.1f/%.1f MiB · %.2f MiB/s",percent,total/1048576.0,expected/1048576.0,speed/1048576.0)+(eta>=0?" · ~"+eta+"s remaining":"");ui(()->status.setText(detail));last=now;lastBytes=total;}
                         }
                     }
                     if(total!=expected)throw new IOException("Incomplete download");
                 }catch(IOException e){total=file.length();if(attempt==3||total>expected)throw e;int retry=attempt+1;ui(()->status.setText("Connection interrupted; retry "+retry+"/3"));Thread.sleep(1500L*retry);}
                 finally{if(c!=null)c.disconnect();}
             }
+            long elapsed=android.os.SystemClock.elapsedRealtime()-downloadStarted;
+            android.util.Log.i("SophieUpdates","APK download bytes="+expected+" elapsedMs="+elapsed);
+            ui(()->status.setText("Download complete; verifying integrity and signing…"));
             MessageDigest digest=MessageDigest.getInstance("SHA-256");
             try(InputStream in=new FileInputStream(file)){byte[] buffer=new byte[65536];int n;while((n=in.read(buffer))!=-1)digest.update(buffer,0,n);}
             if(file.length()!=expected||!hex(digest.digest()).equals(m.getString("sha256")))throw new IOException("APK integrity mismatch");
             PackageInfo p=activity.getPackageManager().getPackageArchiveInfo(file.getPath(),PackageManager.GET_SIGNATURES);
             if(p==null||!activity.getPackageName().equals(p.packageName)||p.versionCode!=code||!m.getString("versionName").equals(p.versionName)||p.signatures==null||p.signatures.length!=1||!certificate().equals(hex(MessageDigest.getInstance("SHA-256").digest(p.signatures[0].toByteArray())))||code<=installed()||!enabled())throw new IOException("APK identity or channel mismatch");
+            ui(()->status.setText("Verified; preparing Android installation…"));
             PackageInstaller.SessionParams params=new PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL);params.setAppPackageName(activity.getPackageName());sessionId=installer.createSession(params);
-            try(PackageInstaller.Session session=installer.openSession(sessionId)){try(InputStream in=new FileInputStream(file);OutputStream out=session.openWrite("base.apk",0,file.length())){byte[] b=new byte[8192];int n;while((n=in.read(b))!=-1)out.write(b,0,n);session.fsync(out);}
+            try(PackageInstaller.Session session=installer.openSession(sessionId)){try(InputStream in=new FileInputStream(file);OutputStream out=session.openWrite("base.apk",0,file.length())){byte[] b=new byte[262144];int n;while((n=in.read(b))!=-1)out.write(b,0,n);session.fsync(out);}
                 if(!enabled()||code<=installed())throw new IOException("Update channel or installed version changed");
                 Intent callback=new Intent(activity,MainActivity.InstallReceiver.class);PendingIntent pending=PendingIntent.getBroadcast(activity,sessionId,callback,PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_MUTABLE);session.commit(pending.getIntentSender());}
             sessionId=-1;ui(()->status.setText("Confirm installation in Android."));
