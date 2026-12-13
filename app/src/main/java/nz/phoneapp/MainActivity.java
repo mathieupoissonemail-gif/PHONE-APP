@@ -522,7 +522,7 @@ public class MainActivity extends Activity {
         artwork.setScaleType(android.widget.ImageView.ScaleType.FIT_CENTER);
         artwork.setPadding(0,0,0,0);
         try(java.io.InputStream image=artworkController.openArtwork("sophie-scene-1.jpg")){
-            artwork.setImageDrawable(android.graphics.drawable.Drawable.createFromStream(image,null));
+            artwork.setImageDrawable(artworkController.loadArtwork("sophie-scene-1.jpg",1024));
         }
         catch(java.io.IOException e){
             artwork.setContentDescription("Install Standard theme to display backgrounds");
@@ -556,7 +556,7 @@ public class MainActivity extends Activity {
         android.widget.ImageView portrait=new android.widget.ImageView(this);
         portrait.setScaleType(android.widget.ImageView.ScaleType.FIT_CENTER);
         try(java.io.InputStream image=artworkController.openArtwork("sophie-v15-portrait.jpg")){
-            portrait.setImageDrawable(android.graphics.drawable.Drawable.createFromStream(image,null));
+            portrait.setImageDrawable(artworkController.loadArtwork("sophie-v15-portrait.jpg",384));
         }
         catch(java.io.IOException ignored){
         }
@@ -767,6 +767,7 @@ public class MainActivity extends Activity {
                     else portrait.setImageDrawable(face);if(conversation.isShown())portrait.setVisibility(android.view.View.VISIBLE);previous=candidate;changed=now;}
                 boolean idle=mode==0&&portrait.isShown()&&hasWindowFocus();
                 boolean canBlink=faces.get("calm")!=null&&faces.get("blink-half")!=null&&faces.get("blink-closed")!=null;
+                if(!canBlink){blinkStart=0;nextBlink=0;}
                 if(idle){
                     portrait.setTranslationY((float)Math.sin(now/1100.0)*getResources().getDisplayMetrics().density);
                     if(canBlink&&"calm".equals(previous)){
@@ -842,7 +843,7 @@ public class MainActivity extends Activity {
             brandFallback.setVisibility(hasBrand?android.view.View.GONE:android.view.View.VISIBLE);
             brandExpansion.setVisibility(hasBrand?android.view.View.GONE:android.view.View.VISIBLE);
             try(java.io.InputStream in=artworkController.openArtwork("sophie-scene-1.jpg")){
-                artwork.setImageDrawable(android.graphics.drawable.Drawable.createFromStream(in,null));
+                artwork.setImageDrawable(artworkController.loadArtwork("sophie-scene-1.jpg",1024));
             }
             catch(Exception ignored){
             }
