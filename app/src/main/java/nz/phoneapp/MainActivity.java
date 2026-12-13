@@ -284,24 +284,24 @@ public class MainActivity extends Activity {
         Runnable loadGallery=()->dynamicGallery.refresh(entries->{gallery.removeAllViews();for(int k=0;k<entries.length();k++){org.json.JSONObject entry=entries.optJSONObject(k);if(entry!=null)addGalleryCard(gallery,entry);}},galleryStatus);
         refreshGallery.setOnClickListener(v->loadGallery.run());
         Button downloadTheme=new Button(this);
-        downloadTheme.setText("Download new theme");
+        downloadTheme.setText("Install Standard Theme");
         onlineThemeButton=downloadTheme;
         themeTools.addView(downloadTheme);
-        downloadTheme.setOnClickListener(v->downloadTheme());
+        downloadTheme.setOnClickListener(v->themeDownloadController.applyGalleryV2(onlineThemeButton, importThemeButton, themeStatusView));
         TextView themeStatus=new TextView(this);
-        themeStatus.setText("Install a local ZIP or enter a direct HTTPS theme link.");
+        themeStatus.setText("Standard Theme is the only supported theme.");
         themeTools.addView(themeStatus);
         themeStatusView=themeStatus;
         importThemeButton=new Button(this);
         importThemeButton.setText("Install theme ZIP");
-        themeTools.addView(importThemeButton);
+        importThemeButton.setVisibility(android.view.View.GONE);
         Button previousTheme=new Button(this);
         previousTheme.setText("Restore previous theme");
-        themeTools.addView(previousTheme);
+        previousTheme.setVisibility(android.view.View.GONE);
         previousTheme.setOnClickListener(v->recoverTheme(false));
         Button resetTheme=new Button(this);
         resetTheme.setText("Restore original Sophie");
-        themeTools.addView(resetTheme);
+        resetTheme.setVisibility(android.view.View.GONE);
         resetTheme.setOnClickListener(v->recoverTheme(true));
         importThemeButton.setOnClickListener(v->{
             android.content.Intent i=new android.content.Intent(android.content.Intent.ACTION_OPEN_DOCUMENT);i.addCategory(android.content.Intent.CATEGORY_OPENABLE);i.setType("*/*");startActivityForResult(i,607);}
