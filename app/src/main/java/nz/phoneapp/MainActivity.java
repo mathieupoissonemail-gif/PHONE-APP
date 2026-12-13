@@ -683,11 +683,26 @@ public class MainActivity extends Activity {
         brain.userCaption.setTextColor(ICE_BLUE);
         brain.answer.setTextColor(0xFFFFB5F3);
         brain.status.setVisibility(android.view.View.GONE);
+        final boolean[] followLatest={true};
+        final boolean[] scrollQueued={false};
+        final int nearBottom=(int)(48*getResources().getDisplayMetrics().density);
+        Runnable scrollLatest=()->{
+            if(scrollQueued[0])return;
+            scrollQueued[0]=true;
+            scroll.post(()->{scrollQueued[0]=false;if(followLatest[0]&&scroll.isShown())scroll.scrollTo(0,Math.max(0,information.getHeight()-scroll.getHeight()+scroll.getPaddingBottom()+scroll.getPaddingTop()));});
+        };
+        scroll.setOnScrollChangeListener((view,x,y,oldX,oldY)->{
+            if(!scroll.isShown())return;
+            if(y<oldY)followLatest[0]=false;
+            if(information.getHeight()-scroll.getHeight()-y<=nearBottom)followLatest[0]=true;
+        });
+        information.addOnLayoutChangeListener((view,l,t,r,bt,ol,ot,or,ob)->{if(bt-t!=ob-ot&&followLatest[0])scrollLatest.run();});
+        scroll.addOnLayoutChangeListener((view,l,t,r,bt,ol,ot,or,ob)->{if(bt-t!=ob-ot&&followLatest[0])scrollLatest.run();});
         android.text.TextWatcher autoScroll=new android.text.TextWatcher(){
             public void beforeTextChanged(CharSequence s,int start,int count,int after){
             }
             public void onTextChanged(CharSequence s,int start,int before,int count){
-                scroll.post(()->scroll.fullScroll(android.view.View.FOCUS_DOWN));
+                if(followLatest[0])scrollLatest.run();
             }
             public void afterTextChanged(android.text.Editable e){
             }
@@ -713,7 +728,7 @@ public class MainActivity extends Activity {
         composer.addView(brain.send,new LinearLayout.LayoutParams((int)(48*getResources().getDisplayMetrics().density+.5f),(int)(48*getResources().getDisplayMetrics().density+.5f)));
         conversation.addView(composer);
         chat.setOnClickListener(v->{
-            conversation.setVisibility(android.view.View.VISIBLE);portrait.setVisibility(android.view.View.VISIBLE);chat.setVisibility(android.view.View.GONE);}
+            followLatest[0]=true;conversation.setVisibility(android.view.View.VISIBLE);portrait.setVisibility(android.view.View.VISIBLE);chat.setVisibility(android.view.View.GONE);scrollLatest.run();}
         );
         close.setOnClickListener(v->{
             conversation.setVisibility(android.view.View.GONE);portrait.setVisibility(android.view.View.GONE);chat.setVisibility(android.view.View.VISIBLE);((android.view.inputmethod.InputMethodManager)getSystemService(INPUT_METHOD_SERVICE)).hideSoftInputFromWindow(brain.question.getWindowToken(),0);}
