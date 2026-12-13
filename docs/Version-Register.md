@@ -234,3 +234,8 @@ Created **draft-v1.0.29** from accepted V28 source commit, verified identical be
 V29 visual references saved in ChatGPT Library /Sophie/V29/ (Approved-chat-layout.png only). Folder: https://chatgpt.com/library/d/libdir_fde3_d-6b1e0e5592ac81918610389f957a58db_eb721dd8db488191967e422098c3296b . Use approved PNG for P29; binary images not in GitHub. V28 run 49057948997 completed successfully.
 
 Owner final decision: mockup 3 (Approved-chat-layout.png) is the sole approved V29 visual reference. Earlier concepts moved to Library trash; no earlier mockup binaries were uploaded to GitHub. Idle eyes must be open despite the reference image.
+
+
+### R29 progress — 13 December 2026 NZ
+R29 source checkpoint draft-v1.0.29 at f2f28cde2c8f2e2b21fe24a30c054cd11d44c860; implementation underway, not final inspection. V28 remains accepted baseline; exact installed code unknown; source version still 1.0.28/code 40. Stable build-34 unchanged. CI 49062107755 passed synthetic delta tests and signed build; 49066498409 passed avatar source build. Later changes not yet verified. Actual V29 delivery, device tests and stable publication pending. No additional PRIME stages.
+V29 draft source head f2f28cde2c8f2e2b21fe24a30c054cd11d44c860; planned version 1.0.29/code 41, not yet bumped. CI allocates unique delivery code. No V29 installed or published candidate confirmed.
