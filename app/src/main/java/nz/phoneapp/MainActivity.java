@@ -747,7 +747,7 @@ public class MainActivity extends Activity {
         waveform.setContentDescription("Toggle Sophie microphone");
         java.util.Map<String,android.graphics.drawable.Drawable> faces=new java.util.HashMap<>();
         for(String mood:new String[]{
-            "calm","happy","playful","thoughtful","listening","mechanic","concerned","surprised","serious","confident","tired","caring"}
+            "calm","happy","playful","thoughtful","listening","mechanic","concerned","surprised","serious","confident","tired","caring","blink-half","blink-closed"}
         ){
             try(java.io.InputStream in=artworkController.openArtwork("sophie-face-"+mood+".jpg")){
                 faces.put(mood,android.graphics.drawable.Drawable.createFromStream(in,null));
@@ -756,7 +756,7 @@ public class MainActivity extends Activity {
             }
         }
         portrait.post(new Runnable(){
-            String previous="",candidate="",spokenMood="calm";int lastMode=-1;long candidateSince=0,changed=0;public void run(){
+            String previous="",candidate="",spokenMood="calm";int lastMode=-1;long candidateSince=0,changed=0,nextBlink=0,blinkStart=0;public void run(){
                 if(isFinishing()||isDestroyed())return;long now=android.os.SystemClock.uptimeMillis();int mode=brain.waveformState();if(mode==3&&lastMode!=3)spokenMood=AvatarExpression.expressionFor(brain.answer.getText().toString().toLowerCase(java.util.Locale.ROOT));String mood=mode==3?spokenMood:mode==1?"listening":mode==2?"thoughtful":"calm";lastMode=mode;if(!mood.equals(candidate)){
                     candidate=mood;candidateSince=now;}
                 if(previous.isEmpty()||portrait.getDrawable()==null||(!candidate.equals(previous)&&now-candidateSince>=1800&&now-changed>=6000)){
@@ -765,7 +765,27 @@ public class MainActivity extends Activity {
                             old,face}
                         );transition.setCrossFadeEnabled(true);portrait.setImageDrawable(transition);transition.startTransition(900);}
                     else portrait.setImageDrawable(face);if(conversation.isShown())portrait.setVisibility(android.view.View.VISIBLE);previous=candidate;changed=now;}
-                portrait.postDelayed(this,portrait.isShown()&&hasWindowFocus()?350:2000);}
+                boolean idle=mode==0&&portrait.isShown()&&hasWindowFocus();
+                boolean canBlink=faces.get("calm")!=null&&faces.get("blink-half")!=null&&faces.get("blink-closed")!=null;
+                if(idle){
+                    portrait.setTranslationY((float)Math.sin(now/1100.0)*getResources().getDisplayMetrics().density);
+                    if(canBlink&&"calm".equals(previous)){
+                        if(nextBlink==0)nextBlink=now+3500;
+                        if(blinkStart==0&&now>=nextBlink)blinkStart=now;
+                        if(blinkStart!=0){
+                            long elapsed=now-blinkStart;
+                            if(elapsed<90)portrait.setImageDrawable(faces.get("blink-half"));
+                            else if(elapsed<180)portrait.setImageDrawable(faces.get("blink-closed"));
+                            else if(elapsed<270)portrait.setImageDrawable(faces.get("blink-half"));
+                            else {portrait.setImageDrawable(faces.get("calm"));blinkStart=0;nextBlink=now+3500+java.util.concurrent.ThreadLocalRandom.current().nextInt(3500);}
+                        }
+                    }
+                }else{
+                    portrait.setTranslationY(0);
+                    if(blinkStart!=0&&faces.get("calm")!=null){portrait.setImageDrawable(faces.get("calm"));previous="calm";}
+                    blinkStart=0;nextBlink=0;
+                }
+                portrait.postDelayed(this,blinkStart!=0?45:idle?100:portrait.isShown()&&hasWindowFocus()?350:2000);}
         }
         );
         java.util.List<String> scenes=new java.util.ArrayList<>();
@@ -827,7 +847,7 @@ public class MainActivity extends Activity {
             catch(Exception ignored){
             }
             for(String mood:new String[]{
-                "calm","happy","playful","thoughtful","listening","mechanic","concerned","surprised","serious","confident","tired","caring"}
+                "calm","happy","playful","thoughtful","listening","mechanic","concerned","surprised","serious","confident","tired","caring","blink-half","blink-closed"}
             ){
                 try(java.io.InputStream in=artworkController.openArtwork("sophie-face-"+mood+".jpg")){
                     faces.put(mood,android.graphics.drawable.Drawable.createFromStream(in,null));
