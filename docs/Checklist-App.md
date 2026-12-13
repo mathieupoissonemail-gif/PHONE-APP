@@ -299,3 +299,6 @@ Owner testing pending: compact chat controls, thin transcript frame, enlarged co
 ## V30 owner observations
 - APP-008: Alba speech begins noticeably after text answer; reduce measured time to first audio.
 - APP-009: Answer appears as a block; reveal progressively synchronized to actual speech, pause/interruption aware; preserve full saved history.
+
+## V29 critical regression — owner reported
+APP-010: Immediately after in-place V29 update, app crashes on startup and cannot reopen. Android suggested cache clearing; cause unverified. V29 acceptance blocked; suspend V30. Preserve all data; recover via higher-versionCode signed in-place APK, no uninstall or clear storage. Obtain crash trace and inspect V29 startup changes.
