@@ -192,7 +192,7 @@ public class Brain {
                         0}
                     ; String direct=memory.directReply(q);String cloud=null;String key=groqKey;if(direct==null&&!key.isEmpty()){
                         try{
-                            cloud=online(q,key,current);metric("Online brain response in "+(now()-inference)+" ms");}
+                            cloud=online(q,key,current);android.util.Log.i("SophieVoiceTrace","groq_response_received");metric("Online brain response in "+(now()-inference)+" ms");}
                         catch(Exception e){
                             metric("Online brain unavailable; offline fallback");}
                     }
