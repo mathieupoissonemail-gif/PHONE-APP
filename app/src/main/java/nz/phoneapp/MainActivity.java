@@ -527,22 +527,25 @@ public class MainActivity extends Activity {
         catch(java.io.IOException e){
             artwork.setContentDescription("Install Standard theme to display backgrounds");
         }
-        LinearLayout.LayoutParams sceneLayout=new LinearLayout.LayoutParams(-1,0,1f);
+        artwork.setAdjustViewBounds(true);
+        artwork.setMaxHeight((int)(getResources().getDisplayMetrics().heightPixels*0.27f));
+        LinearLayout.LayoutParams sceneLayout=new LinearLayout.LayoutParams(-1,-2);
         sceneLayout.gravity=android.view.Gravity.TOP;
         home.addView(artwork,sceneLayout);
-        artwork.setScaleType(android.widget.ImageView.ScaleType.FIT_START);
+        artwork.setScaleType(android.widget.ImageView.ScaleType.FIT_CENTER);
         LinearLayout information=new LinearLayout(this);
         information.setOrientation(1);
         information.setPadding(4,4,4,4);
         LinearLayout conversation=new LinearLayout(this);
         conversation.setOrientation(1);
-        conversation.setPadding(inset,inset,inset,inset);
+        int chatInset=Math.max(4,inset/3);
+        conversation.setPadding(chatInset,chatInset,chatInset,chatInset);
         android.graphics.drawable.GradientDrawable border=new android.graphics.drawable.GradientDrawable();
         border.setColors(new int[]{
             0xFF101A31,0xFF080E20}
         );
         border.setCornerRadius(inset);
-        border.setStroke((int)(2*getResources().getDisplayMetrics().density),0xFFFF60EF);
+        border.setStroke(Math.max(1,(int)getResources().getDisplayMetrics().density),0xFFFF60EF);
         conversation.setBackground(border);
         conversation.setElevation(8*getResources().getDisplayMetrics().density);
         android.view.View chat=new ChatGlyph(this);
@@ -551,8 +554,6 @@ public class MainActivity extends Activity {
         cp.setMargins(0,4,inset,4);
         cp.gravity=android.view.Gravity.END;
         home.addView(chat,cp);
-        LinearLayout header=new LinearLayout(this);
-        header.setGravity(android.view.Gravity.CENTER_VERTICAL);
         android.widget.ImageView portrait=new android.widget.ImageView(this);
         portrait.setScaleType(android.widget.ImageView.ScaleType.FIT_CENTER);
         try(java.io.InputStream image=artworkController.openArtwork("sophie-v15-portrait.jpg")){
@@ -575,13 +576,6 @@ public class MainActivity extends Activity {
         LinearLayout.LayoutParams portraitParams=new LinearLayout.LayoutParams(avatarSize,avatarSize);
         portraitParams.gravity=android.view.Gravity.START;
         portraitParams.setMargins(0,0,inset,0);
-        TextView label=new TextView(this);
-        label.setText("");
-        label.setTextColor(ICE_BLUE);
-        label.setTextSize(17);
-        label.setTypeface(null,1);
-        label.setShadowLayer(5,0,0,0xFF36CFFF);
-        header.addView(label,new LinearLayout.LayoutParams(0,-2,1));
         Button close=new Button(this);
         themedClose=close;
         close.setText("×");
@@ -594,13 +588,16 @@ public class MainActivity extends Activity {
         close.setGravity(android.view.Gravity.CENTER);
         close.setIncludeFontPadding(false);
         close.setTextSize(24);
-        header.addView(close,new LinearLayout.LayoutParams((int)(48*getResources().getDisplayMetrics().density+.5f),(int)(48*getResources().getDisplayMetrics().density+.5f)));
-        conversation.addView(header);
+        android.widget.FrameLayout transcript=new android.widget.FrameLayout(this);
         android.widget.ScrollView scroll=new android.widget.ScrollView(this);
+        int closeSize=(int)(40*getResources().getDisplayMetrics().density+.5f);
+        scroll.setPadding(0,0,closeSize+chatInset,0);
         scroll.addView(information);
-        conversation.addView(scroll,new LinearLayout.LayoutParams(-1,0,1));
+        transcript.addView(scroll,new android.widget.FrameLayout.LayoutParams(-1,-1));
+        transcript.addView(close,new android.widget.FrameLayout.LayoutParams(closeSize,closeSize,android.view.Gravity.TOP|android.view.Gravity.END));
+        conversation.addView(transcript,new LinearLayout.LayoutParams(-1,0,1));
         LinearLayout.LayoutParams overlayParams=new LinearLayout.LayoutParams(-1,0,1.6f);
-        overlayParams.setMargins(inset,4,inset,4);
+        overlayParams.setMargins(chatInset,2,chatInset,2);
         home.addView(conversation,overlayParams);
         conversation.setVisibility(android.view.View.VISIBLE);
         chat.setVisibility(android.view.View.GONE);
