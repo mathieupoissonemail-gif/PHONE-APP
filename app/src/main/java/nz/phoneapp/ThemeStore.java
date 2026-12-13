@@ -9,6 +9,9 @@ import org.json.*;
 final class ThemeStore {
     private final File root;
     private static final Object LOCK=new Object();
+    private static long generation=0;
+    private long cachedGeneration=-1;
+    private JSONObject cachedAssets;
     private static final long MAX=100L*1024*1024, ENTRY=12L*1024*1024;
     ThemeStore(Context c){
         root=new File(c.getFilesDir(),"themes");
@@ -24,12 +27,13 @@ final class ThemeStore {
     }
     private void recover() throws IOException {
         File old=new File(root,"previous");
-        if(!active().exists()&&old.exists())Files.move(old.toPath(),active().toPath());
+        if(!active().exists()&&old.exists()){Files.move(old.toPath(),active().toPath());generation++;}
     }
     void reset() throws IOException {
         synchronized(LOCK){
             clear(new File(root,"previous"));
             clear(active());
+            generation++;
         }
     }
     void rollback() throws IOException {
@@ -47,20 +51,24 @@ final class ThemeStore {
                 throw e;
             }
             clear(discard);
+            generation++;
         }
     }
     private static JSONObject read(File f)throws Exception{
         if(!f.isFile()||f.length()>65536)throw new IOException("Invalid theme manifest");
         return new JSONObject(new String(Files.readAllBytes(f.toPath()),java.nio.charset.StandardCharsets.UTF_8));
     }
-    synchronized File asset(String key){
-        try{
-            String path=manifest().getJSONObject("assets").getString(key);
-            File f=resolve(active(),path);
-            return f.isFile()?f:null;
-        }
-        catch(Exception e){
-            return null;
+    File asset(String key){
+        synchronized(LOCK){
+            try{
+                recover();
+                if(cachedAssets==null||cachedGeneration!=generation){
+                    cachedAssets=read(new File(active(),"manifest.json")).getJSONObject("assets");
+                    cachedGeneration=generation;
+                }
+                File f=resolve(active(),cachedAssets.getString(key));
+                return f.isFile()?f:null;
+            }catch(Exception e){return null;}
         }
     }
     private static File resolve(File base,String name)throws IOException{
@@ -146,6 +154,7 @@ final class ThemeStore {
                 if(active().exists())Files.move(active().toPath(),old.toPath());
                 try{
                     Files.move(stage.toPath(),active().toPath(),StandardCopyOption.ATOMIC_MOVE);
+                    generation++;
                 }
                 catch(Exception e){
                     if(old.exists()&&!active().exists())Files.move(old.toPath(),active().toPath());
