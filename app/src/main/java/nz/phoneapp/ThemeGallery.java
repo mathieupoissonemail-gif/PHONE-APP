@@ -11,7 +11,7 @@ import org.json.*;
 
 final class ThemeGallery {
     private static final String API="https://api.github.com/repos/mathieupoissonemail-gif/PHONE-APP/contents/themes?ref=artwork-library";
-    private static final String RAW="https://raw.githubusercontent.com/mathieupoissonemail-gif/PHONE-APP/artwork-library/themes/";
+    private static final String RAW="https://raw.githubusercontent.com/mathieupoissonemail-gif/PHONE-APP/17d3cdfeec1926d92dc373a4089a910f020776c4/themes/";
     private static final long LIMIT=110L*1024*1024;
     private final Activity activity;
     private final File root;
@@ -28,7 +28,7 @@ final class ThemeGallery {
         HttpURLConnection c=(HttpURLConnection)new URL(url).openConnection();c.setInstanceFollowRedirects(false);c.setConnectTimeout(15000);c.setReadTimeout(30000);
         if(c.getResponseCode()!=200){int status=c.getResponseCode();c.disconnect();throw new IOException("HTTP "+status);}return c;
     }
-    private boolean valid(JSONObject e){return e.optString("name").matches("[A-Za-z0-9 _.-]{1,150}\\.zip")&&e.optString("sha").matches("[a-f0-9]{40}")&&e.optLong("size")>0&&e.optLong("size")<=LIMIT;}
+    private boolean valid(JSONObject e){return "Standard-Theme.zip".equals(e.optString("name"))&&"f87971d0563f6a5dd79090424d4c8becd33afca6".equals(e.optString("sha"))&&e.optLong("size")==4214111L;}
     private File cache(JSONObject e){return new File(root,e.optString("sha")+".zip");}
     private void save(File dest,byte[] data)throws Exception{File tmp=File.createTempFile("gallery-",".tmp",root);try{java.nio.file.Files.write(tmp.toPath(),data);java.nio.file.Files.move(tmp.toPath(),dest.toPath(),java.nio.file.StandardCopyOption.REPLACE_EXISTING);}finally{tmp.delete();}}
     void refresh(Renderer renderer,TextView status){
@@ -39,7 +39,7 @@ final class ThemeGallery {
                 for(int i=0;i<source.length();i++){JSONObject e=source.getJSONObject(i);if("file".equals(e.optString("type"))&&valid(e))result.put(e);}
                 save(new File(root,"catalog.json"),result.toString().getBytes("UTF-8"));message=result.length()+" themes available";
             }catch(Exception ex){try{result=new JSONArray(new String(java.nio.file.Files.readAllBytes(new File(root,"catalog.json").toPath()),"UTF-8"));}catch(Exception ignored){}message="Offline or unavailable — showing saved gallery";}
-            final JSONArray entries=result;final String msg=message;activity.runOnUiThread(()->{loading=false;if(activity.isDestroyed()||activity.isFinishing())return;status.setText(msg);renderer.render(entries);});
+            final JSONArray entries=new JSONArray();for(int i=0;i<result.length();i++){JSONObject e=result.optJSONObject(i);if(e!=null&&valid(e))entries.put(e);}final String msg=message;activity.runOnUiThread(()->{loading=false;if(activity.isDestroyed()||activity.isFinishing())return;status.setText(msg);renderer.render(entries);});
         },"theme-catalog").start();
     }
     private File obtain(JSONObject e)throws Exception{
