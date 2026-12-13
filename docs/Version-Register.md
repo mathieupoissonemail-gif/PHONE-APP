@@ -307,3 +307,7 @@ Owner stopped work for the day; no further app source changes or builds authoriz
 
 ## P30.1 planning progress — 13 December 2026 NZ
 Owner approved four corrections only. Dedicated draft-v1.0.30.1 created and compared identical to tested V30 source 2022abe789186c1ab356ba03dac3b68b5845e478. Run 49080580160 success and archive metadata verified live; stable build-34 unchanged. P30.1-01: diagnose foreground offline wake recognition, exact command gate, model/permission/retry; P30.1-02: monitorSpeech currently defers recognition during speech, plan echo-safe local interruption and epoch cancellation; P30.1-03: inspect active Standard ZIP and frame mapping before edits, preserve art; P30.1-04: improve visible idle breathing without altering saved avatar geometry. Independent App and Code checklists updated and full snapshots stored under docs/checkpoints/V30.1/. Preserve V30 working features and all V31 deferrals. P remains open: full historical document review not evidenced, latest ZIP frame mapping and live development pointer not independently verified; installed code unknown. No app code changes, build or stable publication. Do not enter R before P closure and immutable checkpoint verification.
+
+
+### P30.1 — sole Standard theme clarification
+V30.1 artwork target: sole supported Standard theme; exact package identity and complete frame inventory pending. No historical themes deleted; no app changes or build.

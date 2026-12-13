@@ -499,3 +499,7 @@ Owner stopped work for the day; no further app source changes or builds authoriz
 - P30.1-03: MainActivity frame lookup and blink scheduler depend on calm/full frames, optional half frame. Prior CI 49032836558 older Standard manifest lacks blink frames; pinned package integrity passed 49065678261, current frame mapping not verified. Latest library ZIP 4214111 bytes exceeds legacy 4 MiB downloader limit; actual active package unknown. Inspect current ZIP before edits; preserve original artwork. Open.
 - P30.1-04: MainActivity idle scaleY 1.000–1.016, visibility/focus/typing and animator gates. Diagnose visibility, preserve measured layout and persisted avatar transform, respect reduced motion. Open.
 - Baseline 2022abe789186c1ab356ba03dac3b68b5845e478; dedicated draft-v1.0.30.1 verified identical at creation. No app changes, build, or stable promotion. All unrelated findings retained and deferred to V31.
+
+
+### P30.1 — sole Standard theme clarification
+P30.1-03 technical amendment: identify authoritative Standard ZIP hash and manifest, inspect frame names and decoding, unify build/runtime/gallery references, accommodate verified package size with bounded validation, safely migrate obsolete active theme if necessary without deleting historical files. No obsolete theme fallback. Open; no source edits.

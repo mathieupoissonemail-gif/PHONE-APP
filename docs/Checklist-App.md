@@ -387,3 +387,7 @@ Owner stopped work for the day; no further app source changes or builds authoriz
 - P30.1-03: Natural blinking not observed; open. Verify actual installed Standard theme, calm/half/full/half/calm sequence, irregular intervals and state transitions.
 - P30.1-04: Breathing not visible; open. Verify subtle visible idle motion, no drift or saved size changes.
 - Regression: preserve incremental update, memory, voices, models, artwork, settings, subtitle synchronization, stop command and manual interruption. No uninstall or data clearing. All unrelated items deferred to V31; existing IDs retained. No fixes or new device tests claimed.
+
+
+### P30.1 — sole Standard theme clarification
+P30.1-03 acceptance amendment: only Standard is available for use; all required expressions including calm, half-blink and full-blink load, obsolete themes cannot be selected or silently substituted. Existing avatar settings survive update. Pending device test.
