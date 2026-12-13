@@ -1,0 +1,66 @@
+name: Stage approved incremental archive
+on:
+  workflow_dispatch:
+    inputs:
+      archive_tag:
+        description: Approved source-run tag
+        required: true
+        type: string
+      source_sha:
+        description: Reviewed candidate commit
+        required: true
+        type: string
+      predecessor_sha256:
+        description: Current development manifest SHA-256
+        required: true
+        type: string
+
+permissions:
+  contents: write
+concurrency:
+  group: phone-app-signed-builds
+  cancel-in-progress: false
+
+jobs:
+  stage:
+    if: github.repository == 'mathieupoissonemail-gif/PHONE-APP' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      TAG: ${{ inputs.archive_tag }}
+      SOURCE: ${{ inputs.source_sha }}
+      PREDECESSOR: ${{ inputs.predecessor_sha256 }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: scripts/staging
+      - name: Match reviewed approval before candidate checkout
+        run: python3 -I scripts/staging/stage.py check
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.source_sha }}
+          path: candidate
+          persist-credentials: false
+      - name: Prepare from signed archives using pinned candidate policy
+        working-directory: candidate
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$SOURCE"
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "build-tools;35.0.0"
+          python3 -B scripts/delivery.py "$TAG" "$RUNNER_TEMP/prepared"
+      - name: Add missing approved assets only
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -I scripts/staging/stage.py upload
+      - name: Reconstruct both paths from fresh public downloads
+        working-directory: candidate
+        run: |
+          set -euo pipefail
+          python3 -B scripts/delivery.py "$TAG" "$RUNNER_TEMP/public" --public
+          diff -qr "$RUNNER_TEMP/prepared" "$RUNNER_TEMP/public"
+          sha256sum "$RUNNER_TEMP/public/"*
+      - name: Confirm final identities and inventory
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -I scripts/staging/stage.py verify

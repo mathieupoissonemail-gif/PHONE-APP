@@ -1,0 +1,18 @@
+{
+  "tag": "source-run-49148055713-1",
+  "release": 480698192,
+  "source": "eeb93c8541a807292ac58302a610743a405f7521",
+  "draft": "draft-v1.0.32",
+  "predecessor": "3f8d893f7c927ee0345e6749af908ea360d66ad2c756bff96094b5c46811a6f7",
+  "originals": {
+    "build-manifest.json": [875883989, "1bac7598763f52522f112cf54881dc77fa7ddd76ae2ddc1b001750a014efee88"],
+    "build-provenance.txt": [875883982, "d8e5a5b8284b9422415d92ea568d9f7130310f60b65b4b559e53e7b1ddd24823"],
+    "phone-app.apk": [875883981, "728b30cea6b9c15b338e132e236dc377a4512d16066e54b838c09dd4d310e573"],
+    "phone-app.apk.sha256": [875883985, "403f1bf3d31ff4943c4cf78130008206abba331597c6933c2afa86748415ec5e"]
+  },
+  "outputs": {
+    "phone-app.spd": [919874, "02925c49aa6f85923f03011052a10ac08b7989156e3c5beca7cad9a06e4f4ada"],
+    "phone-app-138801.spd": [5311139, "7ed62d55128e26e91667498d8bfe0825e3a3784ae49a778afba4d21d50575d35"],
+    "delivery-manifest.json": [1124, "76a89b802ab89d8bacc810f05d340730f5b7794137f09a1d05be843e9b561c21"]
+  }
+}
