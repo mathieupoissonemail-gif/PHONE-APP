@@ -9,3 +9,7 @@ V29 candidate source 30e7b24bda0ddaf6b4e740c63c28d177fc78fe47, version 1.0.29 ba
 
 ## V30 priority — APP-008/009
 Investigate Alba first-audio latency and playback-synchronized progressive subtitles. Trace Brain streaming, synthesis queue and audio playback progress; evaluate short clause synthesis, preserve full history and text-only fallback. Test interruption and offline/online modes. Root cause unverified.
+
+
+### V30 owner direction — 2026-12-13
+Following V29 device acceptance, prioritize natural idle blinking/open eyes and subtle breathing, streaming response speech beginning with the first meaningful phrase while generation continues, subtitles synchronized to actual playback (not generation speed), listening/thinking/speaking avatar transitions, and interruption cancellation of queued speech/subtitles. Retain full conversation history, offline/online compatibility and existing fallback behavior. Measure first-audio latency and synchronization on device; exact word timing depends on synthesis/playback capabilities. Include previously approved secure encrypted memory backup and remaining checklist reconciliation. Recover approved artwork safely without reintroducing rejected V29 startup changes. Planning only; no V30 implementation or stable promotion authorized by this record.
