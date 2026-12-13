@@ -443,3 +443,7 @@ Owner reports previous two incremental downloads worked; offered build 136401 re
 
 ### V29 build 136801 — owner acceptance (2026-12-13)
 CI run 49076685441, source 5dfda2ee768f109897141136ee88e6071f2bd5dd, succeeded. Archive and development manifest digest match (91aafbbd2a82baed6213ad394be7be19e357d260c415af1e7c40ddeee87f480d); seven patches archived. Owner reports successful incremental update, memory and voice working, keyboard Send and expanded conversation space working, avatar movement and resizing working. Avatar position/size persistence after restart remains untested. Exact installed versionCode and transferred patch byte count not independently verified. Stable promotion not authorized.
+
+
+### V29 owner acceptance — 2026-12-13
+Corrected multi-base development build run 49076685441, commit 5dfda2ee768f109897141136ee88e6071f2bd5dd, CI success; archived APK 47,487,090 bytes, SHA-256 3898e578db8715089507202aa467af043ace937a0d947148cea1328793f64a52. Seven patches archived; development manifest digest matches archive. Owner confirms incremental installation, memory and voice working, keyboard send and expanded typing space working, floating avatar drag/resize and restart persistence working. V29 device acceptance complete. Exact installed code and patch byte count not independently read from device. Stable promotion not authorized; V30 implementation not started. Remaining unrelated checklist items and formal checkpoint/index reconciliation carry forward.
