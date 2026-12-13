@@ -113,13 +113,13 @@ jobs:
           fi
           gh release create "$tag" "${assets[@]}" --verify-tag --prerelease --latest=false --title "Build archive $GITHUB_RUN_ID attempt $GITHUB_RUN_ATTEMPT" --notes "Permanent build checkpoint; not a stable update."
       - name: Refresh development channel manifest
-        if: success() && github.event_name == 'workflow_dispatch' && inputs.publish_development && startsWith(github.ref, 'refs/heads/draft-v1.0.')
+        if: success() && startsWith(github.ref, 'refs/heads/draft-v1.0.') && (github.event_name == 'push' || inputs.publish_development)
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           branch="${GITHUB_REF#refs/heads/}"
-          test "$GITHUB_REF" = "refs/heads/draft-v$(jq -r .versionName build-manifest.json)"
+          if [ "$GITHUB_REF" != "refs/heads/draft-v$(jq -r .versionName build-manifest.json)" ]; then echo "Baseline version mismatch; leaving development pointer unchanged"; exit 0; fi
           test "$(gh api "repos/$GITHUB_REPOSITORY/branches/$branch" --jq .commit.sha)" = "$GITHUB_SHA" || exit 0
           if ! gh release view development-channel >/dev/null 2>&1; then
             gh release create development-channel --target "$GITHUB_SHA" --prerelease --latest=false --title "Development update channel" --notes "Mutable pointer to a signed archived development APK." || gh release view development-channel >/dev/null
@@ -129,7 +129,12 @@ jobs:
             new=$(jq -r .versionCode build-manifest.json)
             if [ "$old" -ge "$new" ]; then exit 0; fi
           fi
+          curl --fail --location --retry 3 --max-time 300 "https://github.com/$GITHUB_REPOSITORY/releases/download/$(jq -r .tag build-manifest.json)/phone-app.apk" -o "$RUNNER_TEMP/public-candidate.apk"
+          test "$(stat -c%s "$RUNNER_TEMP/public-candidate.apk")" = "$(jq -r .size build-manifest.json)"
+          test "$(sha256sum "$RUNNER_TEMP/public-candidate.apk" | cut -d ' ' -f1)" = "$(jq -r .sha256 build-manifest.json)"
           gh release upload development-channel build-manifest.json --clobber
+          curl --fail --location --retry 3 --max-time 60 "https://github.com/$GITHUB_REPOSITORY/releases/download/development-channel/build-manifest.json" -o "$RUNNER_TEMP/public-development.json"
+          cmp build-manifest.json "$RUNNER_TEMP/public-development.json"
       - name: Publish verified update
         if: success() && github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch' && inputs.publish_stable
         env:
