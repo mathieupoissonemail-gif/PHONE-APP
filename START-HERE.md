@@ -2,7 +2,7 @@
 Updated 14 December 2026 NZ. **Single entry point for every new Sophie development conversation.**
 
 ## 1. Current checkpoint
-Read [Current Handover](docs/Current-Handover.md) first. It contains the installed/source/build identities, chronological latest milestones, pending acceptance, next action and deferred scope. Installed 1.0.31 build 140901 is owner-confirmed; next session begins with planning (proposed P32), not an automatic build or implementation.
+Read [Current Handover](docs/Current-Handover.md) first. It contains the installed/source/build identities, chronological latest milestones, pending acceptance, next action and deferred scope. Installed V31 build 140901 remains owner-confirmed; V32 build 141101 is verified and published to development, device acceptance pending. Next task is installation/acceptance reconciliation, not a new planning cycle.
 
 ## 2. Document index
 | Document | Use |
@@ -23,4 +23,4 @@ Follow PRIME and the handbook. Maximize conversation longevity: read this entry 
 [Original entry point](https://github.com/mathieupoissonemail-gif/PHONE-APP/blob/106f0ecd76676ce7de0fda16ad1ae572cd112f5c/START-HERE.md) and [original full master](https://github.com/mathieupoissonemail-gif/PHONE-APP/blob/106f0ecd76676ce7de0fda16ad1ae572cd112f5c/docs/Sophie-master-handover.md) remain accessible at the exact pre-reorganization commit. Existing checklists, version history and prior handover retain their historical content. The newer current checkpoint supersedes obsolete status statements; no past requirements or evidence intentionally discarded.
 
 ## 5. Restart prompt
-Continue Sophie PHONE-APP development. Read this START-HERE page and its Current Handover first. Follow PRIME and lean-session rules; verify the current baseline and begin with the next planning checkpoint. Review relevant App and Code items, including Codex findings. Preserve working behavior, incremental updates, memory, artwork and all earlier evidence. Obtain scope approval before implementation.
+Continue Sophie PHONE-APP development. Read this START-HERE page and its Current Handover first. Follow PRIME and lean-session rules; verify the current baseline and resume the next authorized task recorded in Current Handover. Review relevant App and Code items, including Codex findings. Preserve working behavior, incremental updates, memory, artwork and all earlier evidence. Obtain scope approval before implementation.
