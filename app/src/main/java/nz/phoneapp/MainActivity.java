@@ -650,6 +650,13 @@ public class MainActivity extends Activity {
             control.setChecked(diagnosticVoice.androidControl());
             control.setOnCheckedChangeListener((button,checked)->diagnosticVoice.setAndroidControl(checked));
             settingsPanel.addView(control);
+            TextView volumeLabel=new TextView(this);volumeLabel.setTextColor(0xFFFFFFFF);volumeLabel.setText("Alba voice gain: "+diagnosticVoice.volumePercent()+"%");settingsPanel.addView(volumeLabel);
+            android.widget.SeekBar volume=new android.widget.SeekBar(this);volume.setMax(300);volume.setProgress(diagnosticVoice.volumePercent());volume.setContentDescription("Alba voice gain");settingsPanel.addView(volume);
+            volume.setOnSeekBarChangeListener(new android.widget.SeekBar.OnSeekBarChangeListener(){
+                public void onProgressChanged(android.widget.SeekBar bar,int value,boolean fromUser){volumeLabel.setText("Alba voice gain: "+value+"%");if(fromUser)diagnosticVoice.setVolumePercent(value);}
+                public void onStartTrackingTouch(android.widget.SeekBar bar){}
+                public void onStopTrackingTouch(android.widget.SeekBar bar){}
+            });
             Button report=new Button(this);report.setText("Voice diagnostic report");
             report.setOnClickListener(v->{
                 String trace=VoiceTrace.report();
