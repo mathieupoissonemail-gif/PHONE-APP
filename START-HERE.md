@@ -88,3 +88,9 @@ Historical reference: V16 draft uses AndroidSophieVoice directly; V17 merge 3f59
 V26 CI job 150851095415 confirms signed v2/v3 APK and permanent archive source-run-49042218638-1; independent APK bytes and installed device code remain unverified. Source Gradle versionCode 38. Alba model validation structural only; sherpa-onnx 1.12.20; no explicit background instruction found in inspected MainActivity. V16 pre-Alba reference confirmed. Draft audit commit 3a569eacae612dfd980e059ba9e223c96caca43c. Diagnostic plan: phase markers without conversation content or keys, lifecycle/exit reason where supported, Android TTS control, text recovery; native process isolation only if warranted. No app changes yet. Archive/checkpoint verification pending.
 
 PRIME-CHECKPOINT: v1.0.27-P
+
+
+### R27 — diagnostic implementation
+Draft source checkpoint 203d29a317a89611379b15809f80fb997431a4c6: Groq response/text markers, Alba initialization/synthesis/playback and cancellation/fallback log markers, activity lifecycle and Android 11+ historical exit reason, reversible Android TTS settings switch (default Alba), Groq text displayed independently of speech progress. Version 1.0.27, base versionCode 39. No offline brain redesign or publication. Native fatal failure remains uncontained; compilation, device A/B test, accessible diagnostic collection, and root cause confirmation pending. R27 source implementation checkpoint; I27 must inspect exact diff and build readiness.
+
+PRIME-CHECKPOINT: v1.0.27-R
