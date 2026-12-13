@@ -263,3 +263,5 @@ Maintain two independent living checklists: App (owner-observed device/UI behavi
 - R28.06: publication gating and dependency size safeguards implemented; no user-facing acceptance yet. Existing installed models untouched.
 
 - R28.07: conservative code cleanup only; no intentional UI, memory, model or theme removal. Verify avatar expression, theme installation and conversation behavior.
+
+- APP-003..006 / R28.08: full uncropped gallery preview and media volume key routing implemented; button/avatar/diagnostics source reviewed, actual appearance, animation and export require owner testing. Not closed.
