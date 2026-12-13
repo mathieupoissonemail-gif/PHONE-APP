@@ -183,6 +183,16 @@ public class Brain {
         importSpeech=new Button(a);
         importSpeech.setText(vosk.ready()?"English speech installed":"Import English speech ZIP");
         screen.addView(importSpeech);
+        wakeEnabled=a.getPreferences(0).getBoolean("wake_phrase_enabled",true);
+        Switch wakeSwitch=new Switch(a);wakeSwitch.setText("Hello Sophie — offline wake phrase (app open)");wakeSwitch.setChecked(wakeEnabled);
+        screen.addView(wakeSwitch);
+        wakeSwitch.setOnCheckedChangeListener((button,enabled)->{
+            wakeEnabled=enabled;a.getPreferences(0).edit().putBoolean("wake_phrase_enabled",enabled).apply();
+            if(!enabled){previewHandler.removeCallbacks(wakeRetry);if(standby){++recognitionEpoch;vosk.stop();standby=false;status.setText("Ready");}}
+            else if(a.checkSelfPermission(android.Manifest.permission.RECORD_AUDIO)!=android.content.pm.PackageManager.PERMISSION_GRANTED)
+                a.requestPermissions(new String[]{android.Manifest.permission.RECORD_AUDIO},604);
+            else startStandby();
+        });
         importSpeech.setOnClickListener(v->{
             Intent i=new Intent(Intent.ACTION_OPEN_DOCUMENT);i.setType("*/*");i.addCategory(Intent.CATEGORY_OPENABLE);a.startActivityForResult(i,603);}
         );
@@ -204,8 +214,8 @@ public class Brain {
         send.setOnClickListener(v->{
             String q=question.getText().toString().trim();final String cached=q.equals(previewText)?previewReply:null;++previewId;previewText="";previewReply=null;if(q.isEmpty()||(path.isEmpty()&&groqKey.isEmpty())){
                 status.setText("Select a brain and enter a question");return;}
-            busy(true);final int current=++turn;final long submitted=now();metric("Turn "+current+": submitted; preview cache="+(cached!=null));userCaption.setText("You: "+q);question.setText("");answer.setText("Sophie: ");status.setText("Thinking…");cancelOnline();voice.stop();if(listening){
-                ++recognitionEpoch;vosk.stop();listening=false;}
+            busy(true);final int current=++turn;final long submitted=now();metric("Turn "+current+": submitted; preview cache="+(cached!=null));userCaption.setText("You: "+q);question.setText("");answer.setText("Sophie: ");status.setText("Thinking…");cancelOnline();voice.stop();if(listening||standby){
+                ++recognitionEpoch;vosk.stop();listening=false;standby=false;}
             monitorSpeech();worker.execute(()->{
                 if(closed||turn!=current)return;try{
                     final long started=now();metric("Turn "+current+": worker queue "+(started-submitted)+" ms");final long inference=now();metric("Native library ready in "+(inference-started)+" ms");final long[] first={
@@ -237,13 +247,13 @@ public class Brain {
                     long finished=now();metric("Turn "+current+": inference "+(finished-inference)+" ms; total to text "+(finished-submitted)+" ms; output chunks="+chunks[0]);if(chunks[0]>1&&finished>first[0])metric("Output chunks/sec: "+String.format(java.util.Locale.ROOT,"%.1f",(chunks[0]-1)*1000.0/(finished-first[0])));memory.add(q,reply);
                     queueSpeech(reply,queued,true,current);a.runOnUiThread(()->{
                         if(!closed&&turn==current){
-                            status.setText(voice.available()?"Ready":"Offline voice unavailable; text only");refreshHistory();if(chatTranscript!=null)chatTranscript.setText(memory.history());busy(false);}
+                            status.setText(voice.available()?"Ready":"Offline voice unavailable; text only");refreshHistory();if(chatTranscript!=null)chatTranscript.setText(memory.history());busy(false);if(!handsFree)startStandby();}
                     }
                     );}
                 catch(Throwable ex){
                     metric("Inference error: "+ex.getClass().getSimpleName());a.runOnUiThread(()->{
                         if(!closed&&turn==current){
-                            status.setText("Brain error: "+ex.getMessage());busy(false);}
+                            status.setText("Brain error: "+ex.getMessage());busy(false);if(!handsFree)startStandby();}
                     }
                     );}
             }
@@ -360,6 +370,45 @@ public class Brain {
     }
     boolean listening;
     boolean handsFree;
+    private boolean foreground,wakeEnabled,standby;
+    private final Runnable wakeRetry=()->startStandby();
+    static String normalizeCommand(String text){
+        return text==null?"":text.toLowerCase(java.util.Locale.ROOT).replaceAll("[^a-z ]"," ").trim().replaceAll(" +"," ");
+    }
+    static boolean isWakeCommand(String text){return normalizeCommand(text).equals("hello sophie");}
+    static boolean isStopCommand(String text){return normalizeCommand(text).equals("stop listening");}
+    void setForeground(boolean active){
+        foreground=active;
+        if(!active){
+            ++recognitionEpoch;previewHandler.removeCallbacks(wakeRetry);previewHandler.removeCallbacks(resumeListening);
+            if(listening||standby){vosk.stop();listening=false;standby=false;if(handsFree&&status.getText().toString().startsWith("Listening"))busy(false);}
+        }else if(handsFree)monitorSpeech();else startStandby();
+    }
+    void stopConversation(){
+        handsFree=false;++recognitionEpoch;++turn;cancelOnline();voice.stop();
+        previewHandler.removeCallbacks(resumeListening);previewHandler.removeCallbacks(wakeRetry);
+        vosk.stop();listening=false;standby=false;busy(false);status.setText("Ready");
+        startStandby();
+    }
+    void startStandby(){
+        if(closed||!foreground||!wakeEnabled||handsFree||standby||listening||!vosk.ready()||
+            a.checkSelfPermission(android.Manifest.permission.RECORD_AUDIO)!=android.content.pm.PackageManager.PERMISSION_GRANTED)return;
+        if(voice.isSpeaking()||!send.isEnabled()){previewHandler.removeCallbacks(wakeRetry);previewHandler.postDelayed(wakeRetry,500);return;}
+        final int token=++recognitionEpoch;
+        standby=true;status.setText("Standby — say Hello Sophie");
+        try{
+            vosk.cloudKey="";
+            vosk.start((text,error)->{
+                if(closed||!foreground||token!=recognitionEpoch||!standby)return;
+                standby=false;
+                if(isWakeCommand(text)){listen();return;}
+                previewHandler.removeCallbacks(wakeRetry);
+                previewHandler.postDelayed(wakeRetry,error==null||"No speech recognized".equals(error)?150:2500);
+            });
+        }catch(Exception|LinkageError e){
+            standby=false;vosk.stop();status.setText("Wake phrase unavailable; use microphone");
+        }
+    }
     private int recognitionEpoch;
     android.widget.TextView chatTranscript;
     void toggleListening(){
@@ -367,20 +416,8 @@ public class Brain {
             listen();
             return;
         }
-        if(handsFree){
-            handsFree=false;
-            ++recognitionEpoch;
-            vosk.stop();
-            listening=false;
-            ++turn;
-            cancelOnline();voice.stop();
-            busy(false);
-            status.setText("Ready");
-        }
-        else{
-            handsFree=true;
-            listen();
-        }
+        if(handsFree)stopConversation();
+        else listen();
     }
     void openChat(){
         android.widget.LinearLayout panel=new android.widget.LinearLayout(a);
@@ -420,8 +457,9 @@ public class Brain {
         return 0;
     }
     void listen(){
-        if(closed)return;
+        if(closed||!foreground)return;
         handsFree=true;
+        previewHandler.removeCallbacks(wakeRetry);
         // Cancel the previous turn before microphone setup, even if permission/model is missing.
         ++turn;
         cancelOnline();
@@ -429,9 +467,9 @@ public class Brain {
         previewHandler.removeCallbacks(resumeListening);
         busy(false);
         final int recognitionToken=++recognitionEpoch;
-        if(listening){
+        if(listening||standby){
             vosk.stop();
-            listening=false;
+            listening=false;standby=false;
         }
         if(!vosk.ready()){
             handsFree=false;
@@ -453,7 +491,7 @@ public class Brain {
         try{
             vosk.cloudKey=groqKey;
             vosk.start((text,error)->{
-                if(closed||recognitionToken!=recognitionEpoch)return;metric("Recognition completed in "+(now()-listeningStart)+" ms; error="+(error!=null));listening=false;busy(false);if(error!=null)status.setText(error);else if(text!=null&&!text.trim().isEmpty()){
+                if(closed||recognitionToken!=recognitionEpoch)return;metric("Recognition completed in "+(now()-listeningStart)+" ms; error="+(error!=null));listening=false;busy(false);if(isStopCommand(text)){stopConversation();return;}if(error!=null)status.setText(error);else if(text!=null&&!text.trim().isEmpty()){
                     question.setText(text.trim());send.performClick();}
                 else status.setText("No speech recognized");if(handsFree&&!listening)monitorSpeech();}
             ,()->{
@@ -469,7 +507,7 @@ public class Brain {
     }
     private final Runnable resumeListening=()->monitorSpeech();
     void monitorSpeech(){
-        if(closed||!handsFree||listening||!vosk.ready()||a.checkSelfPermission(android.Manifest.permission.RECORD_AUDIO)!=android.content.pm.PackageManager.PERMISSION_GRANTED)return;
+        if(closed||!foreground||!handsFree||listening||standby||!vosk.ready()||a.checkSelfPermission(android.Manifest.permission.RECORD_AUDIO)!=android.content.pm.PackageManager.PERMISSION_GRANTED)return;
         if(voice.isSpeaking()||!send.isEnabled()){
             previewHandler.removeCallbacks(resumeListening);
             previewHandler.postDelayed(resumeListening,200);
@@ -483,7 +521,7 @@ public class Brain {
         try{
             vosk.cloudKey=groqKey;
             vosk.start((text,error)->{
-                if(closed||recognitionToken!=recognitionEpoch||!handsFree)return;listening=false;if(interrupted[0]){
+                if(closed||!foreground||recognitionToken!=recognitionEpoch||!handsFree)return;listening=false;if(isStopCommand(text)){stopConversation();return;}if(interrupted[0]){
                     busy(false);if(error==null&&text!=null&&!text.trim().isEmpty()){
                         question.setText(text.trim());send.performClick();}
                     else {
@@ -506,6 +544,7 @@ public class Brain {
     }
     void importSpeech(Intent data){
         if(data==null||data.getData()==null)return;
+        ++recognitionEpoch;previewHandler.removeCallbacks(wakeRetry);standby=false;listening=false;handsFree=false;
         vosk.reset();
         busy(true);
         status.setText("Installing English speech...");
@@ -513,7 +552,7 @@ public class Brain {
             try{
                 vosk.install(data.getData());a.runOnUiThread(()->{
                     if(!closed){
-                        importSpeech.setText("English speech installed");status.setText("Offline speech ready");busy(false);}
+                        importSpeech.setText("English speech installed");status.setText("Offline speech ready");busy(false);startStandby();}
                 }
                 );}
             catch(Exception | LinkageError e){
