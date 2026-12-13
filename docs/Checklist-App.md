@@ -257,3 +257,5 @@ Maintain two independent living checklists: App (owner-observed device/UI behavi
 - APP-007 / R28.03: chat scrolling fix committed; verify reopening, long replies, keyboard resize and manual history browsing on device. Pending owner test.
 
 - R28.04: development update progress/speed/ETA implemented. Owner to time next download and report stalls; speed improvement not yet verified.
+
+- APP-002 / R28.05: voice lifecycle and fallback safeguards committed. Verify repeated speech, interruption, background/foreground and restart; first native crash still possible, no device confirmation yet.
