@@ -3,14 +3,14 @@ Shared coordination ledger for the project supervisor (ChatGPT) and implementer 
 
 ## Current assignment
 - Cycle: V32, Batch A — incremental delivery consolidation.
-- Status: DEVELOPMENT_PUBLISHED — E32 succeeded; device acceptance pending.
+- Status: DEVELOPMENT_PUBLISHED — owner reports successful update and no new noticed faults except existing speech stutter; exact installed identity pending.
 - Approved baseline: c0c7bce7d0382cd905b8108ea848e1525df6158d (owner-installed V31 build 140901).
 - Target integration branch: draft-v1.0.32 (do not push until separately authorized).
 - Review branch: [codex/e32-promotion-review](https://github.com/mathieupoissonemail-gif/PHONE-APP/tree/codex/e32-promotion-review).
 - Implementation commit: e206f278653405ef0fdcb3948e04412acf079ebe.
 - Review head: 3241215b6ebd14d318a6cc05ba4f9b485f9bc4a1 based on main d381bb5fb9aa9429ce9003f6130e16b646bd6534. Candidate draft unchanged.
 - [Assignment](checkpoints/V32/P32-Codex-Brief.md) · [Implementation report](checkpoints/V32/R32-Batch-A-Codex-Report.md).
-- Next: owner installs and tests 141101; supervisor reconciles device acceptance and policy before next approved scope. No new Codex assignment, rebuild or stable promotion.
+- Next: supervisor reconcile installed identity and prepare bounded speech continuity plan for owner approval; no Codex implementation assigned yet.
 
 ## Operating protocol
 1. Owner approves scope. Supervisor records a bounded assignment, baseline, target, permitted files, acceptance tests and safety restrictions here or links a short brief.
@@ -113,3 +113,6 @@ Staging run 49150757230 succeeded, both public SPD1 paths reconstructed exact si
 Owner dispatched promotion run 49153052088, attempt 1, completed success including fresh public reconstruction and one guarded pointer replacement. Development release 479974835 new build-manifest.json ID 876045352 matches approved size/digest; old asset 874299741 preserved as previous-874299741.json SHA256 3f8d893f7c927ee0345e6749af908ea360d66ad2c756bff96094b5c46811a6f7. Stable latest build-34 unchanged. Supervisor verified CI and API metadata, not independently downloaded binaries; live CI and Codex performed public byte verification.
 Infrastructure: main d381bb5fb9aa9429ce9003f6130e16b646bd6534 registered stage-archive.yml (452594266), main 3241215b6ebd14d318a6cc05ba4f9b485f9bc4a1 registered promote-development.yml (452610637). Both manual only; 19 local staging/promotion tests reported passed. Legacy build 448947935 and p30-patch-repair 452196904 disabled manually; main push build removed, stable dispatch requires explicit publish_stable. Keep history. Canonical workflow requires new reviewed approval.json for future candidates, separate staging/promotion approval and exclusive writer window; non-atomic pointer replacement has preserved predecessor and freeze/recovery protocol. No automatic retries. Future build workflow re-enable only after review and authorization. No Android code added by staging/promotion infrastructure.
 PRIME P/R/I/M/E complete for Batch A development delivery, device acceptance pending. User informed update is available; installation not assumed. Test incremental 920 KB route, installed 141101, persistence, voice, subtitle sync, wake/stop, interruption, blink/breathe, theme and geometry; full fallback consent now in V32 updater only, do not force unnecessary real full download. CX-001–004,006–007/A44/032 implemented with CI/public evidence; device behavior remains unverified. CX-005/A46 historical writer disabled, retirement/cleanup pending; CX-024/A43 dependency digest deferred. Memory/privacy and speech continuity next priorities, not yet implemented or approved. No stable promotion.
+
+
+Owner acceptance — 14 December 2026 NZ: user reports app is up to date, has noticed nothing wrong apart from Sophie stuttering as usual. Treat as owner-reported V32 update success/broad acceptance in context of advertised 141101; exact installed build code and incremental transfer mode/bytes not explicitly confirmed. Individual retention, wake, interruption, subtitle, animation and fallback-consent tests not separately confirmed. Existing speech stutter remains open; no evidence of new regression. Prioritize speech continuity next, with memory/privacy findings retained, scope approval required. Do not advance protected installed policy until exact build identity confirmed.
