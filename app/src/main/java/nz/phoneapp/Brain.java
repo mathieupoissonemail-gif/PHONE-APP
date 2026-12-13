@@ -514,18 +514,13 @@ public class Brain {
     private final Runnable resumeListening=()->monitorSpeech();
     void monitorSpeech(){
         if(closed||maintenance||!foreground||!handsFree||listening||standby||!vosk.ready()||a.checkSelfPermission(android.Manifest.permission.RECORD_AUDIO)!=android.content.pm.PackageManager.PERMISSION_GRANTED)return;
-        if(voice.isSpeaking()||!send.isEnabled()){
-            previewHandler.removeCallbacks(resumeListening);
-            previewHandler.postDelayed(resumeListening,200);
-            return;
-        }
         listening=true;
         final int recognitionToken=++recognitionEpoch;
         final boolean[] interrupted={
             false}
         ;
         try{
-            vosk.cloudKey=groqKey;
+            vosk.cloudKey="";
             vosk.start((text,error)->{
                 if(closed||!foreground||recognitionToken!=recognitionEpoch||!handsFree)return;listening=false;if(isStopCommand(text)){stopConversation();return;}if(interrupted[0]){
                     busy(false);if(error==null&&text!=null&&!text.trim().isEmpty()){
@@ -537,10 +532,20 @@ public class Brain {
                     mic.setEnabled(true);if(handsFree)monitorSpeech();}
             }
             ,()->{
-                if(!interrupted[0]&&!closed&&handsFree&&recognitionToken==recognitionEpoch){
+                if(!voice.isSpeaking()&&!interrupted[0]&&!closed&&handsFree&&recognitionToken==recognitionEpoch){
                     interrupted[0]=true;++turn;cancelOnline();voice.stop();status.setText(groqKey.isEmpty()?"Listening offline...":"Listening...");}
             }
-            ,this::preview);
+            ,partial->{
+                if(closed||!handsFree||recognitionToken!=recognitionEpoch)return;
+                String heard=normalizeCommand(partial);
+                if(voice.isSpeaking()&&!interrupted[0]){
+                    String spoken=normalizeCommand(answer.getText().toString());
+                    if(heard.isEmpty()||spoken.contains(heard))return;
+                    if(!isStopCommand(heard)&&!isWakeCommand(heard)&&heard.split(" ").length<3)return;
+                    interrupted[0]=true;++turn;cancelOnline();voice.stop();status.setText("Listening offline...");
+                }
+                if(interrupted[0])preview(partial);
+            });
         }
         catch(Exception|LinkageError e){
             vosk.stop();
