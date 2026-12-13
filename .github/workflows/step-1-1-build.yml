@@ -3,6 +3,15 @@ on:
   push:
     branches: [main, v0.9.1-vosk, draft-v1.0.15, draft-v1.0.16, draft-v1.0.17, draft-v1.0.19, draft-v1.0.22, draft-v1.0.23, 'draft-v1.0.*']
   workflow_dispatch:
+    inputs:
+      publish_development:
+        description: Promote verified draft to development channel
+        type: boolean
+        default: false
+      publish_stable:
+        description: Explicitly authorized stable publication
+        type: boolean
+        default: false
 permissions:
   contents: write
 concurrency:
@@ -104,12 +113,13 @@ jobs:
           fi
           gh release create "$tag" "${assets[@]}" --verify-tag --prerelease --latest=false --title "Build archive $GITHUB_RUN_ID attempt $GITHUB_RUN_ATTEMPT" --notes "Permanent build checkpoint; not a stable update."
       - name: Refresh development channel manifest
-        if: success() && startsWith(github.ref, 'refs/heads/draft-v1.0.')
+        if: success() && github.event_name == 'workflow_dispatch' && inputs.publish_development && startsWith(github.ref, 'refs/heads/draft-v1.0.')
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           branch="${GITHUB_REF#refs/heads/}"
+          test "$GITHUB_REF" = "refs/heads/draft-v$(jq -r .versionName build-manifest.json)"
           test "$(gh api "repos/$GITHUB_REPOSITORY/branches/$branch" --jq .commit.sha)" = "$GITHUB_SHA" || exit 0
           if ! gh release view development-channel >/dev/null 2>&1; then
             gh release create development-channel --target "$GITHUB_SHA" --prerelease --latest=false --title "Development update channel" --notes "Mutable pointer to a signed archived development APK." || gh release view development-channel >/dev/null
@@ -121,7 +131,7 @@ jobs:
           fi
           gh release upload development-channel build-manifest.json --clobber
       - name: Publish verified update
-        if: github.ref == 'refs/heads/main'
+        if: success() && github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch' && inputs.publish_stable
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
