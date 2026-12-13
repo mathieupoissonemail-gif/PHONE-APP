@@ -1,5 +1,5 @@
 # Sophie — current development handover
-Updated 14 December 2026 NZ | **V32 Batch A development published; device acceptance pending.**
+Updated 14 December 2026 NZ | **V32 Batch A update owner-reported successful; speech stutter persists; exact installed code confirmation pending.**
 Read [START-HERE](../START-HERE.md) and [Codex Exchange](CODEX-EXCHANGE.md) current assignment first. This rolling checkpoint supersedes stale status statements. Prior revision remains in Git history.
 
 ## V32 Batch A — verified development publication (14 December 2026 NZ)
@@ -10,7 +10,7 @@ Infrastructure: main d381bb5fb9aa9429ce9003f6130e16b646bd6534 registered stage-a
 PRIME P/R/I/M/E complete for Batch A development delivery, device acceptance pending. User informed update is available; installation not assumed. Test incremental 920 KB route, installed 141101, persistence, voice, subtitle sync, wake/stop, interruption, blink/breathe, theme and geometry; full fallback consent now in V32 updater only, do not force unnecessary real full download. CX-001–004,006–007/A44/032 implemented with CI/public evidence; device behavior remains unverified. CX-005/A46 historical writer disabled, retirement/cleanup pending; CX-024/A43 dependency digest deferred. Memory/privacy and speech continuity next priorities, not yet implemented or approved. No stable promotion.
 
 ## Next authorized task
-Owner test V32 incremental installation and report results. No new build, publication or implementation until appropriate acceptance/scope approval. If device rejects update, inspect exact installed updater and live manifest before any changes; do not rebuild merely to repair delivery. Do not force full download. After acceptance, record installed base deliberately in policy at next approved source cycle, preserve recovery and archive history. Review memory/privacy then speech continuity priorities in both checklists. Keep Codex for programming or unavailable actions, supervisor handles administration where possible.
+Owner reports update success and no new noticed faults; confirm exact installed code and transfer mode when convenient. Next propose speech continuity scope; preserve deferred memory/privacy work. No new build, publication or implementation until appropriate acceptance/scope approval. If device rejects update, inspect exact installed updater and live manifest before any changes; do not rebuild merely to repair delivery. Do not force full download. After acceptance, record installed base deliberately in policy at next approved source cycle, preserve recovery and archive history. Review memory/privacy then speech continuity priorities in both checklists. Keep Codex for programming or unavailable actions, supervisor handles administration where possible.
 
 ## 5. Source-of-truth index
 - [App Checklist](Checklist-App.md): owner/device evidence, including breathing and speech continuity feedback.
@@ -23,3 +23,6 @@ Owner test V32 incremental installation and report results. No new build, public
 
 ## 6. Session discipline
 “Move to next task” executes the next authorized task. Keep routine outputs short, include PRIME stage progress for development updates. Never dump binary/base64 or full logs; filter tool results to 4 KiB by default; do not repeatedly read historical documents. Update this rolling file in place at checkpoints and retain old revisions in Git history. Record blockers and do not claim untested results.
+
+
+Owner acceptance — 14 December 2026 NZ: user reports app is up to date, has noticed nothing wrong apart from Sophie stuttering as usual. Treat as owner-reported V32 update success/broad acceptance in context of advertised 141101; exact installed build code and incremental transfer mode/bytes not explicitly confirmed. Individual retention, wake, interruption, subtitle, animation and fallback-consent tests not separately confirmed. Existing speech stutter remains open; no evidence of new regression. Prioritize speech continuity next, with memory/privacy findings retained, scope approval required. Do not advance protected installed policy until exact build identity confirmed.
