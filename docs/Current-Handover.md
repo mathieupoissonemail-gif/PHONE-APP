@@ -1,5 +1,5 @@
 # Sophie — current development handover
-Updated 14 December 2026 NZ | **R32 Batch A reported complete — independent inspection blocked on local diff**.
+Updated 14 December 2026 NZ | **R32 Batch A ready for independent inspection — review branch verified**.
 
 ## 1. Read this first
 [Entry point and document index](../START-HERE.md) · [Permanent PRIME rules](Sophie-master-handover.md).
@@ -16,7 +16,7 @@ This file is the rolling current checkpoint, not a duplicate of the checklists o
 | Previous installed/recovery source | V30 build 138801, commit 2022abe789186c1ab356ba03dac3b68b5845e478; archive source-run-49080580160-1; preserve both |
 | Development delivery | V31 140901; repaired SPD1 patch 5,311,139 bytes for 138801; [public verification run 49103232206](https://github.com/mathieupoissonemail-gif/PHONE-APP/actions/runs/49103232206); owner confirmed install |
 | Stable channel | Last recorded stable build-34 (V23); no stable promotion authorized in this cycle; reverify live if relevant |
-| Next version | 1.0.32 proposed; existing draft-v1.0.32 verified identical to V31 source. [P32 plan](P32-Plan.md); Batch A local commit c415b2a49a17c890acc5133104509d558b445cef reported; remote unchanged; no integration approved |
+| Next version | 1.0.32 proposed; existing draft-v1.0.32 verified identical to V31 source. [P32 plan](P32-Plan.md); Batch A local commit c415b2a49a17c890acc5133104509d558b445cef reported; review branch published separately; no integration approved |
 
 ## 3. Chronological checkpoint
 | Sequence | Result |
@@ -33,7 +33,7 @@ This file is the rolling current checkpoint, not a duplicate of the checklists o
 1. Live reconciliation completed: both V31 and V32 draft heads match accepted source; development manifest metadata matches V31 archive; stable latest build-34. Keep both checklists and signed archives; close only evidenced tests. See [P32 plan](P32-Plan.md) for evidence.
 2. Review the owner-approved permanent delivery requirements and Codex findings CX-001–007, CX-024, CX-032 first. Propose a lean consolidation scope (protected 140901 base, fail-closed promotion, consent for full fallback, immutable test inputs, safe revalidation and retirement of temporary active workflows). No extra build merely to repair metadata.
 3. Discuss memory/privacy (CX-011,016,017,020–023) and speech continuity (CX-009,010,018,019) as next priorities. Codex confirmed serialized Alba synthesis/playback and early text release; exact device timing remains unmeasured. Preserve subtitle timing, interruption, short-reply responsiveness and low RAM.
-4. Codex reports Batch A locally implemented (8 files, +360/-122, six local tests passed). [Report](checkpoints/V32/R32-Batch-A-Codex-Report.md) archived. Obtain actual complete diff from local commit c415b2a49a17c890acc5133104509d558b445cef (not remotely accessible); independently inspect and reproduce relevant tests. Promotion writer absent; CX-005 and CX-024 deferred. Android compile, signed candidate reconstruction and device acceptance pending. No push/build/promotion before inspection and authorization.
+4. Codex reports Batch A locally implemented (8 files, +360/-122, six local tests passed). [Report](checkpoints/V32/R32-Batch-A-Codex-Report.md) archived. Review branch verified at 1b0060886ca4f6c2e23d506f7e7969a324ee819b; independently inspect and reproduce relevant tests. Coordinate via [Codex Exchange](CODEX-EXCHANGE.md). Promotion writer absent; CX-005 and CX-024 deferred. Android compile, signed candidate reconstruction and device acceptance pending. No push/build/promotion before inspection and authorization.
 
 ## 5. Source-of-truth index
 - [App Checklist](Checklist-App.md): owner/device evidence, including breathing and speech continuity feedback.
