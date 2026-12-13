@@ -27,11 +27,15 @@ final class AlbaSophieVoice implements SophieVoice {
         );
     }
     private volatile float level;
+    private volatile int volumePercent;
+    int volumePercent(){return volumePercent;}
+    void setVolumePercent(int value){volumePercent=Math.max(0,Math.min(300,value));context.getSharedPreferences("voice_diagnostics",0).edit().putInt("alba_volume_percent",volumePercent).apply();}
     private volatile AudioTrack track;
     private AlbaEngine engine;
     AlbaSophieVoice(Context c){
         context=c.getApplicationContext();
         fallback=new AndroidSophieVoice(c);
+        volumePercent=Math.max(0,Math.min(300,context.getSharedPreferences("voice_diagnostics",0).getInt("alba_volume_percent",200)));
     }
     boolean androidControl(){return context.getSharedPreferences("voice_diagnostics",0).getBoolean("android_control",false);}
     void setAndroidControl(boolean enabled){
@@ -92,7 +96,10 @@ final class AlbaSophieVoice implements SophieVoice {
                         while(pos<samples.length&&epoch.get()==token&&!closed){
                             int n=Math.min(pcm.length,samples.length-pos);double sum=0;
                             for(int i=0;i<n;i++){
-                                float x=Math.max(-1,Math.min(1,samples[pos+i]));pcm[i]=(short)(x*32767);sum+=x*x;}
+                                float raw=samples[pos+i];
+                                float x=Float.isFinite(raw)?raw*volumePercent/100f:0f;
+                                float magnitude=Math.abs(x);
+                                if(magnitude>0.8f)x=Math.copySign(0.8f+0.19f*(float)Math.tanh((magnitude-0.8f)/0.19f),x);pcm[i]=(short)(x*32767);sum+=x*x;}
                             int written=local.write(pcm,0,n,AudioTrack.WRITE_BLOCKING);
                             if(written<=0)throw new IllegalStateException("Audio write failed");
                             pos+=written;level=(float)Math.min(1,Math.sqrt(sum/n)*4);
