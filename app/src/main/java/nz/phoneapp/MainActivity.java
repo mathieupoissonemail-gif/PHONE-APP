@@ -121,7 +121,7 @@ public class MainActivity extends Activity {
         int pad=(int)(12*getResources().getDisplayMetrics().density);
         card.setPadding(pad,pad,pad,pad);
         android.widget.ImageView preview=new android.widget.ImageView(this);
-        preview.setScaleType(android.widget.ImageView.ScaleType.CENTER_CROP);
+        preview.setScaleType(android.widget.ImageView.ScaleType.FIT_CENTER);
         preview.setContentDescription(name+" theme preview");
         android.widget.FrameLayout frame=new android.widget.FrameLayout(this);
         android.graphics.drawable.GradientDrawable border=new android.graphics.drawable.GradientDrawable();
@@ -225,6 +225,7 @@ public class MainActivity extends Activity {
         home.setOrientation(1);
         home.setPadding(4,0,4,4);
         getWindow().setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
+        setVolumeControlStream(android.media.AudioManager.STREAM_MUSIC);
         LinearLayout logs = new LinearLayout(this);
         logs.setOrientation(1);
         android.widget.ScrollView settingsScroll=new android.widget.ScrollView(this);
