@@ -210,7 +210,13 @@ public class Brain {
                     }
                     ),StandardCharsets.UTF_8);if(closed||turn!=current){
                         metric("Turn "+current+": cancelled");return;}
-                    long finished=now();metric("Turn "+current+": inference "+(finished-inference)+" ms; total to text "+(finished-submitted)+" ms; output chunks="+chunks[0]);if(chunks[0]>1&&finished>first[0])metric("Output chunks/sec: "+String.format(java.util.Locale.ROOT,"%.1f",(chunks[0]-1)*1000.0/(finished-first[0])));memory.add(q,reply);queueSpeech(reply,queued,true,current);a.runOnUiThread(()->{
+                    long finished=now();metric("Turn "+current+": inference "+(finished-inference)+" ms; total to text "+(finished-submitted)+" ms; output chunks="+chunks[0]);if(chunks[0]>1&&finished>first[0])metric("Output chunks/sec: "+String.format(java.util.Locale.ROOT,"%.1f",(chunks[0]-1)*1000.0/(finished-first[0])));memory.add(q,reply);
+                    if(cloud!=null){
+                        a.runOnUiThread(()->{
+                            if(!closed&&turn==current){answer.setText("Sophie: "+reply);android.util.Log.i("SophieVoiceTrace","groq_text_visible");}
+                        });
+                    }
+                    queueSpeech(reply,queued,true,current);a.runOnUiThread(()->{
                         if(!closed&&turn==current){
                             status.setText(voice.available()?"Ready":"Offline voice unavailable; text only");refreshHistory();if(chatTranscript!=null)chatTranscript.setText(memory.history());busy(false);}
                     }
