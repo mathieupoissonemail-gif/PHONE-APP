@@ -190,7 +190,7 @@ public class Brain {
             wakeEnabled=enabled;a.getPreferences(0).edit().putBoolean("wake_phrase_enabled",enabled).apply();
             if(!enabled){previewHandler.removeCallbacks(wakeRetry);if(standby){++recognitionEpoch;vosk.stop();standby=false;status.setText("Ready");}}
             else if(a.checkSelfPermission(android.Manifest.permission.RECORD_AUDIO)!=android.content.pm.PackageManager.PERMISSION_GRANTED)
-                a.requestPermissions(new String[]{android.Manifest.permission.RECORD_AUDIO},604);
+                a.requestPermissions(new String[]{android.Manifest.permission.RECORD_AUDIO},608);
             else startStandby();
         });
         importSpeech.setOnClickListener(v->{
@@ -269,10 +269,7 @@ public class Brain {
             metric("Speed test: wait until conversation is idle");
             return;
         }
-        if(listening){
-            vosk.stop();
-            listening=false;
-        }
+        beginMaintenance();
         button.setEnabled(false);
         busy(true);
         final int current=++turn;
@@ -307,7 +304,7 @@ public class Brain {
             finally{
                 a.runOnUiThread(()->{
                     if(!closed){
-                        button.setEnabled(true);if(turn==current)busy(false);}
+                        button.setEnabled(true);if(turn==current)busy(false);endMaintenance();}
                 }
                 );}
         }
@@ -370,7 +367,7 @@ public class Brain {
     }
     boolean listening;
     boolean handsFree;
-    private boolean foreground,wakeEnabled,standby;
+    private boolean foreground,wakeEnabled,standby,maintenance;
     private final Runnable wakeRetry=()->startStandby();
     static String normalizeCommand(String text){
         return text==null?"":text.toLowerCase(java.util.Locale.ROOT).replaceAll("[^a-z ]"," ").trim().replaceAll(" +"," ");
@@ -390,8 +387,13 @@ public class Brain {
         vosk.stop();listening=false;standby=false;busy(false);status.setText("Ready");
         startStandby();
     }
+    void beginMaintenance(){
+        maintenance=true;++recognitionEpoch;previewHandler.removeCallbacks(wakeRetry);previewHandler.removeCallbacks(resumeListening);
+        if(listening||standby)vosk.stop();listening=false;standby=false;
+    }
+    void endMaintenance(){maintenance=false;if(closed)return;if(handsFree)monitorSpeech();else startStandby();}
     void startStandby(){
-        if(closed||!foreground||!wakeEnabled||handsFree||standby||listening||!vosk.ready()||
+        if(closed||maintenance||!foreground||!wakeEnabled||handsFree||standby||listening||!vosk.ready()||
             a.checkSelfPermission(android.Manifest.permission.RECORD_AUDIO)!=android.content.pm.PackageManager.PERMISSION_GRANTED)return;
         if(voice.isSpeaking()||!send.isEnabled()){previewHandler.removeCallbacks(wakeRetry);previewHandler.postDelayed(wakeRetry,500);return;}
         final int token=++recognitionEpoch;
@@ -412,6 +414,7 @@ public class Brain {
     private int recognitionEpoch;
     android.widget.TextView chatTranscript;
     void toggleListening(){
+        if(maintenance)return;
         if(voice.isSpeaking()||(!send.isEnabled()&&!listening)){
             listen();
             return;
@@ -457,7 +460,7 @@ public class Brain {
         return 0;
     }
     void listen(){
-        if(closed||!foreground)return;
+        if(closed||maintenance||!foreground)return;
         handsFree=true;
         previewHandler.removeCallbacks(wakeRetry);
         // Cancel the previous turn before microphone setup, even if permission/model is missing.
@@ -507,7 +510,7 @@ public class Brain {
     }
     private final Runnable resumeListening=()->monitorSpeech();
     void monitorSpeech(){
-        if(closed||!foreground||!handsFree||listening||standby||!vosk.ready()||a.checkSelfPermission(android.Manifest.permission.RECORD_AUDIO)!=android.content.pm.PackageManager.PERMISSION_GRANTED)return;
+        if(closed||maintenance||!foreground||!handsFree||listening||standby||!vosk.ready()||a.checkSelfPermission(android.Manifest.permission.RECORD_AUDIO)!=android.content.pm.PackageManager.PERMISSION_GRANTED)return;
         if(voice.isSpeaking()||!send.isEnabled()){
             previewHandler.removeCallbacks(resumeListening);
             previewHandler.postDelayed(resumeListening,200);
@@ -544,7 +547,7 @@ public class Brain {
     }
     void importSpeech(Intent data){
         if(data==null||data.getData()==null)return;
-        ++recognitionEpoch;previewHandler.removeCallbacks(wakeRetry);standby=false;listening=false;handsFree=false;
+        beginMaintenance();handsFree=false;
         vosk.reset();
         busy(true);
         status.setText("Installing English speech...");
@@ -552,13 +555,13 @@ public class Brain {
             try{
                 vosk.install(data.getData());a.runOnUiThread(()->{
                     if(!closed){
-                        importSpeech.setText("English speech installed");status.setText("Offline speech ready");busy(false);startStandby();}
+                        importSpeech.setText("English speech installed");status.setText("Offline speech ready");busy(false);endMaintenance();}
                 }
                 );}
             catch(Exception | LinkageError e){
                 a.runOnUiThread(()->{
                     if(!closed){
-                        status.setText("Speech import failed: "+e.getMessage());busy(false);}
+                        status.setText("Speech import failed: "+e.getMessage());busy(false);endMaintenance();}
                 }
                 );}
         }
@@ -573,7 +576,7 @@ public class Brain {
     }
     void selected(Intent data){
         if(data==null||data.getData()==null)return;
-        busy(true);
+        beginMaintenance();busy(true);
         status.setText("Importing brain...");
         worker.execute(()->{
             File f=null;try{
@@ -582,11 +585,11 @@ public class Brain {
                         71,71,85,70}
                     ))throw new IOException("Not a GGUF file");out.write(magic);byte[] b=new byte[65536];int n;while((n=in.read(b))!=-1)out.write(b,0,n);}
                 String next=f.getAbsolutePath();a.runOnUiThread(()->{
-                    String old=path;path=next;a.getPreferences(0).edit().putString("brainPath",path).apply();if(!old.isEmpty())new File(old).delete();status.setText("Brain selected");busy(false);}
+                    String old=path;path=next;a.getPreferences(0).edit().putString("brainPath",path).apply();if(!old.isEmpty())new File(old).delete();status.setText("Brain selected");busy(false);endMaintenance();}
                 );}
             catch(Exception ex){
                 if(f!=null)f.delete();a.runOnUiThread(()->{
-                    status.setText("Import failed: "+ex.getMessage());busy(false);}
+                    status.setText("Import failed: "+ex.getMessage());busy(false);endMaintenance();}
                 );}
         }
         );
