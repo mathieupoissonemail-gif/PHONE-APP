@@ -127,3 +127,7 @@ V27 owner confirms development updater installed corrective builds (slow downloa
 
 ### P28 scope proposal checkpoint — 13 December 2026
 See [P28 complete planning matrix](docs/P28-Plan.md) for all 7 APP and all 54 Code audit IDs, classifications, core workstreams, acceptance tests and PRIME stage gates. Proposed focus: safe audible Alba media playback/volume, conversation latest-message scroll, development download performance, foreground/native stability, signed archive/security and only reference-verified cleanup. This is a planning proposal, not device acceptance or authorization for R28/M28/E28. Canonical project-docs authoritative; app-branch snapshots are older. No V28 implementation/source change or stable publication completed here.
+
+
+### Permanent separate checklist retention rule (owner confirmed P28)
+Maintain two independent living checklists: App (owner-observed device/UI behavior) and Code (source inspection, technical findings). For every version preserve separate version-specific snapshots of both, including open, completed, deferred items and evidence; retain immutable checkpoint references and never overwrite prior version snapshots. Cross-reference IDs without combining the checklists. At version close archive both separately and verify readback; historical gaps must be recorded rather than reconstructed as verified. P28 scope matrix is supplemental only, not a replacement.
