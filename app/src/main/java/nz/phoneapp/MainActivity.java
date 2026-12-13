@@ -571,10 +571,10 @@ public class MainActivity extends Activity {
         avatarFrame.setCornerRadius(3*getResources().getDisplayMetrics().density);
         avatarFrame.setStroke(Math.max(1,Math.round(getResources().getDisplayMetrics().density)),0x8090CFE8);
         portrait.setForeground(avatarFrame);
-        int avatarSize=(int)(64*getResources().getDisplayMetrics().density+.5f);
+        int avatarSize=(int)(96*getResources().getDisplayMetrics().density+.5f);
         LinearLayout.LayoutParams portraitParams=new LinearLayout.LayoutParams(avatarSize,avatarSize);
         portraitParams.gravity=android.view.Gravity.START;
-        portraitParams.setMargins(inset,0,0,4);
+        portraitParams.setMargins(0,0,inset,0);
         TextView label=new TextView(this);
         label.setText("");
         label.setTextColor(ICE_BLUE);
@@ -601,7 +601,6 @@ public class MainActivity extends Activity {
         conversation.addView(scroll,new LinearLayout.LayoutParams(-1,0,1));
         LinearLayout.LayoutParams overlayParams=new LinearLayout.LayoutParams(-1,0,1f);
         overlayParams.setMargins(inset,4,inset,4);
-        home.addView(portrait,portraitParams);
         home.addView(conversation,overlayParams);
         conversation.setVisibility(android.view.View.VISIBLE);
         chat.setVisibility(android.view.View.GONE);
@@ -712,6 +711,7 @@ public class MainActivity extends Activity {
         brain.answer.addTextChangedListener(autoScroll);
         LinearLayout composer=new LinearLayout(this);
         composer.setGravity(android.view.Gravity.CENTER_VERTICAL);
+        composer.addView(portrait,portraitParams);
         composer.addView(brain.question,new LinearLayout.LayoutParams(0,-2,1));
         themedSend=brain.send;
         brain.send.setText("➤");
