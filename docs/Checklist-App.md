@@ -261,3 +261,5 @@ Maintain two independent living checklists: App (owner-observed device/UI behavi
 - APP-002 / R28.05: voice lifecycle and fallback safeguards committed. Verify repeated speech, interruption, background/foreground and restart; first native crash still possible, no device confirmation yet.
 
 - R28.06: publication gating and dependency size safeguards implemented; no user-facing acceptance yet. Existing installed models untouched.
+
+- R28.07: conservative code cleanup only; no intentional UI, memory, model or theme removal. Verify avatar expression, theme installation and conversation behavior.
