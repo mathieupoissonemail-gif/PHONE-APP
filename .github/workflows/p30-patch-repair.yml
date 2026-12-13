@@ -37,7 +37,7 @@ jobs:
           mkdir -p /tmp/classes
           javac -d /tmp/classes app/src/main/java/nz/phoneapp/ApkDelta.java $(find . -name ApkDeltaTest.java -print -quit)
           java -cp /tmp/classes nz.phoneapp.ApkDeltaTest /tmp/base/phone-app.apk /tmp/target/phone-app.apk "/tmp/$asset" /tmp/reconstructed.apk
-          cmp /tmp/reconstructed.apk /tmp/target/phone-app.apk
+          # ApkDeltaTest verifies the target SHA-256 and deletes its output during rejection tests.
           hash=$(sha256sum "/tmp/$asset" | cut -d' ' -f1)
           size=$(stat -c%s "/tmp/$asset")
           test "$size" -lt "$(jq -r .size "$t")"
