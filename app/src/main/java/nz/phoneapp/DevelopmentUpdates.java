@@ -30,11 +30,11 @@ final class DevelopmentUpdates {
         screen.addView(enabled);
         status=new TextView(activity);
         screen.addView(status);
-        check=new Button(activity);check.setText("Check development builds · V29.2");screen.addView(check);
+        check=new Button(activity);check.setText("Check development builds");screen.addView(check);
         install=new Button(activity);install.setText("Install development build");screen.addView(install);
         install.setEnabled(false);
         check.setEnabled(enabled.isChecked());
-        status.setText(enabled.isChecked()?"Development channel enabled":"Stable channel selected");
+        status.setText(installedLabel()+"\n"+(enabled.isChecked()?"Development channel enabled":"Stable channel selected"));
         enabled.setOnCheckedChangeListener((button,on)->{
             if(on)new AlertDialog.Builder(activity).setTitle("Enable development builds?")
                 .setMessage("Test builds may be unstable and replace your installed Sophie. Returning to stable requires a newer build.")
@@ -79,6 +79,7 @@ final class DevelopmentUpdates {
         for(int i=0;i<3;i++){int cmp=Integer.compare(Integer.parseInt(x[i]),Integer.parseInt(y[i]));if(cmp!=0)return cmp;}return 0;
     }
     private String installedVersion()throws Exception{return activity.getPackageManager().getPackageInfo(activity.getPackageName(),0).versionName;}
+    private String installedLabel(){try{return "Installed "+installedVersion()+" (build "+installed()+")";}catch(Exception e){return "Installed build unavailable";}}
     private int installed()throws Exception{return activity.getPackageManager().getPackageInfo(activity.getPackageName(),0).versionCode;}
     private static String hex(byte[] b){StringBuilder s=new StringBuilder();for(byte x:b)s.append(String.format(java.util.Locale.ROOT,"%02x",x&255));return s.toString();}
     private String certificate()throws Exception{
@@ -103,7 +104,7 @@ final class DevelopmentUpdates {
                 if(!"completed".equals(run.optString("status"))||!"success".equals(run.optString("conclusion"))||!m.optString("commit").equals(run.optString("head_sha"))||!m.optString("ref").equals("refs/heads/"+run.optString("head_branch"))||!".github/workflows/step-1-1-build.yml".equals(run.optString("path"))||code!=100000L+run.optLong("run_number",-1)*100L+run.optInt("run_attempt",-1)||run.optInt("run_attempt",-1)!=Integer.parseInt(parts[3]))throw new IOException("Development build not verified yet; retry shortly");
                 best=m;
             }
-            JSONObject found=best;boolean partial=incomplete;ui(()->{if(!enabled()||!status.isAttachedToWindow())return;candidate=found;status.setText(found==null?(partial?"Check incomplete; retry later":"No newer verified development build found in recent archives"):"Development "+found.optString("versionName")+" (build "+found.optInt("versionCode")+")\nCommit: "+found.optString("commit")+"\nBuilt: "+found.optString("builtAt")+"\nSigned candidate");install.setEnabled(found!=null);});
+            JSONObject found=best;boolean partial=incomplete;ui(()->{if(!enabled()||!status.isAttachedToWindow())return;candidate=found;status.setText(installedLabel()+"\n"+(found==null?(partial?"Check incomplete; retry later":"No newer verified development build found in recent archives"):"Development "+found.optString("versionName")+" (build "+found.optInt("versionCode")+")\nCommit: "+found.optString("commit")+"\nBuilt: "+found.optString("builtAt")+"\nSigned candidate"));install.setEnabled(found!=null);});
         }catch(Exception e){ui(()->{if(enabled()&&status.isAttachedToWindow())status.setText("Development check failed: "+e.getMessage());});}finally{BUSY.set(false);ui(()->check.setEnabled(enabled()));}}).start();
     }
     private boolean currentHead(JSONObject m)throws Exception{
@@ -115,12 +116,14 @@ final class DevelopmentUpdates {
         File patch = null;
         try {
             JSONObject d = m.optJSONObject("delta");
+            JSONArray alternatives=m.optJSONArray("deltas");
+            if(alternatives!=null) for(int i=0;i<Math.min(12,alternatives.length());i++){JSONObject option=alternatives.optJSONObject(i);if(option!=null&&option.optInt("baseVersionCode")==installed()){d=option;break;}}
             if (d == null || !"SPD1".equals(d.optString("format"))) return false;
             long size = d.getLong("size"), target = m.getLong("size");
             if (size <= 0 || size >= target || target > LIMIT ||
                 !d.getString("sha256").matches("[0-9a-f]{64}") ||
                 !d.getString("baseSha256").matches("[0-9a-f]{64}") ||
-                !"phone-app.spd".equals(d.getString("asset")) ||
+                !d.getString("asset").matches("phone-app(?:-[0-9]{1,10})?\\.spd") ||
                 d.getInt("baseVersionCode") != installed()) return false;
             ApplicationInfo info = activity.getApplicationInfo();
             if (info.splitSourceDirs != null && info.splitSourceDirs.length != 0) return false;
@@ -129,7 +132,7 @@ final class DevelopmentUpdates {
             patch = File.createTempFile("development-", ".spd", activity.getCacheDir());
             ui(() -> status.setText("Downloading incremental update…"));
             long started = android.os.SystemClock.elapsedRealtime();
-            HttpURLConnection c = (HttpURLConnection)new URL(DOWNLOAD + m.getString("tag") + "/phone-app.spd").openConnection();
+            HttpURLConnection c = (HttpURLConnection)new URL(DOWNLOAD + m.getString("tag") + "/" + d.getString("asset")).openConnection();
             c.setConnectTimeout(20000); c.setReadTimeout(60000);
             c.setRequestProperty("Accept-Encoding", "identity");
             try {
@@ -166,7 +169,9 @@ final class DevelopmentUpdates {
             file=File.createTempFile("development-",".apk",activity.getCacheDir());
             long expected=m.getLong("size");long total=0;
             long downloadStarted=android.os.SystemClock.elapsedRealtime();
-            if(tryDelta(m,file)) total=expected;
+            boolean incremental=tryDelta(m,file);
+            if(incremental) total=expected;
+            else ui(()->status.setText("No compatible verified patch; downloading full APK…"));
             for(int attempt=0;attempt<4&&total<expected;attempt++){
                 HttpURLConnection c=null;
                 try{
@@ -188,7 +193,7 @@ final class DevelopmentUpdates {
                 finally{if(c!=null)c.disconnect();}
             }
             long elapsed=android.os.SystemClock.elapsedRealtime()-downloadStarted;
-            android.util.Log.i("SophieUpdates","APK download bytes="+expected+" elapsedMs="+elapsed);
+            android.util.Log.i("SophieUpdates","APK delivery incremental="+incremental+" targetBytes="+expected+" elapsedMs="+elapsed);
             ui(()->status.setText("Download complete; verifying integrity and signing…"));
             MessageDigest digest=MessageDigest.getInstance("SHA-256");
             try(InputStream in=new FileInputStream(file)){byte[] buffer=new byte[65536];int n;while((n=in.read(buffer))!=-1)digest.update(buffer,0,n);}
