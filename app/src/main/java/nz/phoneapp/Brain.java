@@ -192,7 +192,7 @@ public class Brain {
                         0}
                     ; String direct=memory.directReply(q);String cloud=null;String key=groqKey;if(direct==null&&!key.isEmpty()){
                         try{
-                            cloud=online(q,key,current);android.util.Log.i("SophieVoiceTrace","groq_response_received");metric("Online brain response in "+(now()-inference)+" ms");}
+                            cloud=online(q,key,current);VoiceTrace.mark("groq_response_received");metric("Online brain response in "+(now()-inference)+" ms");}
                         catch(Exception e){
                             metric("Online brain unavailable; offline fallback");}
                     }
@@ -213,7 +213,7 @@ public class Brain {
                     long finished=now();metric("Turn "+current+": inference "+(finished-inference)+" ms; total to text "+(finished-submitted)+" ms; output chunks="+chunks[0]);if(chunks[0]>1&&finished>first[0])metric("Output chunks/sec: "+String.format(java.util.Locale.ROOT,"%.1f",(chunks[0]-1)*1000.0/(finished-first[0])));memory.add(q,reply);
                     if(cloud!=null){
                         a.runOnUiThread(()->{
-                            if(!closed&&turn==current){answer.setText("Sophie: "+reply);android.util.Log.i("SophieVoiceTrace","groq_text_visible");}
+                            if(!closed&&turn==current){answer.setText("Sophie: "+reply);VoiceTrace.mark("groq_text_visible");}
                         });
                     }
                     queueSpeech(reply,queued,true,current);a.runOnUiThread(()->{
