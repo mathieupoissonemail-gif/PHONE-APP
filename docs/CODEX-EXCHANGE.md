@@ -3,14 +3,14 @@ Shared coordination ledger for the project supervisor (ChatGPT) and implementer 
 
 ## Current assignment
 - Cycle: V32, Batch A — incremental delivery consolidation.
-- Status: BUILD_VERIFIED — M32 staging verified by supervisor against GitHub run and asset metadata; development remains V31.
+- Status: BLOCKED — E32 development-only promotion authorized; exclusive writer control not yet established.
 - Approved baseline: c0c7bce7d0382cd905b8108ea848e1525df6158d (owner-installed V31 build 140901).
 - Target integration branch: draft-v1.0.32 (do not push until separately authorized).
 - Review branch: [codex/m32-staging-review](https://github.com/mathieupoissonemail-gif/PHONE-APP/tree/codex/m32-staging-review).
 - Implementation commit: ad5ca9b45d373489084d90355daae06265cade31.
 - Review head: 16fc2f641f1adab0630de03660a691674efebb2b. Candidate draft stays at eeb93c8541a807292ac58302a610743a405f7521.
 - [Assignment](checkpoints/V32/P32-Codex-Brief.md) · [Implementation report](checkpoints/V32/R32-Batch-A-Codex-Report.md).
-- Next: obtain separate owner authorization for development-only promotion of 141101; establish exclusive writer control and verify exact candidate, predecessor asset ID/hash and staged manifest. No stable promotion, rebuild or redispatch.
+- Next: disable historical p30-patch-repair workflow and confirm no other release writer is active or operating. Supervisor must verify before assigning exact development pointer replacement. No stable promotion, rebuild or redispatch.
 
 ## Operating protocol
 1. Owner approves scope. Supervisor records a bounded assignment, baseline, target, permitted files, acceptance tests and safety restrictions here or links a short brief.
@@ -91,3 +91,6 @@ Public and API development pointer still match approved predecessor digest (asse
 
 ## M32 supervisor acceptance — 14 December NZ
 Independently retrieved run 49150757230: completed success at registered main d381bb5fb9aa9429ce9003f6130e16b646bd6534. All steps including fresh public reconstruction and final inventory succeeded. Release 480698192 has seven assets; original four IDs/hashes and new three IDs/sizes/hashes exactly match approved values. Development release 479974835 asset 874299741 remains V31 digest 3f8d893f7c927ee0345e6749af908ea360d66ad2c756bff96094b5c46811a6f7. Supervisor did not independently download binary bytes, but CI performed reconstruction and Codex independently downloaded assets. M32 accepted. E32 pending separate authorization and exclusive writer controls; no stable publication. Legacy build remains disabled and historical repairs still need retirement after acceptance.
+
+## E32 authorization checkpoint
+Owner directed next step after explicit development-only promotion proposal. Authorized scope is exact 141101 development pointer replacement only after exclusive writer checks. Supervisor verified old build disabled, staging active, historical p30-patch-repair still active (452196904), diagnostic active (452187504), draft still pinned, latest stable build-34. Historical repair has write capability and must be disabled before promotion; preserve its source/history. No pointer change attempted. Supervisor connector lacks release upload/disable actions. Do not assume concurrency alone establishes exclusivity.
