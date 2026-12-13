@@ -636,6 +636,15 @@ public class MainActivity extends Activity {
             b.setOnClickListener(v->{if(action.isEnabled())action.performClick();});
             action.setVisibility(android.view.View.GONE);
         }
+        if(brain.voice instanceof AlbaSophieVoice){
+            AlbaSophieVoice diagnosticVoice=(AlbaSophieVoice)brain.voice;
+            android.widget.Switch control=new android.widget.Switch(this);
+            control.setText("Diagnostic: use Android voice instead of Alba");
+            control.setTextColor(0xFFFFFFFF);
+            control.setChecked(diagnosticVoice.androidControl());
+            control.setOnCheckedChangeListener((button,checked)->diagnosticVoice.setAndroidControl(checked));
+            settingsPanel.addView(control);
+        }
         compact[4].setContentDescription("Clear saved conversations");
         TextView legend=new TextView(this);legend.setText(android.text.Html.fromHtml("<font color=\"#55CC77\">● Installed</font>　<font color=\"#FFCC66\">● Installing</font>　<font color=\"#BBBBBB\">● Not installed</font>　<font color=\"#FF6666\">● Error</font>",0));legend.setTextSize(10);legend.setGravity(android.view.Gravity.CENTER);settingsPanel.addView(legend);legend.setPadding(0,12,0,12);
         albaStatus.post(new Runnable(){
