@@ -93,3 +93,7 @@ P26 planning checkpoint run 49037330685 succeeded at 36bb60b5371e22bb14531623bec
 
 ## P27 voice-path audit
 V16 pre-Alba reference uses AndroidSophieVoice; V17 introduced native Alba. V26 Brain.online -> queueSpeech -> AlbaSophieVoice.enqueue -> AlbaEngine.generate -> AudioTrack. Native fatal signals bypass Java fallback; model validation is structural, not inference validation. MainActivity has no explicit background instruction in inspected lifecycle references. V26 source code 38; CI archive step passed in run 49042218638, publication skipped; independent archive byte readback pending. Plan diagnostic phase markers, Android TTS control, exit evidence and text fallback before evidence-led repair. No source changes or quarantine.
+
+
+### R27 — diagnostic implementation
+Draft source checkpoint 203d29a317a89611379b15809f80fb997431a4c6: Groq response/text markers, Alba initialization/synthesis/playback and cancellation/fallback log markers, activity lifecycle and Android 11+ historical exit reason, reversible Android TTS settings switch (default Alba), Groq text displayed independently of speech progress. Version 1.0.27, base versionCode 39. No offline brain redesign or publication. Native fatal failure remains uncontained; compilation, device A/B test, accessible diagnostic collection, and root cause confirmation pending. R27 source implementation checkpoint; I27 must inspect exact diff and build readiness.
