@@ -109,6 +109,31 @@ jobs:
             cert=$("$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs phone-app.apk | sed -n 's/^Signer #1 certificate SHA-256 digest: //p')
             test -n "$cert"
             jq -n --arg version "$version" --argjson code "$code" --arg commit "$GITHUB_SHA" --arg ref "$GITHUB_REF" --arg tag "$tag" --arg sha256 "$digest" --argjson size "$size" --arg cert "$cert" --arg builtAt "$(date -u +%FT%TZ)" '{schema:1,versionName:$version,versionCode:$code,commit:$commit,ref:$ref,tag:$tag,sha256:$sha256,size:$size,signingCertificateSha256:$cert,builtAt:$builtAt,packageId:"nz.phoneapp",status:"signed",asset:"phone-app.apk"}' > build-manifest.json
+            # Optional delta from the last delivered exact signed APK.
+            if [[ "$GITHUB_REF" == refs/heads/draft-v1.0.* ]] && [ "$GITHUB_REF" = "refs/heads/draft-v$version" ]; then
+              if (
+                set -euo pipefail
+                curl -fsSL --max-time 60 "https://github.com/$GITHUB_REPOSITORY/releases/download/development-channel/build-manifest.json" -o "$RUNNER_TEMP/delta-base.json" || exit 1
+                base_tag=$(jq -er '.tag | select(test("^source-run-[0-9]+-[0-9]+$"))' "$RUNNER_TEMP/delta-base.json") || exit 1
+                base_hash=$(jq -er '.sha256 | select(test("^[0-9a-f]{64}$"))' "$RUNNER_TEMP/delta-base.json") || exit 1
+                base_code=$(jq -er '.versionCode | select(type=="number")' "$RUNNER_TEMP/delta-base.json") || exit 1
+                test "$base_code" -lt "$code" || exit 1
+                test "$(jq -r .signingCertificateSha256 "$RUNNER_TEMP/delta-base.json")" = "$cert" || exit 1
+                curl -fsSL --max-time 300 --max-filesize 209715200 "https://github.com/$GITHUB_REPOSITORY/releases/download/$base_tag/phone-app.apk" -o "$RUNNER_TEMP/delta-base.apk" || exit 1
+                echo "$base_hash  $RUNNER_TEMP/delta-base.apk" | sha256sum -c - || exit 1
+                python3 scripts/create-apk-delta.py "$RUNNER_TEMP/delta-base.apk" phone-app.apk phone-app.spd || exit 1
+                patch_size=$(stat -c%s phone-app.spd) || exit 1
+                test "$patch_size" -lt "$((size * 8 / 10))" || exit 1
+                patch_hash=$(sha256sum phone-app.spd | cut -d ' ' -f1) || exit 1
+                jq --arg base "$base_hash" --argjson baseCode "$base_code" --arg hash "$patch_hash" --argjson bytes "$patch_size" '. + {delta:{format:"SPD1",asset:"phone-app.spd",baseSha256:$base,baseVersionCode:$baseCode,sha256:$hash,size:$bytes}}' build-manifest.json > "$RUNNER_TEMP/delta-manifest.json" || exit 1
+                mv "$RUNNER_TEMP/delta-manifest.json" build-manifest.json
+              ); then
+                assets+=(phone-app.spd)
+              else
+                echo "Optional delta unavailable; retaining full APK delivery"
+                rm -f phone-app.spd
+              fi
+            fi
             assets+=(phone-app.apk phone-app.apk.sha256 build-manifest.json)
           fi
           gh release create "$tag" "${assets[@]}" --verify-tag --prerelease --latest=false --title "Build archive $GITHUB_RUN_ID attempt $GITHUB_RUN_ATTEMPT" --notes "Permanent build checkpoint; not a stable update."
