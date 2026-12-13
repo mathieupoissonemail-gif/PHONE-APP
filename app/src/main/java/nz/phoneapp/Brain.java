@@ -420,25 +420,31 @@ public class Brain {
         return 0;
     }
     void listen(){
-        handsFree=true;
         if(closed)return;
+        handsFree=true;
+        // Cancel the previous turn before microphone setup, even if permission/model is missing.
+        ++turn;
+        cancelOnline();
+        voice.stop();
+        previewHandler.removeCallbacks(resumeListening);
+        busy(false);
         final int recognitionToken=++recognitionEpoch;
         if(listening){
             vosk.stop();
             listening=false;
         }
         if(!vosk.ready()){
+            handsFree=false;
             status.setText("Import English speech ZIP first");
             return;
         }
         if(a.checkSelfPermission(android.Manifest.permission.RECORD_AUDIO)!=android.content.pm.PackageManager.PERMISSION_GRANTED){
+            status.setText("Microphone permission required");
             a.requestPermissions(new String[]{
                 android.Manifest.permission.RECORD_AUDIO}
             ,602);
             return;
         }
-        ++turn;
-        cancelOnline();voice.stop();
         final long listeningStart=now();
         metric("Microphone listening started");
         listening=true;
