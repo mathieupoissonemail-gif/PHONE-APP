@@ -66,7 +66,7 @@ final class AlbaSophieVoice implements SophieVoice {
     public void speakProgress(String s,IntConsumer progress){
         enqueue(s,null,progress);
     }
-    private void enqueue(String s,Runnable started,IntConsumer progress){
+    private synchronized void enqueue(String s,Runnable started,IntConsumer progress){
         if(closed||s==null||s.trim().isEmpty())return;
         if(!useAlba()){
             status=androidControl()?"Android TTS diagnostic mode":failed?status:"Alba not installed; Android offline fallback";VoiceTrace.mark(fallback.available()?"android_tts_selected_ready":"android_tts_unavailable");
@@ -81,7 +81,7 @@ final class AlbaSophieVoice implements SophieVoice {
                 boolean began=false;
                 try{
                     if(closed||epoch.get()!=token)return;
-                    if(failed){if(progress!=null)fallback.speakProgress(s,progress);else fallback.speak(s,false,started);return;}
+                    if(failed){synchronized(this){if(epoch.get()==token&&!closed){if(progress!=null)fallback.speakProgress(s,progress);else fallback.speak(s,false,started);}}return;}
                     if(engine==null){VoiceTrace.mark("alba_init_begin");engine=new AlbaEngine(context);VoiceTrace.mark("alba_init_end");}
                     VoiceTrace.mark("alba_synthesis_begin");com.k2fsa.sherpa.onnx.GeneratedAudio audio=engine.generate(s);VoiceTrace.mark("alba_synthesis_end");
                     if(closed||epoch.get()!=token)return;
@@ -91,9 +91,13 @@ final class AlbaSophieVoice implements SophieVoice {
                     if(buffer<=0)throw new IllegalStateException("Invalid audio buffer");
                     AudioTrack local=new AudioTrack.Builder().setAudioAttributes(new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA).setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build()).setAudioFormat(new AudioFormat.Builder().setSampleRate(rate).setChannelMask(AudioFormat.CHANNEL_OUT_MONO).setEncoding(AudioFormat.ENCODING_PCM_16BIT).build()).setBufferSizeInBytes(buffer).setTransferMode(AudioTrack.MODE_STREAM).build();
                     try{
-                        track=local;if(epoch.get()!=token||closed)return;
-                        if(local.getState()!=AudioTrack.STATE_INITIALIZED)throw new IllegalStateException("AudioTrack initialization failed");
-                        VoiceTrace.mark("audio_play_begin");local.play();VoiceTrace.mark("audio_play_started");status="Alba speaking";began=true;if(started!=null)started.run();
+                        synchronized(this){
+                            if(epoch.get()!=token||closed)return;
+                            track=local;
+                            if(local.getState()!=AudioTrack.STATE_INITIALIZED)throw new IllegalStateException("AudioTrack initialization failed");
+                            VoiceTrace.mark("audio_play_begin");local.play();VoiceTrace.mark("audio_play_started");status="Alba speaking";began=true;
+                        }
+                        if(started!=null&&epoch.get()==token)started.run();
                         short[] pcm=new short[512];int pos=0;int shown=0;
                         while(pos<samples.length&&epoch.get()==token&&!closed){
                             int n=Math.min(pcm.length,samples.length-pos);double sum=0;
@@ -121,11 +125,11 @@ final class AlbaSophieVoice implements SophieVoice {
                         local.release();}
                 }
                 catch(Exception|LinkageError e){
-                    if(epoch.get()==token&&!closed){
-                        VoiceTrace.mark("alba_fallback_"+e.getClass().getSimpleName());failed=true;status="Alba failed: "+e.getClass().getSimpleName()+"; Android offline fallback";android.util.Log.e("SophieAlba","Alba unavailable",e);if(progress!=null)fallback.speakProgress(s,progress);else fallback.speak(s,false,began?null:started);}
+                    synchronized(this){if(epoch.get()==token&&!closed){
+                        VoiceTrace.mark("alba_fallback_"+e.getClass().getSimpleName());failed=true;status="Alba failed: "+e.getClass().getSimpleName()+"; Android offline fallback";android.util.Log.e("SophieAlba","Alba unavailable",e);if(progress!=null)fallback.speakProgress(s,progress);else fallback.speak(s,false,began?null:started);}}
                 }
                 finally{
-                    pending.decrementAndGet();}
+                    synchronized(this){if(epoch.get()==token)pending.decrementAndGet();}}
             }
             );
         }
@@ -141,8 +145,9 @@ final class AlbaSophieVoice implements SophieVoice {
         while(offset>0&&!Character.isWhitespace(text.charAt(offset-1)))offset--;
         return offset;
     }
-    public void stop(){
+    public synchronized void stop(){
         epoch.incrementAndGet();
+        pending.set(0);
         VoiceTrace.mark("voice_stop");
         level=0;
         fallback.stop();
