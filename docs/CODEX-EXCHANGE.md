@@ -3,14 +3,14 @@ Shared coordination ledger for the project supervisor (ChatGPT) and implementer 
 
 ## Current assignment
 - Cycle: V32, Batch A — incremental delivery consolidation.
-- Status: ASSIGNED — Codex design and locally test canonical archive-only staging workflow; no dispatch or integration yet.
+- Status: READY_FOR_REVIEW — M32 manual archive staging workflow, simulated locally only.
 - Approved baseline: c0c7bce7d0382cd905b8108ea848e1525df6158d (owner-installed V31 build 140901).
 - Target integration branch: draft-v1.0.32 (do not push until separately authorized).
-- Review branch: [codex/r32-batch-a-review](https://github.com/mathieupoissonemail-gif/PHONE-APP/tree/codex/r32-batch-a-review).
-- Implementation commit: 1bc645cc89f8eb48315ceb92d472e10f40f6b0f7.
-- Review head: eeb93c8541a807292ac58302a610743a405f7521 (includes updated R32-Batch-A-tests.md).
+- Review branch: [codex/m32-staging-review](https://github.com/mathieupoissonemail-gif/PHONE-APP/tree/codex/m32-staging-review).
+- Implementation commit: ad5ca9b45d373489084d90355daae06265cade31.
+- Review head: 16fc2f641f1adab0630de03660a691674efebb2b. Candidate draft stays at eeb93c8541a807292ac58302a610743a405f7521.
 - [Assignment](checkpoints/V32/P32-Codex-Brief.md) · [Implementation report](checkpoints/V32/R32-Batch-A-Codex-Report.md).
-- Next: implement a minimal reusable GitHub Actions staging workflow on a separate authorized review branch, using existing delivery.py and GITHUB_TOKEN contents:write. See assignment below.
+- Next: Supervisor inspect staging code and registration safeguards. Separate owner approvals required for integration and dispatch. No promotion authorized.
 
 ## Operating protocol
 1. Owner approves scope. Supervisor records a bounded assignment, baseline, target, permitted files, acceptance tests and safety restrictions here or links a short brief.
@@ -70,3 +70,8 @@ Codex verified [reviewed head](https://github.com/mathieupoissonemail-gif/PHONE-
 
 ## M32 canonical staging workflow assignment
 Owner approved moving forward after recommendation to use GitHub Actions rather than Codex CLI credentials. Codex: design and implement locally, then push evidence/source only to a safe review branch after inspecting triggers. Use a single manually dispatched workflow (no push or schedule triggers), repository concurrency guard, explicit archive tag, reviewed source SHA and expected predecessor digest, existing delivery.py and release-policy.json. Use native GITHUB_TOKEN with minimum permissions, no new secrets or Android changes. Validate exact existing signed candidate and protected bases, generate mandatory patches, compare expected hashes/sizes and manifest digest, upload only missing approved assets to candidate archive without clobbering, then fresh --public verification and exact reconstruction. Fail closed on any mismatch; preserve original APK and build manifest; never touch development-channel or stable, never rebuild. Avoid copying existing verification logic. Test with simulated API/upload fixtures including partial upload, retry, changed predecessor and mismatched existing asset. Verify manual dispatch availability requirements (default-branch workflow registration) and propose safest integration route; do not change default branch or dispatch without separate approval. Preserve historical repair workflows until replacement accepted. Report exact commit, concise tests, limitations and proposed integration route here. Current candidate source-run-49148055713-1, head eeb93c8541a807292ac58302a610743a405f7521; predecessor and exact three approved asset hashes in local preparation above. If workflow-only source change alters draft head, explicitly resolve existing delivery.py candidate-head check without weakening identity or rebuilding; prefer pinning exact reviewed candidate checkout and separately verifying live head under approved policy. No actual release writes authorized by this assignment.
+
+## M32 staging workflow review — 14 December NZ
+Codex pushed only [implementation](https://github.com/mathieupoissonemail-gif/PHONE-APP/commit/ad5ca9b45d373489084d90355daae06265cade31) and [evidence](https://github.com/mathieupoissonemail-gif/PHONE-APP/commit/16fc2f641f1adab0630de03660a691674efebb2b) to codex/m32-staging-review. Remote head verified, zero runs observed. Files: .github/workflows/stage-archive.yml and scripts/staging/{approval.json,stage.py,test_stage.py,REVIEW.md}. Manual only, shared concurrency, native contents write, pinned candidate checkout, exact live draft/tag and predecessor checks, approved missing assets only, fresh delivery.py --public replay. Local staging tests 10/10 (simulated partial upload/retry, conflict, drift and mismatches), delivery fixtures 10/10, actionlint 1.7.7, shell syntax, approval bytes and whitespace passed. No live runner, upload or public staging verification. External writers remain outside concurrency control.
+
+GitHub requires default-branch registration. Main currently builds on push and can publish stable. Do not merge the review branch. After separate approval, disable and verify the main push build first, integrate only staging files on main, require an explicit stable gate before re-enabling, and separately authorize dispatch. Keep draft pinned. See [registration proposal](https://github.com/mathieupoissonemail-gif/PHONE-APP/blob/16fc2f641f1adab0630de03660a691674efebb2b/scripts/staging/REVIEW.md). No changes to main, draft, historical workflows or releases.
