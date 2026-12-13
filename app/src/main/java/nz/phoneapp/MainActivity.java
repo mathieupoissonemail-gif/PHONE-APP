@@ -196,6 +196,19 @@ public class MainActivity extends Activity {
     @Override public void onCreate(Bundle savedState) {
         setTheme(android.R.style.Theme_Material_NoActionBar);
         super.onCreate(savedState);
+        android.util.Log.i("SophieVoiceTrace","activity_create");
+        if(android.os.Build.VERSION.SDK_INT>=30){
+            try{
+                android.app.ActivityManager am=getSystemService(android.app.ActivityManager.class);
+                if(am!=null){
+                    java.util.List<android.app.ApplicationExitInfo> exits=am.getHistoricalProcessExitReasons(getPackageName(),0,1);
+                    if(!exits.isEmpty()){
+                        android.app.ApplicationExitInfo e=exits.get(0);
+                        android.util.Log.i("SophieVoiceTrace","previous_exit reason="+e.getReason()+" status="+e.getStatus()+" timestamp="+e.getTimestamp());
+                    }
+                }
+            }catch(RuntimeException ignored){}
+        }
         waveStyle=Math.max(0,Math.min(4,getSharedPreferences("theme_visuals",MODE_PRIVATE).getInt("waveStyle",0)));
         getWindow().setStatusBarColor(android.graphics.Color.BLACK);
         getWindow().setNavigationBarColor(android.graphics.Color.BLACK);
@@ -817,7 +830,11 @@ public class MainActivity extends Activity {
         setContentView(root);
         if(savedState==null)themePresentation.showThemeStartup();
     }
+    @Override protected void onResume(){super.onResume();android.util.Log.i("SophieVoiceTrace","activity_resume");}
+    @Override protected void onPause(){android.util.Log.i("SophieVoiceTrace","activity_pause");super.onPause();}
+    @Override protected void onStop(){android.util.Log.i("SophieVoiceTrace","activity_stop");super.onStop();}
     @Override protected void onDestroy(){
+        android.util.Log.i("SophieVoiceTrace","activity_destroy");
         if(dynamicGallery!=null)dynamicGallery.close();
         themePresentation.close();
         if(brain!=null)brain.close();
