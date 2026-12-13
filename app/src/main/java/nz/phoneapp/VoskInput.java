@@ -171,7 +171,7 @@ final class VoskInput {
                 String t=(segments.toString()+" "+partial[0]).trim();
                 stop();
                 final int pending=session;
-                if(key.isEmpty()||t.isEmpty()){
+                if(key.isEmpty()||t.isEmpty()||Brain.isStopCommand(t)||Brain.isWakeCommand(t)){
                     cb.result(t,t.isEmpty()?"No speech recognized":null);
                     return;
                 }
