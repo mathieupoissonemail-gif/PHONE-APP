@@ -327,3 +327,7 @@ Draft source checkpoint 203d29a317a89611379b15809f80fb997431a4c6: Groq response/
 
 ### Revised R27 / I27 diagnostic correction
 Source 4ad3a1e10990d9af27c6713d66087342efeddc36 adds VoiceTrace.java, bounded persistent phase report and Settings copy dialog, Android fallback availability marker. Readback and diff inspected: only VoiceTrace, MainActivity, Brain and AlbaSophieVoice changed since prior R27. Synchronous preference writes intentionally retain pre-native-call evidence; UI latency and persistence need device testing. No conversation text or keys in report. Earlier R27 tag correctly points to documentation commit 836dd70f9b64744a0463e95a93b01b1a5ed56812; preserve it. Revised documentation archive and build readiness pending. Native root cause remains unknown. No publication.
+
+
+### PRIME build ownership
+Once owner authorizes M, assistant must initiate and verify CI using the existing draft push trigger or available dispatch, without asking owner to press Run workflow unless a genuine access/CI blocker remains. If needed commit a documentation-only build request on the inspected draft; preserve source and main-only publication guard. Record exact build commit and run; owner performs device testing and explicitly authorizes E.
