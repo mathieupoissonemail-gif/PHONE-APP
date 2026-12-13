@@ -94,7 +94,7 @@ final class AlbaSophieVoice implements SophieVoice {
                         track=local;if(epoch.get()!=token||closed)return;
                         if(local.getState()!=AudioTrack.STATE_INITIALIZED)throw new IllegalStateException("AudioTrack initialization failed");
                         VoiceTrace.mark("audio_play_begin");local.play();VoiceTrace.mark("audio_play_started");status="Alba speaking";began=true;if(started!=null)started.run();
-                        short[] pcm=new short[512];int pos=0;
+                        short[] pcm=new short[512];int pos=0;int shown=0;
                         while(pos<samples.length&&epoch.get()==token&&!closed){
                             int n=Math.min(pcm.length,samples.length-pos);double sum=0;
                             for(int i=0;i<n;i++){
@@ -105,11 +105,11 @@ final class AlbaSophieVoice implements SophieVoice {
                             int written=local.write(pcm,0,n,AudioTrack.WRITE_BLOCKING);
                             if(written<=0)throw new IllegalStateException("Audio write failed");
                             pos+=written;level=(float)Math.min(1,Math.sqrt(sum/n)*4);
-                            if(progress!=null)progress.accept((int)Math.min(s.length(),(long)local.getPlaybackHeadPosition()*s.length()/samples.length));
+                            if(progress!=null&&epoch.get()==token&&!closed){int next=captionOffset(s,local.getPlaybackHeadPosition(),samples.length);if(next>shown){shown=next;progress.accept(shown);}}
                         }
                         long deadline=android.os.SystemClock.elapsedRealtime()+Math.max(5000L,1000L*pos/rate+3000L);
                         while(epoch.get()==token&&!closed&&local.getPlaybackHeadPosition()<pos){
-                            if(android.os.SystemClock.elapsedRealtime()>deadline)throw new IllegalStateException("Audio playback stalled");Thread.sleep(20);}
+                            if(android.os.SystemClock.elapsedRealtime()>deadline)throw new IllegalStateException("Audio playback stalled");if(progress!=null&&epoch.get()==token&&!closed){int next=captionOffset(s,local.getPlaybackHeadPosition(),samples.length);if(next>shown){shown=next;progress.accept(shown);}}Thread.sleep(20);}
                         if(epoch.get()==token&&!closed)status="Alba playback completed";
                         if(progress!=null&&epoch.get()==token&&!closed)progress.accept(s.length());
                     }
@@ -132,6 +132,14 @@ final class AlbaSophieVoice implements SophieVoice {
         catch(RejectedExecutionException e){
             pending.decrementAndGet();
         }
+    }
+    // Alba provides PCM but no word timestamps; reveal complete words using played frames.
+    static int captionOffset(String text,int frames,int total){
+        if(total<=0||frames<=0)return 0;
+        if(frames>=total)return text.length();
+        int offset=(int)((long)frames*text.length()/total);
+        while(offset>0&&!Character.isWhitespace(text.charAt(offset-1)))offset--;
+        return offset;
     }
     public void stop(){
         epoch.incrementAndGet();
