@@ -104,3 +104,11 @@ Source 4ad3a1e10990d9af27c6713d66087342efeddc36 adds VoiceTrace.java, bounded pe
 
 
 M27 authorized: trigger signed diagnostic build via draft push. No application changes or stable publication.
+
+## R29 changes
+- scripts/create-apk-delta.py: SPD1 generator; scripts/ApkDeltaTest.java: reconstruction and rejection tests.
+- ApkDelta.java: bounded verified reconstruction; DevelopmentUpdates.java: exact-base patch selection and full fallback.
+- MainActivity.java: chat layout, avatar animation and sampled decoding, diagnostic polling.
+- ArtworkController.java and ThemeStore.java: pinned Standard archive, sampled decode, manifest caching and optional blink aliases.
+- app/build.gradle.kts: upstream Sherpa/eSpeak digest pins; build workflow: delta generation and public verification.
+- Synthetic tests passed in run 49062107755; latest compile and device tests pending.
