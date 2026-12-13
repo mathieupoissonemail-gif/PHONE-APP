@@ -3,14 +3,14 @@ Shared coordination ledger for the project supervisor (ChatGPT) and implementer 
 
 ## Current assignment
 - Cycle: V32, Batch A — incremental delivery consolidation.
-- Status: BLOCKED — E32 development-only promotion authorized; exclusive writer control not yet established.
+- Status: ASSIGNED — E32 guarded promotion workflow preparation; no pointer write until exclusive writer control is confirmed.
 - Approved baseline: c0c7bce7d0382cd905b8108ea848e1525df6158d (owner-installed V31 build 140901).
 - Target integration branch: draft-v1.0.32 (do not push until separately authorized).
 - Review branch: [codex/m32-staging-review](https://github.com/mathieupoissonemail-gif/PHONE-APP/tree/codex/m32-staging-review).
 - Implementation commit: ad5ca9b45d373489084d90355daae06265cade31.
 - Review head: 16fc2f641f1adab0630de03660a691674efebb2b. Candidate draft stays at eeb93c8541a807292ac58302a610743a405f7521.
 - [Assignment](checkpoints/V32/P32-Codex-Brief.md) · [Implementation report](checkpoints/V32/R32-Batch-A-Codex-Report.md).
-- Next: disable historical p30-patch-repair workflow and confirm no other release writer is active or operating. Supervisor must verify before assigning exact development pointer replacement. No stable promotion, rebuild or redispatch.
+- Next: prepare minimal manual development-only promotion workflow for independent review, reusing staged approval and public validation. No release writes or dispatch yet.
 
 ## Operating protocol
 1. Owner approves scope. Supervisor records a bounded assignment, baseline, target, permitted files, acceptance tests and safety restrictions here or links a short brief.
@@ -94,3 +94,6 @@ Independently retrieved run 49150757230: completed success at registered main d3
 
 ## E32 authorization checkpoint
 Owner directed next step after explicit development-only promotion proposal. Authorized scope is exact 141101 development pointer replacement only after exclusive writer checks. Supervisor verified old build disabled, staging active, historical p30-patch-repair still active (452196904), diagnostic active (452187504), draft still pinned, latest stable build-34. Historical repair has write capability and must be disabled before promotion; preserve its source/history. No pointer change attempted. Supervisor connector lacks release upload/disable actions. Do not assume concurrency alone establishes exclusivity.
+
+## E32 next task
+Owner requested next task after disabling historical repair. Supervisor verified repair and old build disabled and no queued/in-progress runs. External writer exclusivity is not independently established; do not assume owner silence proves it. Prepare a minimal manually dispatched development-only promotion operation on a safe review branch; reuse existing staging approval, pinned candidate and public replay; bind exact predecessor release 479974835 asset 874299741 and digest, exact candidate 480698192 delivery manifest asset 875967410 and digest, preserve predecessor bytes, check monotonic version and identity immediately before replacement, verify public and API readback, stop on uncertainty and never blindly retry. Native GITHUB_TOKEN only; no Android code or rebuild, no stable writes. Document non-atomic replacement and recovery limitations. Supervisor will review before registering or dispatching. No actual pointer mutation authorized by this assignment alone. Owner must confirm no concurrent external release writers before execution.
