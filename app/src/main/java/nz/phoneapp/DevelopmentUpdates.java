@@ -74,9 +74,9 @@ final class DevelopmentUpdates {
         }finally{c.disconnect();}
     }
     static int compareVersion(String a,String b){
-        if(a==null||b==null||!a.matches("[0-9]{1,6}\\.[0-9]{1,6}\\.[0-9]{1,6}")||!b.matches("[0-9]{1,6}\\.[0-9]{1,6}\\.[0-9]{1,6}"))return -1;
+        if(a==null||b==null||!a.matches("[0-9]{1,6}\\.[0-9]{1,6}\\.[0-9]{1,6}(\\.[0-9]{1,6})?")||!b.matches("[0-9]{1,6}\\.[0-9]{1,6}\\.[0-9]{1,6}(\\.[0-9]{1,6})?"))return -1;
         String[] x=a.split("\\."),y=b.split("\\.");
-        for(int i=0;i<3;i++){int cmp=Integer.compare(Integer.parseInt(x[i]),Integer.parseInt(y[i]));if(cmp!=0)return cmp;}return 0;
+        for(int i=0;i<Math.max(x.length,y.length);i++){int cmp=Integer.compare(i<x.length?Integer.parseInt(x[i]):0,i<y.length?Integer.parseInt(y[i]):0);if(cmp!=0)return cmp;}return 0;
     }
     private String installedVersion()throws Exception{return activity.getPackageManager().getPackageInfo(activity.getPackageName(),0).versionName;}
     private String installedLabel(){try{return "Installed "+installedVersion()+" (build "+installed()+")";}catch(Exception e){return "Installed build unavailable";}}
@@ -97,7 +97,7 @@ final class DevelopmentUpdates {
             JSONObject m=new JSONObject(new String(read(DOWNLOAD+"development-channel/build-manifest.json",16384),"UTF-8"));
             int code=m.optInt("versionCode",-1);long size=m.optLong("size",-1);
             String tag=m.optString("tag");
-            if(m.optInt("schema")!=1||!"signed".equals(m.optString("status"))||!tag.matches("source-run-[0-9]+-[0-9]+")||!m.optString("commit").matches("[0-9a-f]{40}")||!m.optString("versionName").matches("[0-9]+\\.[0-9]+\\.[0-9]+")||!m.optString("ref").equals("refs/heads/draft-v"+m.optString("versionName"))||!activity.getPackageName().equals(m.optString("packageId"))||!"phone-app.apk".equals(m.optString("asset"))||!certificate().equalsIgnoreCase(m.optString("signingCertificateSha256"))||!m.optString("sha256").matches("[0-9a-f]{64}")||size<=0||size>LIMIT)throw new IOException("Invalid development manifest");
+            if(m.optInt("schema")!=1||!"signed".equals(m.optString("status"))||!tag.matches("source-run-[0-9]+-[0-9]+")||!m.optString("commit").matches("[0-9a-f]{40}")||!m.optString("versionName").matches("[0-9]{1,6}\\.[0-9]{1,6}\\.[0-9]{1,6}(\\.[0-9]{1,6})?")||!m.optString("ref").equals("refs/heads/draft-v"+m.optString("versionName"))||!activity.getPackageName().equals(m.optString("packageId"))||!"phone-app.apk".equals(m.optString("asset"))||!certificate().equalsIgnoreCase(m.optString("signingCertificateSha256"))||!m.optString("sha256").matches("[0-9a-f]{64}")||size<=0||size>LIMIT)throw new IOException("Invalid development manifest");
             if(code>installed()&&compareVersion(m.optString("versionName"),installedVersion())>=0){
                 String[] parts=tag.split("-");
                 JSONObject run=new JSONObject(new String(read(API+"actions/runs/"+parts[2]+"/attempts/"+parts[3],65536),"UTF-8"));
