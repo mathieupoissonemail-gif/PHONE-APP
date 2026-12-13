@@ -265,3 +265,5 @@ Maintain two independent living checklists: App (owner-observed device/UI behavi
 - R28.07: conservative code cleanup only; no intentional UI, memory, model or theme removal. Verify avatar expression, theme installation and conversation behavior.
 
 - APP-003..006 / R28.08: full uncropped gallery preview and media volume key routing implemented; button/avatar/diagnostics source reviewed, actual appearance, animation and export require owner testing. Not closed.
+
+- R28.09: no intended deletion of installed voices, memory, brains, settings or themes. Owner must verify in-place update retains all existing data without redownload. Cloud memory backup remains outstanding.
