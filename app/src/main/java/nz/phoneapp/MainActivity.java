@@ -853,6 +853,14 @@ public class MainActivity extends Activity {
                 if(isFinishing()||isDestroyed())return;
                 long now=android.os.SystemClock.uptimeMillis();int mode=brain.waveformState();
                 boolean visible=portrait.isShown()&&hasWindowFocus();
+                // Small vertical breathing motion; never change measured avatar size or saved position.
+                boolean breathe=visible&&mode==0&&!avatarTyping[0];
+                if(android.os.Build.VERSION.SDK_INT>=26&&!android.animation.ValueAnimator.areAnimatorsEnabled())breathe=false;
+                float target=breathe?(float)(1.0+0.008*(1.0-Math.cos(2.0*Math.PI*(now%4400L)/4400.0))):1f;
+                if(blinkPhase==0){
+                    if(breathe)portrait.animate().scaleY(target).setDuration(350).setInterpolator(new android.view.animation.LinearInterpolator()).start();
+                    else {portrait.animate().cancel();portrait.setScaleY(1f);}
+                }
                 if(nextBlink==0)nextBlink=now+3500;
                 android.graphics.drawable.Drawable calm=faces.get("calm"),half=faces.get("half-blink"),full=faces.get("blink");
                 if(blinkPhase!=0){
