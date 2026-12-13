@@ -38,7 +38,7 @@ final class AlbaModelStore {
             String base="https://huggingface.co/csukuangfj/vits-piper-en_GB-alba-medium/resolve/main/";
             fetch(base+MODEL,new File(stage,MODEL),150L*1024*1024,progress);
             fetch(base+CONFIG,new File(stage,CONFIG),1024*1024,progress);
-            fetch(base+"tokens.txt",new File(stage,"tokens.txt"),1024*1024);
+            fetch(base+"tokens.txt",new File(stage,"tokens.txt"),1024*1024,progress);
             progress.accept("Validating voice files");
             validate(new File(stage,MODEL),new File(stage,CONFIG));
             if(new File(stage,"tokens.txt").length()==0)throw new IOException("Empty tokens");
