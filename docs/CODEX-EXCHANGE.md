@@ -3,14 +3,14 @@ Shared coordination ledger for the project supervisor (ChatGPT) and implementer 
 
 ## Current assignment
 - Cycle: V32, Batch A — incremental delivery consolidation.
-- Status: READY_FOR_REVIEW — I32 corrections, awaiting supervisor reinspection.
+- Status: REVIEW_ACCEPTED — source-level Batch A corrections accepted for owner consideration of integration/build; runtime gates remain open.
 - Approved baseline: c0c7bce7d0382cd905b8108ea848e1525df6158d (owner-installed V31 build 140901).
 - Target integration branch: draft-v1.0.32 (do not push until separately authorized).
 - Review branch: [codex/r32-batch-a-review](https://github.com/mathieupoissonemail-gif/PHONE-APP/tree/codex/r32-batch-a-review).
 - Implementation commit: 1bc645cc89f8eb48315ceb92d472e10f40f6b0f7.
 - Review head: eeb93c8541a807292ac58302a610743a405f7521 (includes updated R32-Batch-A-tests.md).
 - [Assignment](checkpoints/V32/P32-Codex-Brief.md) · [Implementation report](checkpoints/V32/R32-Batch-A-Codex-Report.md).
-- Next: supervisor reinspects I32 corrections and manual promotion proposal. No integration, build or promotion authorized.
+- Next: owner approval for integrating exact reviewed head eeb93c8541a807292ac58302a610743a405f7521 into draft-v1.0.32 and triggering archive-only build; no promotion authorized.
 
 ## Operating protocol
 1. Owner approves scope. Supervisor records a bounded assignment, baseline, target, permitted files, acceptance tests and safety restrictions here or links a short brief.
@@ -37,3 +37,6 @@ Before integration, resolve or explicitly justify:
 - I32-A3: test evidence mocks APK retrieval/signing/identity, and tests helper choices rather than Android UI integration. Add focused tests for production control flow where feasible; distinguish mock, source and runtime evidence. Do not fabricate Android or signed candidate results.
 - CX-024/A43 and CX-005/A46 remain deferred. Preserve all existing functionality and archives; do not expand into memory/speech work.
 Codex: commit only bounded review changes to codex/r32-batch-a-review after confirming safe triggers, update this exchange with exact commit/test results. No push to draft-v1.0.32, no build dispatch, no release/channel edits. Supervisor must reinspect before integration. The current owner request authorizes coordination and review preparation, not production promotion.
+
+## I32 supervisor reinspection — 14 December NZ
+Reviewed correction diff file list and source for reusable release policy, workflow branch/floor check, delivery eligibility and manual promotion proposal at eeb93c8541a807292ac58302a610743a405f7521. A1 source correction accepted: installed/recovery pins in release-policy.json, expected branch from Gradle, floor from policy. A2 manual gate accepted as design only, no writer; exclusive access must be established separately before actual pointer replacement, otherwise stop. A3 reported ten tests (twice) include simulated SDK and source-level consent wiring; no independent execution or Android runtime verification. Source-level acceptance is limited to reviewed scope; no findings closed. Remote draft remains baseline c0c7bce7d0382cd905b8108ea848e1525df6158d; stable build-34, zero push runs on review head. Await owner authorization for exact reviewed integration and archive-only build (push triggers CI); verify all runtime/production gates before promotion. No Codex task until new assignment. CX-024/A43 and CX-005/A46 deferred.
