@@ -749,8 +749,8 @@ public class MainActivity extends Activity {
         for(String mood:new String[]{
             "calm","happy","playful","thoughtful","listening","mechanic","concerned","surprised","serious","confident","tired","caring","blink-half","blink-closed"}
         ){
-            try(java.io.InputStream in=artworkController.openArtwork("sophie-face-"+mood+".jpg")){
-                faces.put(mood,android.graphics.drawable.Drawable.createFromStream(in,null));
+            try{
+                faces.put(mood,artworkController.loadArtwork("sophie-face-"+mood+".jpg",Math.max(192,avatarSize)));
             }
             catch(java.io.IOException ignored){
             }
@@ -849,8 +849,8 @@ public class MainActivity extends Activity {
             for(String mood:new String[]{
                 "calm","happy","playful","thoughtful","listening","mechanic","concerned","surprised","serious","confident","tired","caring","blink-half","blink-closed"}
             ){
-                try(java.io.InputStream in=artworkController.openArtwork("sophie-face-"+mood+".jpg")){
-                    faces.put(mood,android.graphics.drawable.Drawable.createFromStream(in,null));
+                try{
+                    faces.put(mood,artworkController.loadArtwork("sophie-face-"+mood+".jpg",Math.max(192,avatarSize)));
                 }
                 catch(Exception ignored){
                 }
