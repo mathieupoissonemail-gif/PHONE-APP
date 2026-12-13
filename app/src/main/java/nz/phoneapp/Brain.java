@@ -300,20 +300,21 @@ public class Brain {
     void queueSpeech(String live,int[] queued,boolean done,int current){
         while(queued[0]<live.length()){
             int start=queued[0],end=-1;
-            for(int i=start;i<live.length();i++){
+            int threshold=start==0?28:90;
+            int limit=Math.min(live.length(),start+threshold+1);
+            for(int i=start;i<limit;i++){
                 char c=live.charAt(i);
-                if(c=='\n'||((c=='.'||c=='!'||c=='?')&&i+1<live.length()&&Character.isWhitespace(live.charAt(i+1)))){
+                boolean boundary=i+1<live.length()&&Character.isWhitespace(live.charAt(i+1));
+                if(c=='\n'||(boundary&&(".!?".indexOf(c)>=0|| (i-start>=16&&",;:".indexOf(c)>=0)))){
                     end=i+1;
                     break;
                 }
             }
-            if(end<0 && done)end=live.length();
-            if(end<0&&live.length()>start&&".!?".indexOf(live.charAt(live.length()-1))>=0)end=live.length();
-            int threshold=start==0?28:90;
-            if(end<0 && live.length()-start>threshold){
+            if(end<0&&live.length()-start>threshold){
                 int space=live.lastIndexOf(' ',start+threshold);
                 if(space>start)end=space+1;
             }
+            if(end<0&&done)end=live.length();
             if(end<0)return;
             String sentence=live.substring(start,end), visible=live.substring(0,end);
             queued[0]=end;
