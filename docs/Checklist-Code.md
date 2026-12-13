@@ -459,3 +459,7 @@ Owner explicitly approved all ten P30 scope items: first-audio latency, playback
 
 ### R30 avatar implementation — 13 December 2026
 Natural idle blink source commit 09c5e3cc34e2089371d4ebf0e601d91fe3f486c1: calm/half/full/half/calm, randomized intervals, compatible manifest aliases and two-frame fallback. Actual Standard ZIP internal names and three-frame device playback not independently verified. Breathing source commit 88532ef93cc7e4a25cd5f088ccc378243da58b07: foreground idle vertical scale up to 1.016 over 4.4 seconds, suppressed during typing and active states, respects animator setting on API26+. Measured layout and persisted avatar position/size unchanged. Compilation, theme switching, motion smoothness, lifecycle and battery tests pending; no acceptance or stable promotion. Next: avatar state transition responsiveness. Retain all existing checklist IDs.
+
+
+### R30 avatar state transitions
+Source commit 233fda4d68ec79abeb81f6d3a8f88a52973c4372 removes six-second minimum expression hold and 1.8-second state debounce; foreground checks every 150 ms, background checks every 1000 ms, state changes crossfade over 180 ms. Existing themes, floating avatar settings and blink/breathing code retained. Compilation, rapid state transitions, focus recovery, CPU and phone acceptance pending. Next R30 task: speech interruption and cancellation. No stable promotion.
