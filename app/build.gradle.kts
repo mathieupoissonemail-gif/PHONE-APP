@@ -78,15 +78,15 @@ val fetchEspeakData = tasks.register("fetchEspeakData") {
 android.sourceSets.getByName("main").assets.srcDir(espeakAssets)
 tasks.named("preBuild") { dependsOn(fetchEspeakData) }
 
- // Package the approved R22 branding for Classic, independently of theme downloads at runtime.
+ // Package branding from the sole supported Standard Theme.
 val brandingAssets = layout.buildDirectory.dir("generated/r22-branding")
 val fetchR22Branding = tasks.register("fetchR22Branding") {
- val expected = "8305317337f5728df1523b63b5306cd355d1311dfa180ca9bc4d1bcf6e18681e"
+ val expected = "6bd9423018a4d6f8274d34f68e478993772118028bc70e0c9ef2eede4e1499d6"
  inputs.property("archiveSha256", expected)
  outputs.dir(brandingAssets)
  doLast {
-  val archive = File(temporaryDir, "neon-r22.zip")
-  val connection = URI("https://raw.githubusercontent.com/mathieupoissonemail-gif/PHONE-APP/cbb47a928ac3a0a1dd3e44cc8511e4deb06860b9/themes/Neon-Theme.zip").toURL().openConnection()
+  val archive = File(temporaryDir, "standard-r30.zip")
+  val connection = URI("https://raw.githubusercontent.com/mathieupoissonemail-gif/PHONE-APP/17d3cdfeec1926d92dc373a4089a910f020776c4/themes/Standard-Theme.zip").toURL().openConnection()
   connection.connectTimeout = 30000
   connection.readTimeout = 120000
   connection.getInputStream().use { input -> archive.outputStream().use { input.copyTo(it) } }
@@ -95,7 +95,7 @@ val fetchR22Branding = tasks.register("fetchR22Branding") {
   val target = File(brandingAssets.get().asFile, "sophie-title-r22.jpg")
   target.parentFile.mkdirs()
   ZipFile(archive).use { zip ->
-   val entry = requireNotNull(zip.getEntry("branding/title-picture.jpg")) { "Missing approved title artwork" }
+   val entry = requireNotNull(zip.getEntry("Standard-Theme/branding/title-picture.jpg")) { "Missing approved title artwork" }
    zip.getInputStream(entry).use { input -> target.outputStream().use { input.copyTo(it) } }
 
   }
