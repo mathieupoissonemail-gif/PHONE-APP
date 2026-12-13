@@ -364,3 +364,6 @@ See [P28 complete planning matrix](P28-Plan.md) for all 7 APP and all 54 Code au
 
 ### Permanent separate checklist retention rule (owner confirmed P28)
 Maintain two independent living checklists: App (owner-observed device/UI behavior) and Code (source inspection, technical findings). For every version preserve separate version-specific snapshots of both, including open, completed, deferred items and evidence; retain immutable checkpoint references and never overwrite prior version snapshots. Cross-reference IDs without combining the checklists. At version close archive both separately and verify readback; historical gaps must be recorded rather than reconstructed as verified. P28 scope matrix is supplemental only, not a replacement.
+
+
+- R28.01: Alba AudioTrack usage changed from VOICE_COMMUNICATION to MEDIA, retaining SPEECH content type. Source readback verified; compile and device routing pending. R28.02 gain/control pending.
