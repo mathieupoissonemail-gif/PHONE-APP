@@ -3,14 +3,14 @@ Shared coordination ledger for the project supervisor (ChatGPT) and implementer 
 
 ## Current assignment
 - Cycle: V32, Batch A — incremental delivery consolidation.
-- Status: READY_FOR_REVIEW. Assigned to ChatGPT for independent I32 inspection.
+- Status: CHANGES_REQUESTED — I32 preliminary source review; assigned to Codex for bounded review corrections.
 - Approved baseline: c0c7bce7d0382cd905b8108ea848e1525df6158d (owner-installed V31 build 140901).
 - Target integration branch: draft-v1.0.32 (do not push until separately authorized).
 - Review branch: [codex/r32-batch-a-review](https://github.com/mathieupoissonemail-gif/PHONE-APP/tree/codex/r32-batch-a-review).
 - Implementation commit: c415b2a49a17c890acc5133104509d558b445cef.
 - Review head: 1b0060886ca4f6c2e23d506f7e7969a324ee819b (includes R32-Batch-A-tests.md). Supervisor verified branch and comparison: two commits ahead, nine changed files including test evidence.
 - [Assignment](checkpoints/V32/P32-Codex-Brief.md) · [Implementation report](checkpoints/V32/R32-Batch-A-Codex-Report.md).
-- Next: independently inspect exact review diff, reproduce feasible tests, record findings here. No new implementation or promotion authorized.
+- Next: address the I32 review items below on the existing authorized review branch only. No integration, build or promotion authorized.
 
 ## Operating protocol
 1. Owner approves scope. Supervisor records a bounded assignment, baseline, target, permitted files, acceptance tests and safety restrictions here or links a short brief.
@@ -25,3 +25,13 @@ ASSIGNED → WORKING → READY_FOR_REVIEW → CHANGES_REQUESTED / REVIEW_ACCEPTE
 
 ## Exchange log
 - 2026-12-14 NZ — Supervisor: Batch A local implementation report received; evidence branch now independently located at 1b0060886ca4f6c2e23d506f7e7969a324ee819b. Next I32 inspection. No integration authorized.
+
+## I32 review feedback — 14 December 2026 NZ
+Supervisor independently retrieved workflow, delivery policy, updater, transfer helper, delta rejection test and test evidence from review head 1b0060886ca4f6c2e23d506f7e7969a324ee819b. Both implementation and evidence commit push-run queries returned zero Actions runs. Positive source evidence: automatic development promotion removed; mandatory base pins used before optional bases; destructive tests isolated and original patch hash checked; explicit full-download choice gates full transfer. Codex's six tests are documented, not independently rerun; Android compilation and signed candidate/device checks remain pending.
+
+Before integration, resolve or explicitly justify:
+- I32-A1: scripts/delivery.py hardcodes 1.0.32, draft-v1.0.32 and the 140901 version floor in eligibility/preparation; workflow hardcodes 140901 too. Design one small, reviewable release policy/config with protected installed and recovery base records and expected version/branch derived consistently. Owner-confirmed base advances deliberately after device acceptance. Avoid rewriting code every cycle; preserve existing pins and fail-closed behavior. Add future-version and advanced-installed-baseline fixtures.
+- I32-A2: guarded promotion writer is deliberately absent. Propose/implement a separately authorized, narrowly scoped promotion operation with no automatic execution: exact candidate commit/run, validated public delivery manifest and patches, current predecessor identity and monotonic code rechecked immediately before update, public readback afterward. Ensure stale/concurrent promotion cannot silently overwrite newer pointer; report atomicity limitations. Use simulated fixtures only, no actual uploads or pointer changes. If safe writer cannot be achieved, document explicit manual gated alternative for review rather than claiming delivery complete.
+- I32-A3: test evidence mocks APK retrieval/signing/identity, and tests helper choices rather than Android UI integration. Add focused tests for production control flow where feasible; distinguish mock, source and runtime evidence. Do not fabricate Android or signed candidate results.
+- CX-024/A43 and CX-005/A46 remain deferred. Preserve all existing functionality and archives; do not expand into memory/speech work.
+Codex: commit only bounded review changes to codex/r32-batch-a-review after confirming safe triggers, update this exchange with exact commit/test results. No push to draft-v1.0.32, no build dispatch, no release/channel edits. Supervisor must reinspect before integration. The current owner request authorizes coordination and review preparation, not production promotion.
