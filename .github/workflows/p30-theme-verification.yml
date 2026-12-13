@@ -1,0 +1,35 @@
+name: P30.1 theme verification
+on:
+  push:
+    branches: [project-docs]
+    paths: ['.github/workflows/p30-theme-verification.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: artwork-library
+          persist-credentials: false
+      - name: Verify theme manifest
+        run: |
+          python - <<'PY'
+          import zipfile, json, pathlib, hashlib
+          p=pathlib.Path('themes/Standard-Theme.zip')
+          data=p.read_bytes()
+          print('bytes:',len(data))
+          assert hashlib.sha1(f'blob {len(data)}\0'.encode()+data).hexdigest()=='f87971d0563f6a5dd79090424d4c8becd33afca6'
+          with zipfile.ZipFile(p) as z:
+              assert z.testzip() is None
+              names=z.namelist()
+              m=[n for n in names if n.endswith('/manifest.json')]
+              assert len(m)==1
+              manifest=json.loads(z.read(m[0]))
+              print('manifest:',json.dumps(manifest,ensure_ascii=True)[:3000])
+              for suffix in ('avatar-blink-half.jpg','avatar-blink-closed.jpg'):
+                  matches=[n for n in names if n.endswith('/'+suffix)]
+                  assert len(matches)==1
+                  print('verified:',matches[0])
+          PY
