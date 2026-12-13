@@ -20,7 +20,7 @@ final class AlbaSophieVoice implements SophieVoice {
             if(closed)return;if(engine!=null){
                 engine.close();engine=null;}
             failed=false;try{
-                engine=new AlbaEngine(context);status="Alba initialized; awaiting speech";}
+                android.util.Log.i("SophieVoiceTrace","alba_init_begin");engine=new AlbaEngine(context);android.util.Log.i("SophieVoiceTrace","alba_init_end");status="Alba initialized; awaiting speech";}
             catch(Exception|LinkageError e){
                 failed=true;status="Alba initialization failed: "+e.getClass().getSimpleName()+"; Android fallback";android.util.Log.e("SophieAlba",status,e);}
         }
@@ -70,8 +70,8 @@ final class AlbaSophieVoice implements SophieVoice {
                 boolean began=false;
                 try{
                     if(closed||epoch.get()!=token)return;
-                    if(engine==null)engine=new AlbaEngine(context);
-                    com.k2fsa.sherpa.onnx.GeneratedAudio audio=engine.generate(s);
+                    if(engine==null){android.util.Log.i("SophieVoiceTrace","alba_init_begin");engine=new AlbaEngine(context);android.util.Log.i("SophieVoiceTrace","alba_init_end");}
+                    android.util.Log.i("SophieVoiceTrace","alba_synthesis_begin");com.k2fsa.sherpa.onnx.GeneratedAudio audio=engine.generate(s);android.util.Log.i("SophieVoiceTrace","alba_synthesis_end");
                     if(closed||epoch.get()!=token)return;
                     float[] samples=audio.getSamples();int rate=audio.getSampleRate();
                     if(samples==null||samples.length==0||rate<=0)throw new IllegalStateException("Empty Alba audio");
@@ -81,7 +81,7 @@ final class AlbaSophieVoice implements SophieVoice {
                     try{
                         track=local;if(epoch.get()!=token||closed)return;
                         if(local.getState()!=AudioTrack.STATE_INITIALIZED)throw new IllegalStateException("AudioTrack initialization failed");
-                        local.play();status="Alba speaking";began=true;if(started!=null)started.run();
+                        android.util.Log.i("SophieVoiceTrace","audio_play_begin");local.play();android.util.Log.i("SophieVoiceTrace","audio_play_started");status="Alba speaking";began=true;if(started!=null)started.run();
                         short[] pcm=new short[512];int pos=0;
                         while(pos<samples.length&&epoch.get()==token&&!closed){
                             int n=Math.min(pcm.length,samples.length-pos);double sum=0;
