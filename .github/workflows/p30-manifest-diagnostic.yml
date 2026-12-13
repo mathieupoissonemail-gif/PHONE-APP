@@ -16,8 +16,8 @@ jobs:
         run: |
           set -eu
           for tag in development-channel source-run-49080580160-1; do
-            echo "MANIFEST $tag"
+            echo "PATCH DIAGNOSTIC $tag"
             curl -fsSL "https://github.com/$GITHUB_REPOSITORY/releases/download/$tag/build-manifest.json" -o /tmp/manifest.json
-            jq -c '{schema,versionName,versionCode,ref,tag,packageId,status,size,deltaCount:((.deltas // [])|length),deltaBases:[.delta.baseVersionCode,.deltas[]?.baseVersionCode]}' /tmp/manifest.json
+            jq -c '{schema,versionName,versionCode,ref,tag,packageId,status,size,deltaCount:((.deltas // [])|length),deltaBases:([.delta,.deltas[]?]|map(select(. != null)|{baseVersionCode,asset,size,baseSha256}))}' /tmp/manifest.json
           done
           grep -R -n -i -E 'invalid development manifest|development-channel' app/src/main/java | cut -c1-300 | head -30
