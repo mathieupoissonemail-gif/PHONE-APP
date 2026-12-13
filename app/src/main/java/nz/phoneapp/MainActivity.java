@@ -196,7 +196,7 @@ public class MainActivity extends Activity {
     @Override public void onCreate(Bundle savedState) {
         setTheme(android.R.style.Theme_Material_NoActionBar);
         super.onCreate(savedState);
-        android.util.Log.i("SophieVoiceTrace","activity_create");
+        VoiceTrace.init(this);VoiceTrace.mark("activity_create");
         if(android.os.Build.VERSION.SDK_INT>=30){
             try{
                 android.app.ActivityManager am=getSystemService(android.app.ActivityManager.class);
@@ -204,7 +204,7 @@ public class MainActivity extends Activity {
                     java.util.List<android.app.ApplicationExitInfo> exits=am.getHistoricalProcessExitReasons(getPackageName(),0,1);
                     if(!exits.isEmpty()){
                         android.app.ApplicationExitInfo e=exits.get(0);
-                        android.util.Log.i("SophieVoiceTrace","previous_exit reason="+e.getReason()+" status="+e.getStatus()+" timestamp="+e.getTimestamp());
+                        VoiceTrace.mark("previous_exit reason="+e.getReason()+" status="+e.getStatus()+" timestamp="+e.getTimestamp());
                     }
                 }
             }catch(RuntimeException ignored){}
@@ -644,6 +644,14 @@ public class MainActivity extends Activity {
             control.setChecked(diagnosticVoice.androidControl());
             control.setOnCheckedChangeListener((button,checked)->diagnosticVoice.setAndroidControl(checked));
             settingsPanel.addView(control);
+            Button report=new Button(this);report.setText("Voice diagnostic report");
+            report.setOnClickListener(v->{
+                String trace=VoiceTrace.report();
+                new android.app.AlertDialog.Builder(this).setTitle("Voice diagnostics").setMessage(trace).setPositiveButton("Close",null).setNeutralButton("Copy",(d,w)->{
+                    android.content.ClipboardManager clipboard=(android.content.ClipboardManager)getSystemService(CLIPBOARD_SERVICE);
+                    if(clipboard!=null)clipboard.setPrimaryClip(android.content.ClipData.newPlainText("Voice diagnostics",trace));
+                }).show();
+            });settingsPanel.addView(report);
         }
         compact[4].setContentDescription("Clear saved conversations");
         TextView legend=new TextView(this);legend.setText(android.text.Html.fromHtml("<font color=\"#55CC77\">● Installed</font>　<font color=\"#FFCC66\">● Installing</font>　<font color=\"#BBBBBB\">● Not installed</font>　<font color=\"#FF6666\">● Error</font>",0));legend.setTextSize(10);legend.setGravity(android.view.Gravity.CENTER);settingsPanel.addView(legend);legend.setPadding(0,12,0,12);
@@ -839,11 +847,11 @@ public class MainActivity extends Activity {
         setContentView(root);
         if(savedState==null)themePresentation.showThemeStartup();
     }
-    @Override protected void onResume(){super.onResume();android.util.Log.i("SophieVoiceTrace","activity_resume");}
-    @Override protected void onPause(){android.util.Log.i("SophieVoiceTrace","activity_pause");super.onPause();}
-    @Override protected void onStop(){android.util.Log.i("SophieVoiceTrace","activity_stop");super.onStop();}
+    @Override protected void onResume(){super.onResume();VoiceTrace.mark("activity_resume");}
+    @Override protected void onPause(){VoiceTrace.mark("activity_pause");super.onPause();}
+    @Override protected void onStop(){VoiceTrace.mark("activity_stop");super.onStop();}
     @Override protected void onDestroy(){
-        android.util.Log.i("SophieVoiceTrace","activity_destroy");
+        VoiceTrace.mark("activity_destroy");
         if(dynamicGallery!=null)dynamicGallery.close();
         themePresentation.close();
         if(brain!=null)brain.close();
