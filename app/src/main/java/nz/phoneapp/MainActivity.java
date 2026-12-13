@@ -840,7 +840,7 @@ public class MainActivity extends Activity {
                     String key=keys.next();
                     if(!key.startsWith("avatar."))continue;
                     String normalized=key.substring(7).toLowerCase(java.util.Locale.ROOT).replaceAll("[^a-z0-9]","");
-                    String slot=normalized.equals("halfblink")||normalized.equals("blinkhalf")?"half-blink":normalized.equals("fullblink")||normalized.equals("blinkfull")?"blink":null;
+                    String slot=normalized.equals("halfblink")||normalized.equals("blinkhalf")?"half-blink":normalized.equals("fullblink")||normalized.equals("blinkfull")||normalized.equals("blinkclosed")?"blink":null;
                     if(slot==null)continue;
                     java.io.File file=store.asset(key);
                     if(file!=null)try(java.io.InputStream in=new java.io.FileInputStream(file)){
