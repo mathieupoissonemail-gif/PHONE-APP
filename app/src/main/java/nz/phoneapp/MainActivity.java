@@ -708,7 +708,53 @@ public class MainActivity extends Activity {
         brain.answer.addTextChangedListener(autoScroll);
         LinearLayout composer=new LinearLayout(this);
         composer.setGravity(android.view.Gravity.CENTER_VERTICAL);
-        composer.addView(portrait,portraitParams);
+        android.widget.FrameLayout floatingLayer=new android.widget.FrameLayout(this);
+        floatingLayer.setClickable(false);
+        pages.addView(floatingLayer,new android.widget.FrameLayout.LayoutParams(-1,-1));
+        android.content.SharedPreferences avatarPrefs=getSharedPreferences("floating_avatar",MODE_PRIVATE);
+        float density=getResources().getDisplayMetrics().density;
+        final float[] avatarPosition={avatarPrefs.getFloat("x",0f),avatarPrefs.getFloat("y",0.65f)};
+        final int[] preferredSize={Math.max(48,Math.min(220,avatarPrefs.getInt("size",96)))};
+        android.widget.FrameLayout.LayoutParams floatingParams=new android.widget.FrameLayout.LayoutParams(avatarSize,avatarSize);
+        floatingLayer.addView(portrait,floatingParams);
+        final boolean[] avatarTyping={false};
+        Runnable placeAvatar=()->{
+            if(floatingLayer.getWidth()==0||floatingLayer.getHeight()==0)return;
+            int size=Math.min(Math.min(floatingLayer.getWidth(),floatingLayer.getHeight()),Math.round(density*(avatarTyping[0]?48:preferredSize[0])));
+            int x=Math.round(Math.max(0,Math.min(1,avatarPosition[0]))*Math.max(0,floatingLayer.getWidth()-size));
+            int y=avatarTyping[0]?0:Math.round(Math.max(0,Math.min(1,avatarPosition[1]))*Math.max(0,floatingLayer.getHeight()-size));
+            if(floatingParams.width!=size||floatingParams.height!=size||floatingParams.leftMargin!=x||floatingParams.topMargin!=y){
+                floatingParams.width=size;floatingParams.height=size;floatingParams.leftMargin=x;floatingParams.topMargin=y;portrait.setLayoutParams(floatingParams);
+            }
+        };
+        Runnable saveAvatar=()->avatarPrefs.edit().putFloat("x",avatarPosition[0]).putFloat("y",avatarPosition[1]).putInt("size",preferredSize[0]).apply();
+        android.view.ScaleGestureDetector resizeAvatar=new android.view.ScaleGestureDetector(this,new android.view.ScaleGestureDetector.SimpleOnScaleGestureListener(){
+            float scale;
+            @Override public boolean onScaleBegin(android.view.ScaleGestureDetector d){scale=preferredSize[0];return !avatarTyping[0];}
+            @Override public boolean onScale(android.view.ScaleGestureDetector d){scale=Math.max(48,Math.min(220,scale*d.getScaleFactor()));preferredSize[0]=Math.round(scale);placeAvatar.run();return true;}
+        });
+        portrait.setContentDescription("Sophie avatar. Drag to move, pinch to resize.");
+        portrait.setOnTouchListener(new android.view.View.OnTouchListener(){
+            float lastX,lastY;boolean multi;
+            public boolean onTouch(android.view.View v,android.view.MotionEvent e){
+                resizeAvatar.onTouchEvent(e);
+                int action=e.getActionMasked();
+                if(action==android.view.MotionEvent.ACTION_DOWN){lastX=e.getRawX();lastY=e.getRawY();multi=false;return true;}
+                if(e.getPointerCount()>1)multi=true;
+                if(action==android.view.MotionEvent.ACTION_MOVE&&!multi&&!avatarTyping[0]){
+                    int w=Math.max(1,floatingLayer.getWidth()-portrait.getWidth()),h=Math.max(1,floatingLayer.getHeight()-portrait.getHeight());
+                    avatarPosition[0]=Math.max(0,Math.min(1,avatarPosition[0]+(e.getRawX()-lastX)/w));
+                    avatarPosition[1]=Math.max(0,Math.min(1,avatarPosition[1]+(e.getRawY()-lastY)/h));
+                    lastX=e.getRawX();lastY=e.getRawY();placeAvatar.run();
+                }
+                if(action==android.view.MotionEvent.ACTION_UP||action==android.view.MotionEvent.ACTION_CANCEL)saveAvatar.run();
+                return true;
+            }
+        });
+        Button resetAvatar=new Button(this);resetAvatar.setText("Reset avatar position and size");
+        settingsPanel.addView(resetAvatar);
+        resetAvatar.setOnClickListener(v->{avatarPosition[0]=0;avatarPosition[1]=0.65f;preferredSize[0]=96;saveAvatar.run();placeAvatar.run();});
+        floatingLayer.addOnLayoutChangeListener((v,l,t,rr,b,ol,ot,or,ob)->placeAvatar.run());
         composer.addView(brain.question,new LinearLayout.LayoutParams(0,-2,1));
         themedSend=brain.send;
         brain.send.setText("➤");
@@ -748,6 +794,7 @@ public class MainActivity extends Activity {
                 keyboard=root.getRootWindowInsets().isVisible(android.view.WindowInsets.Type.ime());
             else keyboard=root.getRootView().getHeight()-visible.bottom>150*getResources().getDisplayMetrics().density;
             boolean active=keyboard&&home.isShown()&&conversation.isShown()&&brain.question.hasFocus();
+            floatingLayer.setVisibility(home.isShown()&&!active?android.view.View.VISIBLE:android.view.View.GONE);
             if(active==typing[0])return;
             typing[0]=active;
             boolean branded=logo.getDrawable()!=null;
@@ -756,15 +803,14 @@ public class MainActivity extends Activity {
             brandExpansion.setVisibility(!active&&!branded?android.view.View.VISIBLE:android.view.View.GONE);
             artwork.setVisibility(active?android.view.View.GONE:android.view.View.VISIBLE);
             waveform.setVisibility(active?android.view.View.GONE:android.view.View.VISIBLE);
-            int size=active?(int)(48*getResources().getDisplayMetrics().density+.5f):avatarSize;
-            portraitParams.width=size;portraitParams.height=size;portrait.setLayoutParams(portraitParams);
+            avatarTyping[0]=active;placeAvatar.run();
             if(followLatest[0])scrollLatest.run();
         });
         chat.setOnClickListener(v->{
             followLatest[0]=true;conversation.setVisibility(android.view.View.VISIBLE);portrait.setVisibility(android.view.View.VISIBLE);chat.setVisibility(android.view.View.GONE);scrollLatest.run();}
         );
         close.setOnClickListener(v->{
-            conversation.setVisibility(android.view.View.GONE);portrait.setVisibility(android.view.View.GONE);chat.setVisibility(android.view.View.VISIBLE);((android.view.inputmethod.InputMethodManager)getSystemService(INPUT_METHOD_SERVICE)).hideSoftInputFromWindow(brain.question.getWindowToken(),0);}
+            conversation.setVisibility(android.view.View.GONE);portrait.setVisibility(android.view.View.VISIBLE);chat.setVisibility(android.view.View.VISIBLE);((android.view.inputmethod.InputMethodManager)getSystemService(INPUT_METHOD_SERVICE)).hideSoftInputFromWindow(brain.question.getWindowToken(),0);}
         );
         waveform.state=()->brain.waveformState();
         waveform.audio=()->brain.voice.amplitude();
