@@ -28,7 +28,7 @@ public class MainActivity extends Activity {
     }
     @Override public void onRequestPermissionsResult(int request,String[] permissions,int[] results){
         super.onRequestPermissionsResult(request,permissions,results);
-        if(request==604&&brain!=null){
+        if(request==608&&brain!=null){
             if(results.length>0&&results[0]==android.content.pm.PackageManager.PERMISSION_GRANTED)brain.startStandby();
             else brain.status.setText("Wake phrase needs microphone permission");
         }
