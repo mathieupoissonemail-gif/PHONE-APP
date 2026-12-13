@@ -19,12 +19,17 @@ final class ThemeStore {
     JSONObject manifest() throws Exception {
         synchronized(LOCK){
             recover();
-            return read(new File(active(),"manifest.json"));
+            JSONObject m=read(new File(active(),"manifest.json"));
+            if(!ApprovedThemes.manifest(m))throw new IOException("Obsolete theme inactive");
+            return m;
         }
     }
     private void recover() throws IOException {
         File old=new File(root,"previous");
-        if(!active().exists()&&old.exists())Files.move(old.toPath(),active().toPath());
+        // Never restore an obsolete previous theme automatically.
+    }
+    boolean needsStandardMigration(){
+        try{JSONObject m=manifest();JSONObject a=m.getJSONObject("assets");return ApprovedThemes.STANDARD_NAME.equals(m.optString("name"))&&(asset("avatar.blink-half")==null||asset("avatar.blink-closed")==null||!a.has("avatar.calm"));}catch(Exception e){return true;}
     }
     void reset() throws IOException {
         synchronized(LOCK){
