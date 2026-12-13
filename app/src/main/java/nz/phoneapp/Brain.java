@@ -65,9 +65,16 @@ public class Brain {
             return "";
         }
     }
+    volatile java.net.HttpURLConnection activeOnline;
+    void cancelOnline(){
+        java.net.HttpURLConnection connection=activeOnline;
+        if(connection!=null)new Thread(connection::disconnect,"sophie-online-cancel").start();
+    }
     String online(String q,String key,int current,int[] queued) throws Exception {
         java.net.HttpURLConnection conn=(java.net.HttpURLConnection)new java.net.URL("https://api.groq.com/openai/v1/chat/completions").openConnection();
+        activeOnline=conn;
         try{
+            if(closed||turn!=current)throw new IOException("Cancelled");
             conn.setConnectTimeout(5000);
             conn.setReadTimeout(15000);
             conn.setRequestMethod("POST");
@@ -112,6 +119,7 @@ public class Brain {
             return reply;
         }
         finally{
+            if(activeOnline==conn)activeOnline=null;
             conn.disconnect();
         }
     }
@@ -125,6 +133,7 @@ public class Brain {
     final Button importSpeech;
     void close(){
         closed=true;
+        cancelOnline();
         ++previewId;
         previewHandler.removeCallbacksAndMessages(null);
         vosk.close();
@@ -195,7 +204,7 @@ public class Brain {
         send.setOnClickListener(v->{
             String q=question.getText().toString().trim();final String cached=q.equals(previewText)?previewReply:null;++previewId;previewText="";previewReply=null;if(q.isEmpty()||(path.isEmpty()&&groqKey.isEmpty())){
                 status.setText("Select a brain and enter a question");return;}
-            busy(true);final int current=++turn;final long submitted=now();metric("Turn "+current+": submitted; preview cache="+(cached!=null));userCaption.setText("You: "+q);question.setText("");answer.setText("Sophie: ");status.setText("Thinking…");voice.stop();if(listening){
+            busy(true);final int current=++turn;final long submitted=now();metric("Turn "+current+": submitted; preview cache="+(cached!=null));userCaption.setText("You: "+q);question.setText("");answer.setText("Sophie: ");status.setText("Thinking…");cancelOnline();voice.stop();if(listening){
                 ++recognitionEpoch;vosk.stop();listening=false;}
             monitorSpeech();worker.execute(()->{
                 if(closed||turn!=current)return;try{
@@ -364,7 +373,7 @@ public class Brain {
             vosk.stop();
             listening=false;
             ++turn;
-            voice.stop();
+            cancelOnline();voice.stop();
             busy(false);
             status.setText("Ready");
         }
@@ -429,7 +438,7 @@ public class Brain {
             return;
         }
         ++turn;
-        voice.stop();
+        cancelOnline();voice.stop();
         final long listeningStart=now();
         metric("Microphone listening started");
         listening=true;
@@ -479,7 +488,7 @@ public class Brain {
             }
             ,()->{
                 if(!interrupted[0]&&!closed&&handsFree&&recognitionToken==recognitionEpoch){
-                    interrupted[0]=true;++turn;voice.stop();status.setText(groqKey.isEmpty()?"Listening offline...":"Listening...");}
+                    interrupted[0]=true;++turn;cancelOnline();voice.stop();status.setText(groqKey.isEmpty()?"Listening offline...":"Listening...");}
             }
             ,this::preview);
         }
