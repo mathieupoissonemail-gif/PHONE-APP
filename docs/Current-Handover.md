@@ -1,39 +1,16 @@
 # Sophie — current development handover
-Updated 14 December 2026 NZ | **R32 Batch A ready for independent inspection — review branch verified**.
+Updated 14 December 2026 NZ | **V32 Batch A development published; device acceptance pending.**
+Read [START-HERE](../START-HERE.md) and [Codex Exchange](CODEX-EXCHANGE.md) current assignment first. This rolling checkpoint supersedes stale status statements. Prior revision remains in Git history.
 
-## 1. Read this first
-[Entry point and document index](../START-HERE.md) · [Permanent PRIME rules](Sophie-master-handover.md).
-This file is the rolling current checkpoint, not a duplicate of the checklists or version history. Read only relevant linked sections. GitHub source and device evidence outrank old narrative claims.
+## V32 Batch A — verified development publication (14 December 2026 NZ)
+Owner-confirmed installed baseline remains V31 1.0.31/140901 (source c0c7bce7d0382cd905b8108ea848e1525df6158d, archive source-run-49101911046-1); recovery V30/138801 (source 2022abe789186c1ab356ba03dac3b68b5845e478, archive source-run-49080580160-1). Development now 1.0.32/141101, draft-v1.0.32 exact reviewed source eeb93c8541a807292ac58302a610743a405f7521. Build run 49148055713 (#411 attempt 1) succeeded including 10 delivery tests, compile/sign/archive; APK 51775673 bytes SHA256 728b30cea6b9c15b338e132e236dc377a4512d16066e54b838c09dd4d310e573; signer 9c82ba20ae605a7649880214148b40139191cd75e5b4f0694f7b190ecdf2ec12. Archive source-run-49148055713-1, release 480698192, original assets preserved.
+Staging run 49150757230 succeeded, both public SPD1 paths reconstructed exact signed APK. 140901 patch phone-app.spd ID 875966981, 919874 bytes SHA256 02925c49aa6f85923f03011052a10ac08b7989156e3c5beca7cad9a06e4f4ada (98.22% smaller than full APK); recovery 138801 patch ID 875967172, 5311139 bytes SHA256 7ed62d55128e26e91667498d8bfe0825e3a3784ae49a778afba4d21d50575d35. Approved delivery manifest ID 875967410, 1124 bytes SHA256 76a89b802ab89d8bacc810f05d340730f5b7794137f09a1d05be843e9b561c21.
+Owner dispatched promotion run 49153052088, attempt 1, completed success including fresh public reconstruction and one guarded pointer replacement. Development release 479974835 new build-manifest.json ID 876045352 matches approved size/digest; old asset 874299741 preserved as previous-874299741.json SHA256 3f8d893f7c927ee0345e6749af908ea360d66ad2c756bff96094b5c46811a6f7. Stable latest build-34 unchanged. Supervisor verified CI and API metadata, not independently downloaded binaries; live CI and Codex performed public byte verification.
+Infrastructure: main d381bb5fb9aa9429ce9003f6130e16b646bd6534 registered stage-archive.yml (452594266), main 3241215b6ebd14d318a6cc05ba4f9b485f9bc4a1 registered promote-development.yml (452610637). Both manual only; 19 local staging/promotion tests reported passed. Legacy build 448947935 and p30-patch-repair 452196904 disabled manually; main push build removed, stable dispatch requires explicit publish_stable. Keep history. Canonical workflow requires new reviewed approval.json for future candidates, separate staging/promotion approval and exclusive writer window; non-atomic pointer replacement has preserved predecessor and freeze/recovery protocol. No automatic retries. Future build workflow re-enable only after review and authorization. No Android code added by staging/promotion infrastructure.
+PRIME P/R/I/M/E complete for Batch A development delivery, device acceptance pending. User informed update is available; installation not assumed. Test incremental 920 KB route, installed 141101, persistence, voice, subtitle sync, wake/stop, interruption, blink/breathe, theme and geometry; full fallback consent now in V32 updater only, do not force unnecessary real full download. CX-001–004,006–007/A44/032 implemented with CI/public evidence; device behavior remains unverified. CX-005/A46 historical writer disabled, retirement/cleanup pending; CX-024/A43 dependency digest deferred. Memory/privacy and speech continuity next priorities, not yet implemented or approved. No stable promotion.
 
-## 2. Current baseline and status
-| Item | Evidence / state |
-|---|---|
-| Repository | mathieupoissonemail-gif/PHONE-APP |
-| Owner-confirmed installed version | Android 1.0.31, build 140901; incremental install succeeded |
-| Latest verified corrective source | draft-v1.0.31, commit c0c7bce7d0382cd905b8108ea848e1525df6158d |
-| Successful CI | [49101911046](https://github.com/mathieupoissonemail-gif/PHONE-APP/actions/runs/49101911046), run 409 attempt 1 |
-| Signed archive | [source-run-49101911046-1](https://github.com/mathieupoissonemail-gif/PHONE-APP/releases/tag/source-run-49101911046-1); APK 51,775,673 bytes |
-| Previous installed/recovery source | V30 build 138801, commit 2022abe789186c1ab356ba03dac3b68b5845e478; archive source-run-49080580160-1; preserve both |
-| Development delivery | V31 140901; repaired SPD1 patch 5,311,139 bytes for 138801; [public verification run 49103232206](https://github.com/mathieupoissonemail-gif/PHONE-APP/actions/runs/49103232206); owner confirmed install |
-| Stable channel | Last recorded stable build-34 (V23); no stable promotion authorized in this cycle; reverify live if relevant |
-| Next version | 1.0.32 proposed; existing draft-v1.0.32 verified identical to V31 source. [P32 plan](P32-Plan.md); Batch A local commit c415b2a49a17c890acc5133104509d558b445cef reported; review branch published separately; no integration approved |
-
-## 3. Chronological checkpoint
-| Sequence | Result |
-|---|---|
-| V29 | Owner accepted incremental update, avatar size/position, keyboard send, memory, voice and persisted settings. |
-| V30 / 138801 | Incremental accepted; speech/subtitles synced, idle calm face, stop listening and manual mic interruption worked. Wake delay, automatic interruption and animations required attention. |
-| P30.1 | Four fixes approved: wake, automatic interruption, blinking, breathing. [Planning checkpoint](checkpoints/V30.1/P30.1-final.md); separate App/Code snapshots retained. Standard only; no new art. |
-| R/I/M corrective | V30.1 source changes and two signed builds retained; V30 updater rejected four-part version. Corrective delivery moved to 1.0.31/draft-v1.0.31; updater extended for future four-part versions. |
-| Delivery repair | Seven recent patch bases omitted installed 138801. Targeted repair initially uploaded a patch mutated by rejection testing; fixed using isolated copies and publicly downloaded reconstruction test. Final run 49103232206 succeeded. |
-| Owner acceptance | Incremental install, blinking and subtle scaling-based breathing confirmed. Owner said everything seems to work broadly; individual wake/interruption/retention tests not separately confirmed on 140901. Choppy speech while AI generates remains. |
-| Independent audit | Complete Codex report archived; 32 CX findings indexed separately from original A findings, with overlap references. No audit implementation authorized. |
-
-## 4. Next action — I32 Batch A inspection
-1. Live reconciliation completed: both V31 and V32 draft heads match accepted source; development manifest metadata matches V31 archive; stable latest build-34. Keep both checklists and signed archives; close only evidenced tests. See [P32 plan](P32-Plan.md) for evidence.
-2. Review the owner-approved permanent delivery requirements and Codex findings CX-001–007, CX-024, CX-032 first. Propose a lean consolidation scope (protected 140901 base, fail-closed promotion, consent for full fallback, immutable test inputs, safe revalidation and retirement of temporary active workflows). No extra build merely to repair metadata.
-3. Discuss memory/privacy (CX-011,016,017,020–023) and speech continuity (CX-009,010,018,019) as next priorities. Codex confirmed serialized Alba synthesis/playback and early text release; exact device timing remains unmeasured. Preserve subtitle timing, interruption, short-reply responsiveness and low RAM.
-4. Codex reports Batch A locally implemented (8 files, +360/-122, six local tests passed). [Report](checkpoints/V32/R32-Batch-A-Codex-Report.md) archived. Review branch verified at 1b0060886ca4f6c2e23d506f7e7969a324ee819b; independently inspect and reproduce relevant tests. Coordinate via [Codex Exchange](CODEX-EXCHANGE.md). Promotion writer absent; CX-005 and CX-024 deferred. Android compile, signed candidate reconstruction and device acceptance pending. No push/build/promotion before inspection and authorization.
+## Next authorized task
+Owner test V32 incremental installation and report results. No new build, publication or implementation until appropriate acceptance/scope approval. If device rejects update, inspect exact installed updater and live manifest before any changes; do not rebuild merely to repair delivery. Do not force full download. After acceptance, record installed base deliberately in policy at next approved source cycle, preserve recovery and archive history. Review memory/privacy then speech continuity priorities in both checklists. Keep Codex for programming or unavailable actions, supervisor handles administration where possible.
 
 ## 5. Source-of-truth index
 - [App Checklist](Checklist-App.md): owner/device evidence, including breathing and speech continuity feedback.
