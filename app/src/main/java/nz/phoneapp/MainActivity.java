@@ -588,14 +588,14 @@ public class MainActivity extends Activity {
         close.setGravity(android.view.Gravity.CENTER);
         close.setIncludeFontPadding(false);
         close.setTextSize(24);
-        android.widget.FrameLayout transcript=new android.widget.FrameLayout(this);
+        android.widget.FrameLayout transcriptFrame=new android.widget.FrameLayout(this);
         android.widget.ScrollView scroll=new android.widget.ScrollView(this);
         int closeSize=(int)(40*getResources().getDisplayMetrics().density+.5f);
         scroll.setPadding(0,0,closeSize+chatInset,0);
         scroll.addView(information);
-        transcript.addView(scroll,new android.widget.FrameLayout.LayoutParams(-1,-1));
-        transcript.addView(close,new android.widget.FrameLayout.LayoutParams(closeSize,closeSize,android.view.Gravity.TOP|android.view.Gravity.END));
-        conversation.addView(transcript,new LinearLayout.LayoutParams(-1,0,1));
+        transcriptFrame.addView(scroll,new android.widget.FrameLayout.LayoutParams(-1,-1));
+        transcriptFrame.addView(close,new android.widget.FrameLayout.LayoutParams(closeSize,closeSize,android.view.Gravity.TOP|android.view.Gravity.END));
+        conversation.addView(transcriptFrame,new LinearLayout.LayoutParams(-1,0,1));
         LinearLayout.LayoutParams overlayParams=new LinearLayout.LayoutParams(-1,0,1.6f);
         overlayParams.setMargins(chatInset,2,chatInset,2);
         home.addView(conversation,overlayParams);
@@ -723,6 +723,43 @@ public class MainActivity extends Activity {
         brain.send.setTextSize(22);
         composer.addView(brain.send,new LinearLayout.LayoutParams((int)(48*getResources().getDisplayMetrics().density+.5f),(int)(48*getResources().getDisplayMetrics().density+.5f)));
         conversation.addView(composer);
+        brain.send.setVisibility(android.view.View.GONE);
+        brain.question.setSingleLine(false);
+        brain.question.setMaxLines(4);
+        brain.question.setHorizontallyScrolling(false);
+        brain.question.setImeOptions(android.view.inputmethod.EditorInfo.IME_ACTION_SEND);
+        brain.question.setInputType(android.text.InputType.TYPE_CLASS_TEXT|android.text.InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);
+        brain.question.setSingleLine(false);
+        brain.question.setImeOptions(android.view.inputmethod.EditorInfo.IME_ACTION_SEND);
+        brain.question.setOnEditorActionListener((v,action,event)->{
+            boolean enter=event!=null&&event.getKeyCode()==android.view.KeyEvent.KEYCODE_ENTER;
+            if(action==android.view.inputmethod.EditorInfo.IME_ACTION_SEND||enter){
+                if((event==null||event.getAction()==android.view.KeyEvent.ACTION_DOWN)&&brain.send.isEnabled()&&!brain.question.getText().toString().trim().isEmpty())brain.send.performClick();
+                return true;
+            }
+            return false;
+        });
+        final boolean[] typing={false};
+        root.getViewTreeObserver().addOnGlobalLayoutListener(()->{
+            android.graphics.Rect visible=new android.graphics.Rect();
+            root.getWindowVisibleDisplayFrame(visible);
+            boolean keyboard;
+            if(android.os.Build.VERSION.SDK_INT>=30&&root.getRootWindowInsets()!=null)
+                keyboard=root.getRootWindowInsets().isVisible(android.view.WindowInsets.Type.ime());
+            else keyboard=root.getRootView().getHeight()-visible.bottom>150*getResources().getDisplayMetrics().density;
+            boolean active=keyboard&&home.isShown()&&conversation.isShown()&&brain.question.hasFocus();
+            if(active==typing[0])return;
+            typing[0]=active;
+            boolean branded=logo.getDrawable()!=null;
+            logo.setVisibility(!active&&branded?android.view.View.VISIBLE:android.view.View.GONE);
+            brandFallback.setVisibility(!active&&!branded?android.view.View.VISIBLE:android.view.View.GONE);
+            brandExpansion.setVisibility(!active&&!branded?android.view.View.VISIBLE:android.view.View.GONE);
+            artwork.setVisibility(active?android.view.View.GONE:android.view.View.VISIBLE);
+            waveform.setVisibility(active?android.view.View.GONE:android.view.View.VISIBLE);
+            int size=active?(int)(48*getResources().getDisplayMetrics().density+.5f):avatarSize;
+            portraitParams.width=size;portraitParams.height=size;portrait.setLayoutParams(portraitParams);
+            if(followLatest[0])scrollLatest.run();
+        });
         chat.setOnClickListener(v->{
             followLatest[0]=true;conversation.setVisibility(android.view.View.VISIBLE);portrait.setVisibility(android.view.View.VISIBLE);chat.setVisibility(android.view.View.GONE);scrollLatest.run();}
         );
