@@ -3,14 +3,14 @@ Shared coordination ledger for the project supervisor (ChatGPT) and implementer 
 
 ## Current assignment
 - Cycle: V32, Batch A — incremental delivery consolidation.
-- Status: REGISTERED — M32 staging workflow active on main; awaiting owner dispatch, no promotion.
+- Status: READY_FOR_REVIEW — M32 staging succeeded. Both public reconstruction paths verified. Development remains V31.
 - Approved baseline: c0c7bce7d0382cd905b8108ea848e1525df6158d (owner-installed V31 build 140901).
 - Target integration branch: draft-v1.0.32 (do not push until separately authorized).
 - Review branch: [codex/m32-staging-review](https://github.com/mathieupoissonemail-gif/PHONE-APP/tree/codex/m32-staging-review).
 - Implementation commit: ad5ca9b45d373489084d90355daae06265cade31.
 - Review head: 16fc2f641f1adab0630de03660a691674efebb2b. Candidate draft stays at eeb93c8541a807292ac58302a610743a405f7521.
 - [Assignment](checkpoints/V32/P32-Codex-Brief.md) · [Implementation report](checkpoints/V32/R32-Batch-A-Codex-Report.md).
-- Next: owner manually runs stage-archive.yml on main using exact inputs in approval.json; supervisor verifies completed run and public asset metadata. No promotion authorized.
+- Next: Supervisor review of staged evidence. No redispatch or rebuild needed. Promotion requires separate owner authorization and exclusive writer checks.
 
 ## Operating protocol
 1. Owner approves scope. Supervisor records a bounded assignment, baseline, target, permitted files, acceptance tests and safety restrictions here or links a short brief.
@@ -78,3 +78,13 @@ GitHub requires default-branch registration. Main currently builds on push and c
 
 ## M32 registration checkpoint
 Owner disabled old workflow, supervisor verified state disabled_manually (448947935). Inspected all four main workflow triggers, created atomic main commit d381bb5fb9aa9429ce9003f6130e16b646bd6534 from 1b20db50ba7a709e494fb3b53e5b663d196d33e2. Only five exact reviewed staging blobs and legacy build gate changed. Removed main from old push branch list; added publish_stable boolean default false, stable publish requires successful explicit main workflow_dispatch with publish_stable true. No Android changes. Main readback matched; staging workflow active ID 452594266; old build remains disabled; zero push runs; draft unchanged eeb93c8541a807292ac58302a610743a405f7521; latest stable build-34. Do not re-enable legacy build until appropriate future build approval. Dispatch unavailable in supervisor connector; owner can use Actions UI directly, no Codex needed. Inputs: archive_tag=source-run-49148055713-1, source_sha=eeb93c8541a807292ac58302a610743a405f7521, predecessor_sha256=3f8d893f7c927ee0345e6749af908ea360d66ad2c756bff96094b5c46811a6f7. Only archive staging, no development pointer changes. External writers must remain idle during staging.
+
+## M32 staging verification — 14 December NZ
+Owner explicitly authorized staging only. Codex dispatched workflow 452594266 once using the three registration inputs above. [Run 49150757230](https://github.com/mathieupoissonemail-gif/PHONE-APP/actions/runs/49150757230) attempt 1 completed successfully on main d381bb5fb9aa9429ce9003f6130e16b646bd6534. Preparation, missing-only upload, fresh delivery.py --public reconstruction from 140901 and 138801 to signed 141101, byte comparison and final inventory all passed.
+
+Codex independently downloaded all three [archive assets](https://github.com/mathieupoissonemail-gif/PHONE-APP/releases/tag/source-run-49148055713-1) and matched local files byte for byte, sizes and GitHub SHA-256 digests. Release 480698192 retained all four original asset IDs and hashes.
+- phone-app.spd — ID 875966981, 919874 bytes, 02925c49aa6f85923f03011052a10ac08b7989156e3c5beca7cad9a06e4f4ada
+- phone-app-138801.spd — ID 875967172, 5311139 bytes, 7ed62d55128e26e91667498d8bfe0825e3a3784ae49a778afba4d21d50575d35
+- delivery-manifest.json — ID 875967410, 1124 bytes, 76a89b802ab89d8bacc810f05d340730f5b7794137f09a1d05be843e9b561c21
+
+Public and API development pointer still match approved predecessor digest (asset 874299741). Latest stable build-34 unchanged. Draft and main unchanged, legacy build disabled. No rebuild, promotion or device validation.
