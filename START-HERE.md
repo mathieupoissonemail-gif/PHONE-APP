@@ -2,7 +2,7 @@
 Updated 14 December 2026 NZ. **Single entry point for every new Sophie development conversation.**
 
 ## 1. Current checkpoint
-Read [Current Handover](docs/Current-Handover.md) first. It contains the installed/source/build identities, chronological latest milestones, pending acceptance, next action and deferred scope. Installed V31 build 140901 remains owner-confirmed; V32 build 141101 is verified and published to development, device acceptance pending. Next task is installation/acceptance reconciliation, not a new planning cycle.
+Read [Current Handover](docs/Current-Handover.md) first. It contains the installed/source/build identities, chronological latest milestones, pending acceptance, next action and deferred scope. Installed V31 build 140901 remains owner-confirmed; V32 build 141101 is verified and published to development, owner reports app up to date with no new noticed faults; exact installed code and transfer mode unconfirmed. Next task is acceptance reconciliation and speech continuity planning.
 
 ## 2. Document index
 | Document | Use |
@@ -24,3 +24,6 @@ Follow PRIME and the handbook. Maximize conversation longevity: read this entry 
 
 ## 5. Restart prompt
 Continue Sophie PHONE-APP development. Read this START-HERE page and its Current Handover first. Follow PRIME and lean-session rules; verify the current baseline and resume the next authorized task recorded in Current Handover. Review relevant App and Code items, including Codex findings. Preserve working behavior, incremental updates, memory, artwork and all earlier evidence. Obtain scope approval before implementation.
+
+
+Owner acceptance — 14 December 2026 NZ: user reports app is up to date, has noticed nothing wrong apart from Sophie stuttering as usual. Treat as owner-reported V32 update success/broad acceptance in context of advertised 141101; exact installed build code and incremental transfer mode/bytes not explicitly confirmed. Individual retention, wake, interruption, subtitle, animation and fallback-consent tests not separately confirmed. Existing speech stutter remains open; no evidence of new regression. Prioritize speech continuity next, with memory/privacy findings retained, scope approval required. Do not advance protected installed policy until exact build identity confirmed.
