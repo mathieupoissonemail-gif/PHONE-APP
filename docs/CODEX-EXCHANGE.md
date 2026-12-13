@@ -3,14 +3,14 @@ Shared coordination ledger for the project supervisor (ChatGPT) and implementer 
 
 ## Current assignment
 - Cycle: V32, Batch A — incremental delivery consolidation.
-- Status: ASSIGNED — M32 signed archive verified at metadata/CI level; Codex to prepare and test mandatory patches locally.
+- Status: READY_FOR_REVIEW — M32 mandatory SPD1 patches verified locally against signed archives.
 - Approved baseline: c0c7bce7d0382cd905b8108ea848e1525df6158d (owner-installed V31 build 140901).
 - Target integration branch: draft-v1.0.32 (do not push until separately authorized).
 - Review branch: [codex/r32-batch-a-review](https://github.com/mathieupoissonemail-gif/PHONE-APP/tree/codex/r32-batch-a-review).
 - Implementation commit: 1bc645cc89f8eb48315ceb92d472e10f40f6b0f7.
 - Review head: eeb93c8541a807292ac58302a610743a405f7521 (includes updated R32-Batch-A-tests.md).
 - [Assignment](checkpoints/V32/P32-Codex-Brief.md) · [Implementation report](checkpoints/V32/R32-Batch-A-Codex-Report.md).
-- Next: Codex use reviewed scripts/delivery.py from exact V32 head to retrieve and validate signed candidate source-run-49148055713-1 (141101) and protected bases 140901/138801, generate both mandatory patches locally and reconstruct exact target. Record hashes, sizes, candidate identity, predecessor, commands/results and limitations here. Read-only downloads and local processing only; do not stage/upload assets or change channel, do not rebuild or edit source. If SDK or network unavailable, report blocker. Await separate staging approval.
+- Next: Supervisor review and separate owner staging approval required. No staging or promotion authorized.
 
 ## Operating protocol
 1. Owner approves scope. Supervisor records a bounded assignment, baseline, target, permitted files, acceptance tests and safety restrictions here or links a short brief.
@@ -50,3 +50,15 @@ Fast-forward of draft-v1.0.32 to reviewed eeb93c8541a807292ac58302a610743a405f75
 
 ## M32 build verification — 14 December NZ
 Run 49148055713 (#411 attempt 1) completed success on exact reviewed head eeb93c8541a807292ac58302a610743a405f7521; CI delta reconstruction and ten delivery tests passed, compile/sign/archive passed, stable publish skipped. Allocated code 141101; signer 9c82ba20ae605a7649880214148b40139191cd75e5b4f0694f7b190ecdf2ec12. Archive source-run-49148055713-1 APK 51775673 bytes SHA256 728b30cea6b9c15b338e132e236dc377a4512d16066e54b838c09dd4d310e573; manifest asset digest 1bac7598763f52522f112cf54881dc77fa7ddd76ae2ddc1b001750a014efee88. Development pointer digest remains V31 3f8d893f7c927ee0345e6749af908ea360d66ad2c756bff96094b5c46811a6f7; latest stable build-34 unchanged. No raw APK readback or production patch reconstruction independently performed yet. Assign read-only preparation before any staging approval.
+
+## M32 local preparation — 14 December NZ
+Codex ran `ANDROID_HOME=/workspace/work/sdk python3 -B scripts/delivery.py source-run-49148055713-1 ../m32-local` at [reviewed draft head](https://github.com/mathieupoissonemail-gif/PHONE-APP/commit/eeb93c8541a807292ac58302a610743a405f7521). Exit 0. Public archive downloads, run and ref checks, SDK 35.0.0 apksigner and aapt checks passed for nz.phoneapp with the signer above. Both SPD1 paths reconstructed the exact signed 1.0.32/141101 APK byte for byte. Rejection and patch immutability checks passed. Sizes in bytes and SHA-256 below, local outputs cross-checked with wc -c and sha256sum.
+
+- Target 141101 — 51775673, 728b30cea6b9c15b338e132e236dc377a4512d16066e54b838c09dd4d310e573.
+- Predecessor source-run-49101911046-1 (140901) — 51775673, 7d2177a5f84ec710a3a40ce2642f8653036c51cfc077bceab8bc52e9025a98e1. Channel manifest byte-identical to archived V31 manifest (3f8d893f7c927ee0345e6749af908ea360d66ad2c756bff96094b5c46811a6f7).
+- Recovery source-run-49080580160-1 (138801) — 47487090, ad8e54f03f82aeb1ce4c874341ed7417e7ac6f2dfb1085db51a21fc938fe73a9.
+- 140901 → phone-app.spd — 919874, 02925c49aa6f85923f03011052a10ac08b7989156e3c5beca7cad9a06e4f4ada.
+- 138801 → phone-app-138801.spd — 5311139, 7ed62d55128e26e91667498d8bfe0825e3a3784ae49a778afba4d21d50575d35.
+- Local delivery-manifest.json — 1124, 76a89b802ab89d8bacc810f05d340730f5b7794137f09a1d05be843e9b561c21.
+
+No rebuild, source changes, asset uploads or channel writes. Public patch and delivery manifest readback and device acceptance remain pending.
