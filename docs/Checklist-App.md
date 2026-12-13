@@ -412,3 +412,7 @@ Owner acceptance follow-up — V31 corrective delivery (140901), 2026-12-14 NZ: 
 
 
 Owner follow-up on corrective build 140901: remaining tests broadly appear functional; owner reports choppy start-stop speech while AI is still generating. Investigate speech queue starvation / synthesis latency before changing code; improve adaptive buffering and complete phrase boundaries, preserve fast initial response, synchronized subtitles and interruption. Record as next-cycle refinement, not confirmed root cause. No new implementation authorized by this observation alone.
+
+
+### V32 Batch A device acceptance — pending (14 December NZ)
+Development build 141101 available; installed V31/140901 remains last confirmed. Expected patch 919874 bytes; test in-place installation and retained settings/history/models/artwork, voice, subtitles, wake/stop, interruption, blinking, breathing, geometry. Verify installed build identity. Choppy speech and wake delay remain open; no speech/memory changes in Batch A. Full-download explicit consent is implemented in V32, device test pending; do not deliberately incur a full download. No app item closed on CI alone. See Current Handover for exact evidence.
