@@ -426,3 +426,7 @@ Owner requests local-first conversation memory with automatic encrypted backup a
 
 ### V29 recovery rejected — owner device test
 Signed recovery run 49069303942 (commit 5dfa2bea0c1be60860b79898ba10053226838a84) compiled and archived, but development manifest refresh failed. Owner manually installed newest build and reports immediate crash after update and on reopening; Android suggests clearing cache. APP-010 remains open; root cause unconfirmed. Preserve all data and V29 source. Proposed next recovery: known-good V28 source with strictly higher signed build code; V30 suspended until owner acceptance.
+
+
+## Revised V29 — owner approved incremental updates only
+Recovery 2 also crashed on owner device. Preserve rejected source at archive/v29-rejected-recovery2 (689606c6bc76aae6bd0dace63818eb5efd8352e6). Restore accepted V28 baseline 4431c1689531fa2ed4ff0b9e8195ea6576ef9d07; revised draft head a8024a365e963730f369a5ce509884b7cd25aaa5 differs only in five updater/test/workflow files. Original artwork pin restored; public manifest verification retries added. All visual/cache changes deferred. APP-010 remains open until device launch succeeds. V30 suspended; no stable promotion. CI 49071730560 pending; source version bump, signed delivery and device tests pending. Full APK bootstrap required for crashed app; subsequent exact-base delta with full fallback.
