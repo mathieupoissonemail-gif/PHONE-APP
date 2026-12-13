@@ -1,0 +1,20 @@
+# P29 — PRIME planning and V28 reconciliation
+Date: 2026-12-13 (Pacific/Auckland). Status: P29 underway; no R29 source implementation or E29 stable publication.
+## Verified baseline
+- Canonical entry: project-docs/START-HERE.md; reviewed handover, Checklist-App, Checklist-Code, Version-Register, P28-Plan and I28-Inspection. Canonical project-docs remains authority; app branch docs are stale, do not merge over canonical records.
+- V28 accepted-for-continuation source: 4431c1689531fa2ed4ff0b9e8195ea6576ef9d07 on draft-v1.0.28. Created dedicated draft-v1.0.29 at exactly this commit, verified compare identical (0 commits, 0 files).
+- V28 run 49057948997 / workflow #328 successful: compilation, signing, GitHub permanent archive and development-manifest refresh all successful. Release tag source-run-49057948997-1 retains 47,487,090 byte phone-app.apk, SHA256 28c2f388b3f02d2c2d3ccc0e1f904b4d4cebb2d2cf6b5bf4e785aa4698574892; Actions artifact 16652771447 is present.
+- Public development-channel manifest asset and archived manifest share SHA256 76ec3ba921b61ff096b0206c3ba7018328fafd3a3836dd999b1e4ab0cee11513 (515 bytes); CI job says successful public APK download, size/hash and manifest readback. Independent external bytes and on-device installed versionCode NOT verified. Source versionName 1.0.28/base versionCode 40; workflow allocation 100000 + run_number*100 + attempt gives 132801 for #328 attempt 1, to be confirmed from manifest/device. Pointer must not move on failed validation.
+- Stable public release build-34 remains at main 1b20db50ba7a709e494fb3b53e5b663d196d33e2. No permission to publish stable or modify main.
+- Owner reports louder Alba and five requested device checks working; exact installed source/build/code remains unknown. This is owner acceptance, not remote device inspection. Existing unresolved findings remain tracked.
+## Approved scope (P29)
+P29-01 Incremental development updates: exact-base signed APK binary delta with mandatory base hash, reconstructed target SHA256, app ID/signing certificate and strictly increasing Android versionCode; transparent verified full APK fallback, preserve durable signed APK archives and old working channel, compare actual bytes/time. Investigate patch tooling on CI and Android before implementation; prohibit unsigned reconstructed APK install.
+P29-02 Chat layout: approved three-zone title/background/chat; remove Conversation heading, fine transcript frame, compact top-right controls, enlarge usable message area and ~50% avatar positioned left of composer input. Preserve responsive keyboard/small screen layout and both themes.
+P29-03 Idle avatar: use eyes-open calm default, gentle perpetual low-cost idle motion with natural occasional blink. Keep speech/listen/thinking expression transitions; avoid expensive continuous decoding or CPU use.
+P29-04 Regression/preservation: online Groq/offline GGUF, Vosk, Alba/Android fallback, memory, installed models/themes, settings, app signing, stable/dev updater, historical APKs and rollback. No uninstall or clearing data.
+P29-05 Separate App and Code checklist snapshots per version and PRIME stage; carry all APP-001..007 and A01..A54 with evidence, never auto-close. Record source/asset code-index changes and archived reference artwork gap.
+## Gates and outstanding
+- Verify installed phone version/buildCode and external public manifest/APK readback where possible; recorded acceptance is sufficient to create draft, not to claim install provenance.
+- Inspect current updater and Android install security before selecting delta strategy. Preserve old full update path. Source/version naming change only in R29.
+- Original approved mockup asset is a conversation image pointer (file_0000000094fc81fa9b06f4f01196183f), not yet stored in repo. Use described approved layout, never falsely claim image archived.
+- PRIME P -> R -> I -> M -> E only. After P documentation checkpoint and immutable archival verification, implement on draft-v1.0.29. Build archive and user phone test precede E; stable publishing requires separate explicit permission.
