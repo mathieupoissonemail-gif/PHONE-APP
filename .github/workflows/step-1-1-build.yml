@@ -145,6 +145,37 @@ jobs:
                 rm -f phone-app.spd
               fi
             fi
+            # Additional exact-base patches for skipped development builds.
+            if [ "$GITHUB_REF" = "refs/heads/draft-v$version" ]; then
+              gh api "repos/$GITHUB_REPOSITORY/releases?per_page=20" --jq '.[] | select(.tag_name | test("^source-run-[0-9]+-[0-9]+$")) | select(any(.assets[]; .name=="build-manifest.json")) | .tag_name' > "$RUNNER_TEMP/recent-bases"
+              count=0
+              while read -r base_tag; do
+                [ "$count" -lt 6 ] || break
+                if (
+                  curl -fsSL --max-time 30 "https://github.com/$GITHUB_REPOSITORY/releases/download/$base_tag/build-manifest.json" -o "$RUNNER_TEMP/extra-base.json" || exit 1
+                  base_code=$(jq -er '.versionCode | select(type=="number")' "$RUNNER_TEMP/extra-base.json") || exit 1
+                  base_hash=$(jq -er '.sha256 | select(test("^[0-9a-f]{64}$"))' "$RUNNER_TEMP/extra-base.json") || exit 1
+                  test "$base_code" -lt "$code" || exit 1
+                  test "$(jq -r .signingCertificateSha256 "$RUNNER_TEMP/extra-base.json")" = "$cert" || exit 1
+                  test "$(jq -r .packageId "$RUNNER_TEMP/extra-base.json")" = nz.phoneapp || exit 1
+                  test "$base_code" != "$(jq -r '.delta.baseVersionCode // 0' build-manifest.json)" || exit 1
+                  asset="phone-app-$base_code.spd"
+                  curl -fsSL --max-time 120 --max-filesize 209715200 "https://github.com/$GITHUB_REPOSITORY/releases/download/$base_tag/phone-app.apk" -o "$RUNNER_TEMP/extra-base.apk" || exit 1
+                  echo "$base_hash  $RUNNER_TEMP/extra-base.apk" | sha256sum -c - || exit 1
+                  python3 scripts/create-apk-delta.py "$RUNNER_TEMP/extra-base.apk" phone-app.apk "$asset" || exit 1
+                  bytes=$(stat -c%s "$asset") || exit 1
+                  test "$bytes" -lt "$((size * 8 / 10))" || exit 1
+                  cp "$asset" "$RUNNER_TEMP/delta-test/real.spd" || exit 1
+                  java -cp "$RUNNER_TEMP/delta-test" nz.phoneapp.ApkDeltaTest "$RUNNER_TEMP/extra-base.apk" phone-app.apk "$RUNNER_TEMP/delta-test/real.spd" "$RUNNER_TEMP/delta-test/reconstructed.apk" || exit 1
+                  hash=$(sha256sum "$asset" | cut -d ' ' -f1) || exit 1
+                  jq --arg asset "$asset" --arg base "$base_hash" --argjson code "$base_code" --arg hash "$hash" --argjson bytes "$bytes" '.deltas += [{format:"SPD1",asset:$asset,baseSha256:$base,baseVersionCode:$code,sha256:$hash,size:$bytes}]' build-manifest.json > "$RUNNER_TEMP/extra-manifest.json" || exit 1
+                  mv "$RUNNER_TEMP/extra-manifest.json" build-manifest.json
+                ); then
+                  count=$((count+1))
+                fi
+              done < "$RUNNER_TEMP/recent-bases"
+              while read -r asset; do assets+=("$asset"); done < <(jq -r '.deltas[]?.asset' build-manifest.json)
+            fi
             assets+=(phone-app.apk phone-app.apk.sha256 build-manifest.json)
           fi
           gh release create "$tag" "${assets[@]}" --verify-tag --prerelease --latest=false --title "Build archive $GITHUB_RUN_ID attempt $GITHUB_RUN_ATTEMPT" --notes "Permanent build checkpoint; not a stable update."
@@ -173,6 +204,35 @@ jobs:
             test "$(stat -c%s "$RUNNER_TEMP/public-candidate.spd")" = "$(jq -r .delta.size build-manifest.json)"
             test "$(sha256sum "$RUNNER_TEMP/public-candidate.spd" | cut -d ' ' -f1)" = "$(jq -r .delta.sha256 build-manifest.json)"
           fi
+          while IFS=
+          verified=false
+          for attempt in $(seq 1 12); do
+            if curl --fail --location --max-time 30 -H "Cache-Control: no-cache" "https://github.com/$GITHUB_REPOSITORY/releases/download/development-channel/build-manifest.json?verify=$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT-$attempt" -o "$RUNNER_TEMP/public-development.json" && cmp -s build-manifest.json "$RUNNER_TEMP/public-development.json"; then
+              verified=true
+              break
+            fi
+            sleep 10
+          done
+          test "$verified" = true
+      - name: Publish verified update
+        if: success() && github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch' && inputs.publish_stable
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          code=$(sed -n 's/.*versionCode = \([0-9]*\).*/\1/p' app/build.gradle.kts)
+          test -n "$code"
+          tag="build-$code"
+          if gh release view "$tag" >/dev/null 2>&1; then
+            echo "Version already published; increment versionCode for a new update."
+          else
+            gh release create "$tag" phone-app.apk --target "$GITHUB_SHA" --title "Phone App build $code" --notes "Verified signed Android update" --latest
+          fi
+\t' read -r asset bytes hash; do
+            curl -fsSL --retry 3 --max-time 120 --max-filesize 209715200 "https://github.com/$GITHUB_REPOSITORY/releases/download/$(jq -r .tag build-manifest.json)/$asset" -o "$RUNNER_TEMP/public-extra.spd"
+            test "$(stat -c%s "$RUNNER_TEMP/public-extra.spd")" = "$bytes"
+            echo "$hash  $RUNNER_TEMP/public-extra.spd" | sha256sum -c -
+          done < <(jq -r '.deltas[]? | [.asset,.size,.sha256] | @tsv' build-manifest.json)
           gh release upload development-channel build-manifest.json --clobber
           verified=false
           for attempt in $(seq 1 12); do
