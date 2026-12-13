@@ -369,3 +369,5 @@ Maintain two independent living checklists: App (owner-observed device/UI behavi
 - R28.01: Alba AudioTrack usage changed from VOICE_COMMUNICATION to MEDIA, retaining SPEECH content type. Source readback verified; compile and device routing pending. R28.02 gain/control pending.
 
 - R28.02: bounded 0–300% PCM gain, default 200%, soft peak limiter and nonfinite sample guard; persisted preference and Settings SeekBar. Source readback verified at 53b88c505da53bbb224593abe5275fc71bc2c167; compile/device tests pending.
+
+- R28.03: replaced focus-changing fullScroll with coalesced scrollTo, follow-latest on open and layout resize, manual upward scrolling suspends following until near bottom. Source verified; compile/device tests pending.
