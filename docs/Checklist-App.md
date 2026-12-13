@@ -367,3 +367,7 @@ Exact source 2022abe789186c1ab356ba03dac3b68b5845e478, 19 commits ahead and 0 be
 
 ### M30 initial owner device feedback — 13 December 2026 NZ
 Owner confirms V30 updated on phone (exact installed versionCode and incremental/full path not yet reported). Speech and subtitles appear synchronized, calm idle face visible, spoken Stop listening cuts microphone conversation mode. Natural blinking not observed; Hello Sophie wake activation fails. Keep both defects open; investigate theme frame manifest/decoder and actual local standby recognition/permissions/status without assuming cause. Subtle breathing, avatar transitions, faster first audio, speaking interruption, restart/memory/settings and incremental delivery require further owner testing. No V30 acceptance or stable publication; corrective V30 candidate only, unrelated deferred V31 items retained.
+
+
+### M30 additional owner device result — speech interruption
+Owner confirms manual microphone-button interruption works, but speaking to Sophie during her response does not interrupt playback. Automatic voice barge-in failed; retain as an open V30.1 corrective item alongside natural blinking and Hello Sophie activation. Existing monitorSpeech defers microphone recognition while voice.isSpeaking() or send is disabled, a source-level candidate cause to verify. Correct with foreground-only recognition, echo rejection and cancellation guards; avoid self-interruption, unintended cloud audio and regressions. No device acceptance or stable promotion.
