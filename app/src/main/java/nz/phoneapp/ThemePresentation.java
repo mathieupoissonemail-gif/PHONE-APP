@@ -16,7 +16,8 @@ final class ThemePresentation {
             themeSound=new android.media.MediaPlayer();
             themeSound.setDataSource(f.getPath());
             themeSound.setAudioAttributes(new android.media.AudioAttributes.Builder().setUsage(android.media.AudioAttributes.USAGE_ASSISTANCE_SONIFICATION).build());
-            themeSound.setOnPreparedListener(p->p.start());
+            themeSound.setOnPreparedListener(p->{if(themeSound==p&&!activity.isDestroyed()&&!activity.isFinishing())p.start();});
+            themeSound.setOnErrorListener((p,what,extra)->{if(themeSound==p){themeSound=null;p.release();}return true;});
             themeSound.setOnCompletionListener(p->{
                 if(themeSound==p){
                     themeSound=null;p.release();}
