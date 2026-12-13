@@ -46,7 +46,7 @@ final class AlbaModelStore {
             if(backup.exists()&&!active.exists())Files.move(backup.toPath(),active.toPath());
             clear(backup);
             if(active.exists())Files.move(active.toPath(),backup.toPath());
-            try{Files.move(stage.toPath(),active.toPath(),StandardCopyOption.ATOMIC_MOVE);context.getSharedPreferences("alba_native_guard",0).edit().remove("initializing").commit();}
+            try{Files.move(stage.toPath(),active.toPath(),StandardCopyOption.ATOMIC_MOVE);context.getSharedPreferences("alba_native_guard",0).edit().remove("initializing").remove("synthesizing").commit();}
             catch(Exception e){if(backup.exists()&&!active.exists())Files.move(backup.toPath(),active.toPath());throw e;}
         }finally{clear(stage);}
     }
