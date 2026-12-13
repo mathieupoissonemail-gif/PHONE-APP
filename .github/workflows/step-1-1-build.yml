@@ -52,8 +52,8 @@ jobs:
       - name: Verify anonymous artwork download
         run: |
           set -euo pipefail
-          curl --fail --location --retry 2 --max-time 120 'https://raw.githubusercontent.com/mathieupoissonemail-gif/PHONE-APP/cbb47a928ac3a0a1dd3e44cc8511e4deb06860b9/themes/Standard-Theme.zip' -o "$RUNNER_TEMP/artwork.zip"
-          echo "070d60e39e91102ee797bc030177178552617b9ddc66a80125d731b27f6d4214  $RUNNER_TEMP/artwork.zip" | sha256sum -c -
+          curl --fail --location --retry 2 --max-time 120 'https://raw.githubusercontent.com/mathieupoissonemail-gif/PHONE-APP/17d3cdfeec1926d92dc373a4089a910f020776c4/themes/Standard-Theme.zip' -o "$RUNNER_TEMP/artwork.zip"
+          echo "6bd9423018a4d6f8274d34f68e478993772118028bc70e0c9ef2eede4e1499d6  $RUNNER_TEMP/artwork.zip" | sha256sum -c -
           unzip -t "$RUNNER_TEMP/artwork.zip"
       - name: Step 1.2.3 - Validate signing credentials
         env:
