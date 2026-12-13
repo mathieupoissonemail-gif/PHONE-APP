@@ -28,6 +28,10 @@ public class MainActivity extends Activity {
     }
     @Override public void onRequestPermissionsResult(int request,String[] permissions,int[] results){
         super.onRequestPermissionsResult(request,permissions,results);
+        if(request==604&&brain!=null){
+            if(results.length>0&&results[0]==android.content.pm.PackageManager.PERMISSION_GRANTED)brain.startStandby();
+            else brain.status.setText("Wake phrase needs microphone permission");
+        }
         if(request==602&&brain!=null){
             if(results.length>0&&results[0]==android.content.pm.PackageManager.PERMISSION_GRANTED)brain.listen();
             else brain.status.setText("Microphone permission denied");
@@ -1011,8 +1015,8 @@ public class MainActivity extends Activity {
         setContentView(root);
         if(savedState==null)themePresentation.showThemeStartup();
     }
-    @Override protected void onResume(){super.onResume();VoiceTrace.mark("activity_resume");}
-    @Override protected void onPause(){VoiceTrace.mark("activity_pause");super.onPause();}
+    @Override protected void onResume(){super.onResume();VoiceTrace.mark("activity_resume");if(brain!=null)brain.setForeground(true);}
+    @Override protected void onPause(){VoiceTrace.mark("activity_pause");if(brain!=null)brain.setForeground(false);super.onPause();}
     @Override protected void onStop(){VoiceTrace.mark("activity_stop");super.onStop();}
     @Override protected void onDestroy(){
         VoiceTrace.mark("activity_destroy");
