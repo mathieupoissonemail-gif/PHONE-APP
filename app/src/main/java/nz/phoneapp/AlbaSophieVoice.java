@@ -14,12 +14,13 @@ final class AlbaSophieVoice implements SophieVoice {
     String status(){
         return status;
     }
-    void reloadVoice(){
+    synchronized void reloadVoice(){
+        if(closed)return;
         stop();
         worker.execute(()->{
-            if(closed||androidControl())return;if(engine!=null){
-                engine.close();engine=null;}
+            if(closed||androidControl())return;
             failed=false;try{
+                if(engine!=null){AlbaEngine old=engine;engine=null;old.close();}
                 VoiceTrace.mark("alba_init_begin");engine=new AlbaEngine(context);VoiceTrace.mark("alba_init_end");status="Alba initialized; awaiting speech";}
             catch(Exception|LinkageError e){
                 failed=true;status="Alba initialization failed: "+e.getClass().getSimpleName()+"; Android fallback";android.util.Log.e("SophieAlba",status,e);}
@@ -80,6 +81,7 @@ final class AlbaSophieVoice implements SophieVoice {
                 boolean began=false;
                 try{
                     if(closed||epoch.get()!=token)return;
+                    if(failed){if(progress!=null)fallback.speakProgress(s,progress);else fallback.speak(s,false,started);return;}
                     if(engine==null){VoiceTrace.mark("alba_init_begin");engine=new AlbaEngine(context);VoiceTrace.mark("alba_init_end");}
                     VoiceTrace.mark("alba_synthesis_begin");com.k2fsa.sherpa.onnx.GeneratedAudio audio=engine.generate(s);VoiceTrace.mark("alba_synthesis_end");
                     if(closed||epoch.get()!=token)return;
@@ -144,11 +146,12 @@ final class AlbaSophieVoice implements SophieVoice {
         catch(Exception ignored){
         }
     }
-    public void close(){
+    public synchronized void close(){
+        if(closed)return;
         closed=true;
         stop();
         worker.execute(()->{
-            if(engine!=null)engine.close();}
+            if(engine!=null){AlbaEngine old=engine;engine=null;try{old.close();}catch(Exception|LinkageError e){android.util.Log.e("SophieAlba","Voice release failed",e);}}}
         );
         worker.shutdown();
         fallback.close();
