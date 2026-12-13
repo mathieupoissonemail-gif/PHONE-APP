@@ -360,10 +360,20 @@ public class MainActivity extends Activity {
         TextView title = new TextView(this);
         title.setText("Sophie settings");
         Button importAlba=new Button(this);
-        importAlba.setText("Import Alba offline voice");
+        importAlba.setText("Download compatible Alba voice");
         // R26: accessed through compact Voice control.
         importAlba.setOnClickListener(v->{
-            android.widget.Toast.makeText(this,"Select en_GB-alba-medium.onnx first",android.widget.Toast.LENGTH_LONG).show();albaImportController.pickAlba(605);}
+            if("Installing".equals(albaImportController.importState))return;
+            albaImportController.importState="Installing";
+            importAlba.setEnabled(false);
+            new Thread(()->{
+                String result;
+                try{new AlbaModelStore(this).downloadCompatible();result="Compatible Alba downloaded. Disable Android diagnostic voice to test.";}
+                catch(Exception e){result="Alba download failed: "+e.getMessage();}
+                final String message=result;
+                albaImportController.importState=message.startsWith("Alba download failed")?"Error":"";
+                runOnUiThread(()->{if(!isFinishing()&&!isDestroyed()){importAlba.setEnabled(true);android.widget.Toast.makeText(this,message,android.widget.Toast.LENGTH_LONG).show();}});
+            },"alba-compatible-download").start();}
         );
         title.setTextSize(28);
         screen.addView(title);
