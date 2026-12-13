@@ -18,3 +18,6 @@ P29-05 Separate App and Code checklist snapshots per version and PRIME stage; ca
 - Inspect current updater and Android install security before selecting delta strategy. Preserve old full update path. Source/version naming change only in R29.
 - Original approved mockup asset is a conversation image pointer (file_0000000094fc81fa9b06f4f01196183f), not yet stored in repo. Use described approved layout, never falsely claim image archived.
 - PRIME P -> R -> I -> M -> E only. After P documentation checkpoint and immutable archival verification, implement on draft-v1.0.29. Build archive and user phone test precede E; stable publishing requires separate explicit permission.
+
+## Owner-approved planning refinement
+Prioritize incremental updates, approved mockup 3 and idle animation. Proposed technical targets A10/A13, A11/A35, A31, A43: recheck current source before repair; only implement outstanding defects. V28 volume, scroll, download improvements and voice fixes are regression-only unless a new defect is established. V28 to V29 normally requires full APK bootstrap because V28 lacks patch application; demonstrate delta with a subsequent V29 candidate. Approved PNG retained in Library /Sophie/V29/. Owner authorizes proceeding; P checkpoint archival and source verification remain required before R changes.
