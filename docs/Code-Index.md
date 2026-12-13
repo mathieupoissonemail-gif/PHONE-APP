@@ -89,3 +89,7 @@ DevelopmentHistory.java and development-history.md archived verbatim at quaranti
 
 ## I26 reconciliation
 P26 planning checkpoint run 49037330685 succeeded at 36bb60b5371e22bb14531623bec9fb74dfd3bf63. R26 History archive verified and active files removed. I26 fixes: manifest icon keys dda7542d/4a7aac53; gallery cache target 220 MiB 53668cf1; navigation mapping ac1369be/309b9e23. Existing themes use Android fallback until custom PNGs supplied; custom package artwork remains pending, not claimed complete. Compilation, device performance and launcher appearance remain M26 tests. Final R/I checkpoint pending. No stable publication.
+
+
+## P27 voice-path audit
+V16 pre-Alba reference uses AndroidSophieVoice; V17 introduced native Alba. V26 Brain.online -> queueSpeech -> AlbaSophieVoice.enqueue -> AlbaEngine.generate -> AudioTrack. Native fatal signals bypass Java fallback; model validation is structural, not inference validation. MainActivity has no explicit background instruction in inspected lifecycle references. V26 source code 38; CI archive step passed in run 49042218638, publication skipped; independent archive byte readback pending. Plan diagnostic phase markers, Android TTS control, exit evidence and text fallback before evidence-led repair. No source changes or quarantine.
