@@ -6,3 +6,6 @@ Re-audit A01–A54 against accepted source; distinguish fixed, partial, open and
 No new features outside checklist scope without approval. Preserve existing memory, models, voices, artwork, signing and updater. GitHub only for project storage.
 ## Pending handover evidence
 V29 candidate source 30e7b24bda0ddaf6b4e740c63c28d177fc78fe47, version 1.0.29 base code 41; actual CI code, run, archive, public pointer, installed version and owner acceptance pending. Stable unchanged. Full bootstrap from V28; incremental test requires later candidate. R/I permanent tags not yet confirmed. Final copy-paste handover must include verified evidence, not guesses.
+
+## V30 priority — APP-008/009
+Investigate Alba first-audio latency and playback-synchronized progressive subtitles. Trace Brain streaming, synthesis queue and audio playback progress; evaluate short clause synthesis, preserve full history and text-only fallback. Test interruption and offline/online modes. Root cause unverified.
