@@ -3,14 +3,14 @@ Shared coordination ledger for the project supervisor (ChatGPT) and implementer 
 
 ## Current assignment
 - Cycle: V32, Batch A — incremental delivery consolidation.
-- Status: READY_FOR_REVIEW — M32 manual archive staging workflow, simulated locally only.
+- Status: REGISTERED — M32 staging workflow active on main; awaiting owner dispatch, no promotion.
 - Approved baseline: c0c7bce7d0382cd905b8108ea848e1525df6158d (owner-installed V31 build 140901).
 - Target integration branch: draft-v1.0.32 (do not push until separately authorized).
 - Review branch: [codex/m32-staging-review](https://github.com/mathieupoissonemail-gif/PHONE-APP/tree/codex/m32-staging-review).
 - Implementation commit: ad5ca9b45d373489084d90355daae06265cade31.
 - Review head: 16fc2f641f1adab0630de03660a691674efebb2b. Candidate draft stays at eeb93c8541a807292ac58302a610743a405f7521.
 - [Assignment](checkpoints/V32/P32-Codex-Brief.md) · [Implementation report](checkpoints/V32/R32-Batch-A-Codex-Report.md).
-- Next: Supervisor inspect staging code and registration safeguards. Separate owner approvals required for integration and dispatch. No promotion authorized.
+- Next: owner manually runs stage-archive.yml on main using exact inputs in approval.json; supervisor verifies completed run and public asset metadata. No promotion authorized.
 
 ## Operating protocol
 1. Owner approves scope. Supervisor records a bounded assignment, baseline, target, permitted files, acceptance tests and safety restrictions here or links a short brief.
@@ -75,3 +75,6 @@ Owner approved moving forward after recommendation to use GitHub Actions rather 
 Codex pushed only [implementation](https://github.com/mathieupoissonemail-gif/PHONE-APP/commit/ad5ca9b45d373489084d90355daae06265cade31) and [evidence](https://github.com/mathieupoissonemail-gif/PHONE-APP/commit/16fc2f641f1adab0630de03660a691674efebb2b) to codex/m32-staging-review. Remote head verified, zero runs observed. Files: .github/workflows/stage-archive.yml and scripts/staging/{approval.json,stage.py,test_stage.py,REVIEW.md}. Manual only, shared concurrency, native contents write, pinned candidate checkout, exact live draft/tag and predecessor checks, approved missing assets only, fresh delivery.py --public replay. Local staging tests 10/10 (simulated partial upload/retry, conflict, drift and mismatches), delivery fixtures 10/10, actionlint 1.7.7, shell syntax, approval bytes and whitespace passed. No live runner, upload or public staging verification. External writers remain outside concurrency control.
 
 GitHub requires default-branch registration. Main currently builds on push and can publish stable. Do not merge the review branch. After separate approval, disable and verify the main push build first, integrate only staging files on main, require an explicit stable gate before re-enabling, and separately authorize dispatch. Keep draft pinned. See [registration proposal](https://github.com/mathieupoissonemail-gif/PHONE-APP/blob/16fc2f641f1adab0630de03660a691674efebb2b/scripts/staging/REVIEW.md). No changes to main, draft, historical workflows or releases.
+
+## M32 registration checkpoint
+Owner disabled old workflow, supervisor verified state disabled_manually (448947935). Inspected all four main workflow triggers, created atomic main commit d381bb5fb9aa9429ce9003f6130e16b646bd6534 from 1b20db50ba7a709e494fb3b53e5b663d196d33e2. Only five exact reviewed staging blobs and legacy build gate changed. Removed main from old push branch list; added publish_stable boolean default false, stable publish requires successful explicit main workflow_dispatch with publish_stable true. No Android changes. Main readback matched; staging workflow active ID 452594266; old build remains disabled; zero push runs; draft unchanged eeb93c8541a807292ac58302a610743a405f7521; latest stable build-34. Do not re-enable legacy build until appropriate future build approval. Dispatch unavailable in supervisor connector; owner can use Actions UI directly, no Codex needed. Inputs: archive_tag=source-run-49148055713-1, source_sha=eeb93c8541a807292ac58302a610743a405f7521, predecessor_sha256=3f8d893f7c927ee0345e6749af908ea360d66ad2c756bff96094b5c46811a6f7. Only archive staging, no development pointer changes. External writers must remain idle during staging.
