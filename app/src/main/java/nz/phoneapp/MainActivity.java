@@ -576,7 +576,7 @@ public class MainActivity extends Activity {
         portraitParams.gravity=android.view.Gravity.START;
         portraitParams.setMargins(inset,0,0,4);
         TextView label=new TextView(this);
-        label.setText("Conversation");
+        label.setText("");
         label.setTextColor(ICE_BLUE);
         label.setTextSize(17);
         label.setTypeface(null,1);
