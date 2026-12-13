@@ -28,7 +28,7 @@ final class ThemeGallery {
         HttpURLConnection c=(HttpURLConnection)new URL(url).openConnection();c.setInstanceFollowRedirects(false);c.setConnectTimeout(15000);c.setReadTimeout(30000);
         if(c.getResponseCode()!=200){int status=c.getResponseCode();c.disconnect();throw new IOException("HTTP "+status);}return c;
     }
-    private boolean valid(JSONObject e){return "Standard-Theme.zip".equals(e.optString("name"))&&"f87971d0563f6a5dd79090424d4c8becd33afca6".equals(e.optString("sha"))&&e.optLong("size")==4214111L;}
+    private boolean valid(JSONObject e){return ApprovedThemes.catalog(e);}
     private File cache(JSONObject e){return new File(root,e.optString("sha")+".zip");}
     private void save(File dest,byte[] data)throws Exception{File tmp=File.createTempFile("gallery-",".tmp",root);try{java.nio.file.Files.write(tmp.toPath(),data);java.nio.file.Files.move(tmp.toPath(),dest.toPath(),java.nio.file.StandardCopyOption.REPLACE_EXISTING);}finally{tmp.delete();}}
     void refresh(Renderer renderer,TextView status){
