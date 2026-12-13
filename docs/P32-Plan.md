@@ -15,3 +15,6 @@ Memory and privacy CX-011,016,017,020–023; speech continuity CX-009,010,018,01
 
 ## Gate
 P is open. Do not implement, run new APK builds or publish until owner approves scope and P checkpoint is recorded. Existing automatic CI may run on implementation pushes; inspect its trigger behavior before coding. Preserve separate App and Code snapshots at P completion. Follow permanent handbook and lean-session rules.
+
+## Live reconciliation — 14 December NZ
+Both draft-v1.0.31 and draft-v1.0.32 verified identical at c0c7bce7d0382cd905b8108ea848e1525df6158d (0 ahead/behind; no changed files). The existing V32 branch is reused, not recreated. Live latest stable tag build-34. Development-channel manifest asset SHA256 3f8d893f7c927ee0345e6749af908ea360d66ad2c756bff96094b5c46811a6f7 equals archive source-run-49101911046-1 manifest metadata; signed APK digest 7d2177a5f84ec710a3a40ce2642f8653036c51cfc077bceab8bc52e9025a98e1, 51,775,673 bytes. This is metadata reconciliation, not fresh device testing. P remains open awaiting first-batch scope approval. No source modifications or new build.
