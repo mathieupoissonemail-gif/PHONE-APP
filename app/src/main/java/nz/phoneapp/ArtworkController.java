@@ -17,6 +17,20 @@ final class ArtworkController {
         if(themed!=null)return new java.io.FileInputStream(themed);
         return activity.getAssets().open(name.equals("sophie-title.jpg")?"sophie-title-r22.jpg":name);
     }
+    android.graphics.drawable.Drawable loadArtwork(String name,int maxDimension)throws java.io.IOException{
+        android.graphics.BitmapFactory.Options bounds=new android.graphics.BitmapFactory.Options();
+        bounds.inJustDecodeBounds=true;
+        try(java.io.InputStream in=openArtwork(name)){android.graphics.BitmapFactory.decodeStream(in,null,bounds);}
+        if(bounds.outWidth<1||bounds.outHeight<1)throw new java.io.IOException("Invalid artwork");
+        android.graphics.BitmapFactory.Options options=new android.graphics.BitmapFactory.Options();
+        options.inSampleSize=1;
+        while(Math.max(bounds.outWidth,bounds.outHeight)/options.inSampleSize>maxDimension*2)options.inSampleSize*=2;
+        try(java.io.InputStream in=openArtwork(name)){
+            android.graphics.Bitmap bitmap=android.graphics.BitmapFactory.decodeStream(in,null,options);
+            if(bitmap==null)throw new java.io.IOException("Cannot decode artwork");
+            return new android.graphics.drawable.BitmapDrawable(activity.getResources(),bitmap);
+        }
+    }
     void downloadArtwork(TextView status,Button button,Runnable reload){
         downloadArtwork(status,button,reload,()->{});
     }
