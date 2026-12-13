@@ -84,7 +84,10 @@ final class ThemeStore {
                     byte[] buffer=new byte[32768];
                     while((e=zip.getNextEntry())!=null){
                         if(++count>180)throw new IOException("Too many theme entries");
-                        File f=resolve(stage,e.getName());
+                        String entryName=e.getName();
+                        if(entryName.equals("Standard-Theme/")&&e.isDirectory())continue;
+                        if(entryName.startsWith("Standard-Theme/"))entryName=entryName.substring("Standard-Theme/".length());
+                        File f=resolve(stage,entryName);
                         if(!seen.add(f.getCanonicalPath()))throw new IOException("Duplicate entry");
                         if(e.isDirectory())continue;
                         if(!e.getName().matches("(?i).+\\.(json|png|jpg|jpeg|webp|ttf|otf|ogg|wav|mp3)"))throw new IOException("Unsupported theme file");
@@ -119,8 +122,9 @@ final class ThemeStore {
                     if(m.optString("name").trim().isEmpty())m.put("name","Sophie V2");
                     Files.write(new File(stage,"manifest.json").toPath(),m.toString().getBytes(java.nio.charset.StandardCharsets.UTF_8));
                 }
-                if(m.getInt("schema")!=1||m.getString("name").trim().isEmpty())throw new IOException("Unsupported theme schema");
+                if(m.getInt("schema")!=1||!"Standard Theme".equals(m.getString("name")))throw new IOException("Unsupported theme schema");
                 JSONObject assets=m.getJSONObject("assets");
+                if(!"avatars/avatar-blink-half.jpg".equals(assets.optString("avatar.blink-half"))||!"avatars/avatar-blink-closed.jpg".equals(assets.optString("avatar.blink-closed")))throw new IOException("Standard blink artwork required");
                 String[][] optional={{"button.close","button-close.png"},{"button.send","button-send.png"},{"preview","theme-preview.png"},{"icon.brain","icon_brain.png"},{"icon.voice","icon_voice.png"},{"icon.language","icon_language.png"},{"icon.clear_brain","icon_clear_brain.png"}};
                 for(String[] pair:optional)if(!assets.has(pair[0])&&new File(stage,pair[1]).isFile())assets.put(pair[0],pair[1]);
                 Files.write(new File(stage,"manifest.json").toPath(),m.toString().getBytes(java.nio.charset.StandardCharsets.UTF_8));
