@@ -17,7 +17,7 @@ android {
   minSdk = 26
   targetSdk = 34
   versionCode = 44
-  versionName = "1.0.31"
+  versionName = "1.0.32"
   ndk { abiFilters += "arm64-v8a" }
  }
  externalNativeBuild { cmake { path = file("src/main/cpp/CMakeLists.txt"); version = "3.22.1" } }

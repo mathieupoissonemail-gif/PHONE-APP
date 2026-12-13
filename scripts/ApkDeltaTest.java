@@ -12,8 +12,15 @@ public class ApkDeltaTest {
         reject(base,patch,out,b,"0".repeat(64),t,target.length());
         reject(base,patch,out,b,p,"0".repeat(64),target.length());
         byte[] bytes=Files.readAllBytes(patch.toPath());
-        Files.write(patch.toPath(),java.util.Arrays.copyOf(bytes,bytes.length-1));
-        reject(base,patch,out,b,ApkDelta.sha256(patch),t,target.length());
+        Path copy=Files.createTempFile(out.toPath().toAbsolutePath().getParent(),"negative-", ".spd");
+        try {
+            Files.write(copy,java.util.Arrays.copyOf(bytes,bytes.length-1));
+            reject(base,copy.toFile(),out,b,ApkDelta.sha256(copy.toFile()),t,target.length());
+            bytes[0]^=1;
+            Files.write(copy,bytes);
+            reject(base,copy.toFile(),out,b,ApkDelta.sha256(copy.toFile()),t,target.length());
+        } finally { Files.deleteIfExists(copy); }
+        if(!p.equals(ApkDelta.sha256(patch))) throw new AssertionError("Patch modified");
         System.out.println("Delta reconstruction and rejection checks passed");
     }
     static void reject(File b,File p,File o,String bh,String ph,String th,long n)throws Exception {
