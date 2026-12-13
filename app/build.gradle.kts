@@ -16,8 +16,8 @@ android {
   applicationId = "nz.phoneapp"
   minSdk = 26
   targetSdk = 34
-  versionCode = 39
-  versionName = "1.0.27"
+  versionCode = 40
+  versionName = "1.0.28"
   ndk { abiFilters += "arm64-v8a" }
  }
  externalNativeBuild { cmake { path = file("src/main/cpp/CMakeLists.txt"); version = "3.22.1" } }
@@ -36,7 +36,7 @@ val fetchSherpaRuntime = tasks.register("fetchSherpaRuntime") {
   val connection = URI("https://github.com/k2-fsa/sherpa-onnx/releases/download/v1.12.20/sherpa-onnx-1.12.20.aar").toURL().openConnection()
   connection.connectTimeout = 30000
   connection.readTimeout = 120000
-  connection.getInputStream().use { input -> temp.outputStream().use { input.copyTo(it) } }
+  connection.getInputStream().use { input -> temp.outputStream().use { out -> val buf = ByteArray(65536); var total = 0L; while (true) { val n = input.read(buf); if (n < 0) break; total += n; require(total <= 250L * 1024 * 1024) { "Sherpa archive too large" }; out.write(buf, 0, n) } } }
   ZipFile(temp).use { zip -> require(zip.getEntry("jni/arm64-v8a/libsherpa-onnx-jni.so") != null) { "Missing ARM64 speech runtime" } }
   Files.move(temp.toPath(), target.toPath(), StandardCopyOption.REPLACE_EXISTING)
  }
@@ -55,7 +55,8 @@ val fetchEspeakData = tasks.register("fetchEspeakData") {
   val connection = URI("https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/espeak-ng-data.zip").toURL().openConnection()
   connection.connectTimeout = 30000
   connection.readTimeout = 120000
-  connection.getInputStream().use { input -> archive.outputStream().use { input.copyTo(it) } }
+  connection.getInputStream().use { input -> archive.outputStream().use { out -> val buf = ByteArray(65536); var total = 0L; while (true) { val n = input.read(buf); if (n < 0) break; total += n; require(total <= 50L * 1024 * 1024) { "eSpeak archive too large" }; out.write(buf, 0, n) } } }
+  var expanded = 0L
   ZipFile(archive).use { zip ->
    val entries = zip.entries()
    while (entries.hasMoreElements()) {
@@ -68,7 +69,7 @@ val fetchEspeakData = tasks.register("fetchEspeakData") {
     val target = File(root, name.substring(index)).canonicalFile
     require(target.toPath().startsWith(root.canonicalFile.toPath())) { "Unsafe phonemizer archive path" }
     target.parentFile.mkdirs()
-    zip.getInputStream(entry).use { input -> target.outputStream().use { input.copyTo(it) } }
+    zip.getInputStream(entry).use { input -> target.outputStream().use { out -> val buf = ByteArray(65536); while (true) { val n = input.read(buf); if (n < 0) break; expanded += n; require(expanded <= 150L * 1024 * 1024) { "eSpeak expanded size exceeded" }; out.write(buf, 0, n) } } }
    }
   }
   require(File(root, "espeak-ng-data/phontab").isFile) { "Missing eSpeak phoneme table" }
