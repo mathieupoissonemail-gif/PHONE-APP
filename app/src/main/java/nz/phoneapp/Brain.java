@@ -65,7 +65,7 @@ public class Brain {
             return "";
         }
     }
-    String online(String q,String key,int current) throws Exception {
+    String online(String q,String key,int current,int[] queued) throws Exception {
         java.net.HttpURLConnection conn=(java.net.HttpURLConnection)new java.net.URL("https://api.groq.com/openai/v1/chat/completions").openConnection();
         try{
             conn.setConnectTimeout(5000);
@@ -76,24 +76,39 @@ public class Brain {
             conn.setRequestProperty("Authorization","Bearer "+key);
             conn.setRequestProperty("Content-Type","application/json");
             org.json.JSONArray messages=memory.onlineMessages(q);
-            byte[] body=new org.json.JSONObject().put("model","openai/gpt-oss-120b").put("messages",messages).put("max_completion_tokens",512).toString().getBytes(StandardCharsets.UTF_8);
+            byte[] body=new org.json.JSONObject().put("model","openai/gpt-oss-120b").put("messages",messages).put("stream",true).put("max_completion_tokens",512).toString().getBytes(StandardCharsets.UTF_8);
             try(OutputStream out=conn.getOutputStream()){
                 out.write(body);
             }
             int code=conn.getResponseCode();
             if(code!=200)throw new IOException("Groq HTTP "+code);
-            ByteArrayOutputStream data=new ByteArrayOutputStream();
-            try(InputStream in=conn.getInputStream()){
-                byte[] buf=new byte[4096];
-                int n;
-                while((n=in.read(buf))!=-1){
+            StringBuilder data=new StringBuilder();
+            boolean complete=false;
+            try(BufferedReader in=new BufferedReader(new InputStreamReader(conn.getInputStream(),StandardCharsets.UTF_8))){
+                String line;
+                while((line=in.readLine())!=null){
                     if(closed||turn!=current)throw new IOException("Cancelled");
-                    data.write(buf,0,n);
-                    if(data.size()>262144)throw new IOException("Response too large");
+                    if(line.length()>262144)throw new IOException("Response event too large");
+                    if(!line.startsWith("data:"))continue;
+                    String event=line.substring(5).trim();
+                    if("[DONE]".equals(event)){complete=true;break;}
+                    org.json.JSONArray choices=new org.json.JSONObject(event).optJSONArray("choices");
+                    if(choices==null||choices.length()==0)continue;
+                    org.json.JSONObject delta=choices.getJSONObject(0).optJSONObject("delta");
+                    if(delta==null)continue;
+                    String chunk=delta.optString("content","");
+                    if(chunk.isEmpty()||delta.isNull("content"))continue;
+                    data.append(chunk);
+                    if(data.length()>262144)throw new IOException("Response too large");
+                    queueSpeech(data.toString(),queued,false,current);
                 }
+            }catch(Exception e){
+                if(closed||turn!=current||data.length()==0)throw e;
+                metric("Online stream interrupted; retaining partial response");
             }
-            String reply=new org.json.JSONObject(new String(data.toByteArray(),StandardCharsets.UTF_8)).getJSONArray("choices").getJSONObject(0).getJSONObject("message").optString("content","").trim();
-            if(reply.isEmpty())throw new IOException("Empty online response");
+            if(!complete&&data.length()==0)throw new IOException("Incomplete online response");
+            String reply=data.toString();
+            if(reply.trim().isEmpty())throw new IOException("Empty online response");
             return reply;
         }
         finally{
@@ -192,7 +207,7 @@ public class Brain {
                         0}
                     ; String direct=memory.directReply(q);String cloud=null;String key=groqKey;if(direct==null&&!key.isEmpty()){
                         try{
-                            cloud=online(q,key,current);VoiceTrace.mark("groq_response_received");metric("Online brain response in "+(now()-inference)+" ms");}
+                            cloud=online(q,key,current,queued);VoiceTrace.mark("groq_response_received");metric("Online brain response in "+(now()-inference)+" ms");}
                         catch(Exception e){
                             metric("Online brain unavailable; offline fallback");}
                     }
@@ -211,11 +226,6 @@ public class Brain {
                     ),StandardCharsets.UTF_8);if(closed||turn!=current){
                         metric("Turn "+current+": cancelled");return;}
                     long finished=now();metric("Turn "+current+": inference "+(finished-inference)+" ms; total to text "+(finished-submitted)+" ms; output chunks="+chunks[0]);if(chunks[0]>1&&finished>first[0])metric("Output chunks/sec: "+String.format(java.util.Locale.ROOT,"%.1f",(chunks[0]-1)*1000.0/(finished-first[0])));memory.add(q,reply);
-                    if(cloud!=null){
-                        a.runOnUiThread(()->{
-                            if(!closed&&turn==current){answer.setText("Sophie: "+reply);VoiceTrace.mark("groq_text_visible");}
-                        });
-                    }
                     queueSpeech(reply,queued,true,current);a.runOnUiThread(()->{
                         if(!closed&&turn==current){
                             status.setText(voice.available()?"Ready":"Offline voice unavailable; text only");refreshHistory();if(chatTranscript!=null)chatTranscript.setText(memory.history());busy(false);}
