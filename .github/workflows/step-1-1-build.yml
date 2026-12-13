@@ -73,7 +73,9 @@ jobs:
           test "$GITHUB_RUN_ATTEMPT" -lt 100
           code=$((100000 + GITHUB_RUN_NUMBER * 100 + GITHUB_RUN_ATTEMPT))
           if [[ "$GITHUB_REF" == refs/heads/draft-v1.0.* ]]; then
-            test "$code" -gt 140901
+            read -r branch floor < <(PYTHONPATH=scripts python3 -B -c 'import delivery as d; print(d.branch(), d.REQUIRED[0][1])')
+            test "$GITHUB_REF" = "refs/heads/$branch"
+            test "$code" -gt "$floor"
           fi
           test "$code" -lt 2100000000
           sed -i -E "s/versionCode = [0-9]+/versionCode = $code/" app/build.gradle.kts

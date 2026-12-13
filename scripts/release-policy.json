@@ -1,0 +1,15 @@
+{
+  "signer": "9c82ba20ae605a7649880214148b40139191cd75e5b4f0694f7b190ecdf2ec12",
+  "installed": {
+    "tag": "source-run-49101911046-1",
+    "code": 140901,
+    "version": "1.0.31",
+    "sha256": "7d2177a5f84ec710a3a40ce2642f8653036c51cfc077bceab8bc52e9025a98e1"
+  },
+  "recovery": {
+    "tag": "source-run-49080580160-1",
+    "code": 138801,
+    "version": "1.0.30",
+    "sha256": "ad8e54f03f82aeb1ce4c874341ed7417e7ac6f2dfb1085db51a21fc938fe73a9"
+  }
+}

@@ -1,4 +1,4 @@
-"""Read-only R32 archive preparation and public revalidation. Run from repo root."""
+"""Read-only development archive preparation and public revalidation. Run from repo root."""
 import argparse
 import hashlib
 import json
@@ -11,13 +11,6 @@ import tempfile
 REPO = "mathieupoissonemail-gif/PHONE-APP"
 API = "https://api.github.com/repos/" + REPO + "/"
 PUBLIC = "https://github.com/" + REPO + "/releases/download/"
-CERT = "9c82ba20ae605a7649880214148b40139191cd75e5b4f0694f7b190ecdf2ec12"
-REQUIRED = (
-    ("source-run-49101911046-1", 140901, "1.0.31",
-     "7d2177a5f84ec710a3a40ce2642f8653036c51cfc077bceab8bc52e9025a98e1"),
-    ("source-run-49080580160-1", 138801, "1.0.30",
-     "ad8e54f03f82aeb1ce4c874341ed7417e7ac6f2dfb1085db51a21fc938fe73a9"),
-)
 LIMIT = 209715200
 TAG = r"source-run-([1-9][0-9]*)-([1-9][0-9]?)"
 
@@ -25,6 +18,42 @@ TAG = r"source-run-([1-9][0-9]*)-([1-9][0-9]?)"
 def require(ok, reason):
     if not ok:
         raise ValueError(reason)
+
+
+VERSION = r"1\.0\.[0-9]{1,6}(?:\.[0-9]{1,6})?"
+
+
+def version_key(name):
+    require(re.fullmatch(VERSION, name), "Unsupported version")
+    parts = tuple(map(int, name.split(".")))
+    return parts + (0,) * (4 - len(parts))
+
+
+def policy(config, gradle):
+    # Android versionName is the sole source for the expected draft branch.
+    version, = re.findall(r'^\s*versionName\s*=\s*"([^"]+)"\s*$', gradle, re.M)
+    signer = config["signer"]
+    require(re.fullmatch("[a-f0-9]{64}", signer), "Invalid signer")
+    bases = []
+    for role in ("installed", "recovery"):
+        b = config[role]
+        require(re.fullmatch(TAG, b["tag"]) and type(b["code"]) is int and
+                0 < b["code"] < 2100000000 and re.fullmatch("[a-f0-9]{64}", b["sha256"]),
+                "Invalid protected base")
+        bases.append((b["tag"], b["code"], b["version"], b["sha256"]))
+    current, recovery = bases
+    require(current[0] != recovery[0] and current[1] > recovery[1] and current[3] != recovery[3]
+            and version_key(version) >= version_key(current[2]) >= version_key(recovery[2]),
+            "Inconsistent protected bases")
+    return version, signer, tuple(bases)
+
+
+EXPECTED, CERT, REQUIRED = policy(json.loads(Path(__file__).with_name("release-policy.json").read_text()),
+                                  Path("app/build.gradle.kts").read_text())
+
+
+def branch():
+    return "draft-v" + EXPECTED
 
 
 def fetch(url, limit):
@@ -43,7 +72,7 @@ def manifest(tag):
             (tag == "development-channel" or m["tag"] == tag) and
             re.fullmatch("[a-f0-9]{64}", m["sha256"]) and
             re.fullmatch("[a-f0-9]{40}", m["commit"]) and
-            re.fullmatch(r"1\.0\.[0-9]{1,6}(?:\.[0-9]{1,6})?", m["versionName"]) and
+            re.fullmatch(VERSION, m["versionName"]) and
             m["ref"] == "refs/heads/draft-v" + m["versionName"] and
             type(m["size"]) is int and 0 < m["size"] <= LIMIT and
             type(m["versionCode"]) is int and 0 < m["versionCode"] < 2100000000,
@@ -57,9 +86,9 @@ def eligible(m, old, run, head):
     if old["versionCode"] == REQUIRED[0][1]:
         require((old["tag"], old["versionCode"], old["versionName"], old["sha256"])
                 == REQUIRED[0], "Installed predecessor mismatch")
-    require(m["versionName"] == "1.0.32" and
-            tuple(map(int, old["versionName"].split("."))) <= (1, 0, 32, 0) and
-            m["versionCode"] > max(140901, old["versionCode"]) and
+    require(m["versionName"] == EXPECTED and m["ref"] == "refs/heads/" + branch() and
+            version_key(REQUIRED[0][2]) <= version_key(old["versionName"]) <= version_key(EXPECTED) and
+            m["versionCode"] > old["versionCode"] and
             run["id"] == rid and run["run_attempt"] == attempt and
             m["versionCode"] == 100000 + 100 * run["run_number"] + attempt and
             run["status"] == "completed" and run["conclusion"] == "success" and
@@ -104,7 +133,7 @@ def prepare(tag, recent, folder, public=False):
             "Predecessor differs from archive")
     rid, attempt = re.fullmatch(TAG, tag).groups()
     run = json.loads(fetch(API + f"actions/runs/{rid}/attempts/{attempt}", 65536))
-    head = json.loads(fetch(API + "branches/draft-v1.0.32", 65536))
+    head = json.loads(fetch(API + "branches/" + branch(), 65536))
     eligible(m, old, run, head["commit"]["sha"])
     url = PUBLIC + tag + "/" if public else None
     require(len(recent) <= 6, "Too many optional bases")
@@ -133,7 +162,10 @@ def prepare(tag, recent, folder, public=False):
     require(len(data) <= 16384, "Manifest exceeds V31 limit")
     if public:
         require(fetch(url + "delivery-manifest.json", 16384) == data, "Public manifest mismatch")
-    require(manifest("development-channel") == old, "Channel changed during verification")
+    final_head = json.loads(fetch(API + "branches/" + branch(), 65536))
+    current = manifest("development-channel")
+    require(current == old, "Channel changed during verification")
+    eligible(m, current, run, final_head["commit"]["sha"])
     (folder/"delivery-manifest.json").write_bytes(data)
     print("Predecessor", old["tag"], "manifest SHA256", hashlib.sha256(data).hexdigest())
 
