@@ -171,7 +171,7 @@ public class MainActivity extends Activity {
             activeThemeView.setText("Current theme: "+new ThemeStore(this).manifest().getString("name"));
         }
         catch(Exception e){
-            activeThemeView.setText("Current theme: Original Sophie");
+            activeThemeView.setText("Current theme: Standard unavailable");
         }
     }
     private void importTheme(android.content.Intent data) {
@@ -196,6 +196,7 @@ public class MainActivity extends Activity {
     @Override public void onCreate(Bundle savedState) {
         setTheme(android.R.style.Theme_Material_NoActionBar);
         super.onCreate(savedState);
+        try{ThemeStore store=new ThemeStore(this);if(store.needsStandardMigration())try(java.io.InputStream in=getAssets().open("standard-theme.zip")){store.install(in);}}catch(Exception e){android.util.Log.e("SophieTheme","Standard migration failed",e);}
         VoiceTrace.init(this);VoiceTrace.mark("activity_create");
         if(android.os.Build.VERSION.SDK_INT>=30){
             try{
