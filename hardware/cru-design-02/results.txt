@@ -1,0 +1,51 @@
+ERC clean. Fresh and stored XML match independent contracts: 30 nets, 164 pins
+Detected in-memory change A_TEST J1.4
+Detected in-memory change POS D1.2
+Detected in-memory change V33 U7.1
+Detected in-memory change P_DIV U6.3
+top/shunt counts, |pin| at 60.25 V + 100 nA, max uA 2 2 0.090409 59.66528
+top/shunt counts, |pin| at 60.25 V + 100 nA, max uA 1 2 0.180396 119.330561
+top/shunt counts, |pin| at 60.25 V + 100 nA, max uA 2 1 0.180547 59.66528
+upper bound off mV, 5.25 + 16.25 V, then two 60.25 V, one short 21.504258 180.785799
+analog gain, pulse gain 0.441997 0.034491
+leak nA, source equivalent mV 0.2 0.204
+leak nA, source equivalent mV 1.0 1.02
+leak nA, source equivalent mV 10.0 10.2
+leak nA, source equivalent mV 100.0 102.0
+input V, linear min/max V before clipping 0 -0.124674 0.124674
+input V, linear min/max V before clipping 5 2.008066 2.424634
+input V, linear min/max V before clipping 16 0.513368 0.592988
+U4 ceiling at 3V, including 50nA 0.708945
+REF with error, V, output high=True 0.192555 0.253322
+REF with error, V, output high=False 0.137501 0.192637
+Pulse Hz, edges/10, first us 100 10 [52, 5060, 10052, 15060]
+Pulse Hz, edges/10, first us 1000 10 [52, 560, 1052, 1560]
+Pulse Hz, edges/10, first us 5000 10 [52, 154, 247, 355]
+Pulse Hz, edges/10, first us 10000 10 [53, 88, 139, 194]
+Pulse Hz, edges/10, first us 25000 0 []
+Analog 17-bit settling us 21634
+Calibration codes at .5/4.5, test 2.345 V, recovered V 1844 16212 8471 2.344933
+Vs Z ms clamp-only A W J I2t 60 10 1 2.33 85.511 0.085511 0.005429
+Vs Z ms clamp-only A W J I2t 60 2 100 11.65 427.555 42.7555 13.57225
+Vs Z ms clamp-only A W J I2t 100 1 400 63.3 2500.0 1000.0 1602.756
+kHz, CA min nF, CB min pF for 75us 243.072289 0.654832 147.928994
+BUS V, ton ns, ramp mV, ripple A, Cmin uF at 0.5% 7.6 1747.368421 23.149984 0.112346 3.579536
+BUS V, ton ns, ramp mV, ripple A, Cmin uF at 0.5% 12 1106.666667 29.417212 0.14276 4.548598
+BUS V, ton ns, ramp mV, ripple A, Cmin uF at 0.5% 53.3 249.155722 37.805228 0.183467 5.845584
+BUS V, ton ns, ramp mV, ripple A, Cmin uF at 0.5% 80 166.0 38.618642 0.187414 5.971357
+0.4 A step us, droop V, from 3.23 V 25 0.049667 3.180333
+0.4 A step us, droop V, from 3.23 V 75 0.133 3.097
+0.4 A step us, droop V, from 3.23 V 100 0.174667 3.055333
+0.4 A step us, droop V, from 3.23 V 200 0.341333 2.888667
+Start A, 372uF 3.45V 1.75ms + 50mA 0.783371
+Vout before ramp, FB pair 0.6% total 3.153082
+Vout before ramp, FB pair 0.6% total 3.30127
+EN V and BUS range 1.35 7.569356 7.823182
+EN V and BUS range 1.44 8.07398 8.344727
+EN V and BUS range 1.45 8.13005 8.402677
+EN V and BUS range 1.55 8.690743 8.982172
+eff, loss W, IC Tj at 85C/60K/W, Ibus at 8V, diode W, filter W 0.8 0.53625 117.175 0.335156 0.402187 0.11233
+eff, loss W, IC Tj at 85C/60K/W, Ibus at 8V, diode W, filter W 0.7 0.919286 140.157143 0.383036 0.459643 0.146716
+Ideal no-load, V Z us peakA finalBUS I2t TVS_J R25_J 16 0.5 200 10.0 15.0 0.000339 0.0 0.000339
+Ideal no-load, V Z us peakA finalBUS I2t TVS_J R25_J 60 10 1000 4.272727 40.0 0.003828 0.072611 0.000371
+Ideal no-load, V Z us peakA finalBUS I2t TVS_J R25_J 60 2 100000 15.666667 40.0 9.025441 37.995729 0.001254
