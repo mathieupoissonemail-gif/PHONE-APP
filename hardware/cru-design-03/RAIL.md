@@ -1,0 +1,25 @@
+# Supply dynamics
+
+**Conditional operating target: 12–16 V.** Allow shutdown and invalidate samples during lower voltage, surge, reset and recovery. No crank continuity promised. Separate 24 V jump screen 60 s. The following are calculations and sensitivity cases, not measured stability.
+
+## Loss and startup
+
+One [ESP32-S3-WROOM-1-N8](https://www.espressif.com/sites/default/files/documentation/esp32-s3-wroom-1_wroom-1u_datasheet_en.pdf) at 3.0–3.6 V. Reserve 500 mA for radio/module, 50 mA for local circuitry including bleed, up to 100 mA additional internal expansion, total 650 mA or 2.21 W at 3.4 V. No external J2 supply. Recheck multi-bank and temperature ratings before expansion.
+
+[Results](results.txt) solve the higher equilibrium root of BUS² − (Vin−1.2)BUS + R·Pout/η = 0. Assume 0.5 Ω lead, 0.1 Ω fuse, R32 and R25 +6%, 0.36 Ω per FET, 11 mΩ shunt, no housekeeping input current. At 12 V and 70/80% efficiency BUS ≈8.65/8.99 V. [LM5164-Q1](https://www.ti.com/lit/ds/symlink/lm5164-q1.pdf) SNVSB51C Eqs 13–14 give turn-on 8.13–8.98 V and turn-off 7.57–8.35 V with 1% resistors. Before radio enable voltage loss is smaller. At 11 V and full load BUS can be 7.23 V. Check dropout, cycling, 6 V/500 ms crank recovery and input-filter interaction. A regulated constant-power load at BUS 8.65 V/3.16 W has incremental impedance ~−24 Ω vs ~5.9 Ω series. DC margin alone cannot establish AC stability. Sweep source impedance and cable resonance with biased C1–3 and VA bank.
+
+At 12 V, 70% efficiency, ~0.365 A produces ~0.47 W R32, ~0.14 W R25 and ~0.44 W D1. Verify axial lead cooling. L2 at 170 mΩ is ~72 mW at 650 mA before temperature and core losses. Assigning all conversion losses to U1 gives 142 °C at 85 °C ambient, 60 K/W enclosure assumption vs TI 43.4 K/W test board, only 8 °C below 150 °C. At 80% the same screen gives 118 °C. No thermal approval.
+
+## Buck, reset and response
+
+Retain TI §7 type-3 constant-on-time approach with 68 µH MSS1246T, 2.2 nF bootstrap and two 2.2 µF/100 V input ceramics from the example. Require ≥2.2 µF effective at BUS. Verify L2 hot saturation above 1.75 A and soft-start margins under DC bias. Use 178k/100k FB to raise nominal from 3.228 to 3.336 V. Reference 1.181–1.218 V and assumed ±0.6% total resistor error give 3.258 V minimum before ramp and 3.479 V high including half of a 48 mV FB ramp. Check actual reference, bias and ripple. Higher set point reduces load-release headroom.
+
+- TI Eq 12 gives 251 kHz with R3=33.2k. At 80 V the calculated 166 ns on-time exceeds 50 ns. At −20% L, ≤234 mA pp ripple across screened points, peak ~0.767 A at 650 mA load vs 1.25 A minimum peak current limit. Valley below 0.95 A. Eq 21 ideal minimum for 0.5% ripple is ~7 µF at this ripple. At 80 mΩ, ESR alone could contribute 18.7 mV pp above that target. Check discontinuous operation.
+- Eqs 24–26 require CA ≥622 pF, CB ≥141 pF for a 75 µs design target. C5 2.2 nF, C6 220 pF, R7 150k. Product 330 µs vs ~479 µs maximum at 12 V for 20 mV. Ideal ramp 29.1 mV nominal and 22.5 mV at 7.57 V. Even 20% shorter on time with 10% larger RC gives ~16.4 mV vs 12 mV low-line guidance. Confirm actual in-phase FB ripple, burst behavior and absence of multiple pulsing. These equations do not predict closed-loop response time.
+- Estimated output charging 372 µF × 3.479 V / 1.75 ms plus 50 mA = 0.790 A. This uses maximum assumed capacitance and fastest specified soft start. Screen concurrent U8 ramp, current-limit cycling and actual pre-reset load. [TPS3808G33-Q1](https://www.ti.com/lit/ds/symlink/tps3808-q1.pdf) CT open, reset release 12–28 ms after threshold, active low on EN. 3.07 V ±1.5% trips at 3.024–3.116 V. A 20 µs detection interval under 0.4 A deficit loses 33 mV at 240 µF, exceeding the 24 mV low-corner margin above 3.0 V. Short-dip rejection and residual V33 can complicate restart. Test EN fall, startup and rapid power cycles.
+
+## Radio step bounds
+
+Pair of 150 µF 6SVPC150M candidates. No verified cold ESR, aged capacitance or hot life curves in this package. Ignore beneficial local ceramics. Assume nominal 300 µF/15 mΩ, tolerance 240/20, hot-aged stress 210/40 and severe cold stress 180/80. These are requirements/sensitivity examples, not Panasonic limits. Require manufacturer curves and actual impedance measurements over temperature.
+
+For a 0.4 A step, ΔV = 0.4(ESR + delay/C) with no response. At 240 µF total and 20 mΩ, high-corner reset budget is 80.4 µs, 75 µs minimum 3.125 V. At 180 µF and 80 mΩ budget shrinks to 49.5 µs. A sustained 100 µs release from high line can exceed 3.6 V even at nominal capacitance if surplus current persists. For a second estimate allow 8 or 25 µs control delay then linear 0.4 A current adjustment at 81.6 µH, using 7.57−3.6 V on application and 3 V on release. Cold 25 µs example gives 3.161–3.579 V before ripple, only 21 mV upper headroom. This optimistic full-drive slope omits switching minima, load phase and parasitics. Validate both polarities with real loop, RF bursts and reset traces. **Hold rail approval.**

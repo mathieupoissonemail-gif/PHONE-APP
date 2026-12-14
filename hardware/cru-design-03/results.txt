@@ -1,0 +1,84 @@
+ERC clean. Fresh and stored XML match independent contracts: 43 nets, 229 pins
+Detected in-memory change A_TEST J1.4
+Detected in-memory change POS D1.2
+Detected in-memory change V33 U7.1
+Detected in-memory change P_DIV U2.5
+Detected in-memory change RTN U8.25
+Detected in-memory change OV U8.16
+Detected in-memory change VA Q1.2
+Detected in-memory change CATH R37.1
+Stored XML references and values match BOM: 88
+top/shunt counts, |pin| at 60.25 V + 100 nA, max uA 2 2 0.090409 59.66528
+top/shunt counts, |pin| at 60.25 V + 100 nA, max uA 1 2 0.180396 119.330561
+top/shunt counts, |pin| at 60.25 V + 100 nA, max uA 2 1 0.180547 59.66528
+upper bound off mV, 5.25 + 16.25 V, then two 60.25 V, one short 21.504258 180.785799
+analog gain, pulse gain 0.441997 0.034491
+leak nA, source equivalent mV 0.2 0.204
+leak nA, source equivalent mV 1.0 1.02
+leak nA, source equivalent mV 10.0 10.2
+leak nA, source equivalent mV 100.0 102.0
+input V, linear min/max V before clipping 0 -0.124674 0.124674
+input V, linear min/max V before clipping 5 2.008066 2.424634
+input V, linear min/max V before clipping 16 0.513368 0.592988
+U4 ceiling at 3V, including 50nA 0.708945
+REF with error, V, output high=True 0.192555 0.253322
+REF with error, V, output high=False 0.137501 0.192637
+Pulse Hz, edges/10, first us 100 10 [52, 5060, 10052, 15060]
+Pulse Hz, edges/10, first us 1000 10 [52, 560, 1052, 1560]
+Pulse Hz, edges/10, first us 5000 10 [52, 154, 247, 355]
+Pulse Hz, edges/10, first us 10000 10 [53, 88, 139, 194]
+Pulse Hz, edges/10, first us 25000 0 []
+Analog 17-bit settling us 21634
+Calibration codes at .5/4.5, test 2.345 V, recovered V 1844 16212 8471 2.344933
+shunt each, worst open pin V, source uV per uV offset 3000 0.180547 681.0
+shunt each, worst open pin V, source uV per uV offset 3900 0.234501 524.076923
+shunt each, worst open pin V, source uV per uV offset 5100 0.306289 401.0
+Surge: Vs Rs ms | full-on peak A, VA12us VA20us, time65_us, R32_J, line_I2t, max_Q1_W, max_Q1_J12us
+step 60 2 100 11.760094 34.792226 40.122771 -1 0.005148 0.00166 176.401411 0.002117
+R33 W J / Zener W J / off Q1 J at 250uA 0.051717 0.005172 0.181818 0.018182 0.0015
+simulation ns VApeak Q1_peak_W Q1_mJ 20.0 34.169282 32.809372 0.108568
+simulation ns VApeak Q1_peak_W Q1_mJ 10.0 34.164486 32.816836 0.108554
+step 100 1 400 24.378352 51.211698 63.69355 20.992161 0.022122 0.007132 609.458801 0.007314
+R33 W J / Zener W J / off Q1 J at 250uA 0.633535 0.253414 0.505051 0.20202 0.01
+simulation ns VApeak Q1_peak_W Q1_mJ 20.0 49.420059 156.757031 0.648368
+simulation ns VApeak Q1_peak_W Q1_mJ 10.0 49.40778 156.805079 0.648229
+OV pin, RAW min/max 0.533 26.634277 27.742384
+OV pin, RAW min/max 0.573 28.634673 29.822788
+OV pin, RAW min/max 0.585 29.234792 30.446909
+OV pin, RAW min/max 0.63 31.485238 32.787364
+input V eff BUS I R32_W buck_Tj85_60K/W 11 0.7 7.227571 0.436819 0.667457 141.828571
+input V eff BUS I R32_W buck_Tj85_60K/W 11 0.8 7.68238 0.359589 0.452306 118.15
+input V eff BUS I R32_W buck_Tj85_60K/W 12 0.7 8.650782 0.364955 0.465905 141.828571
+input V eff BUS I R32_W buck_Tj85_60K/W 12 0.8 8.990493 0.307269 0.330261 118.15
+input V eff BUS I R32_W buck_Tj85_60K/W 16 0.7 13.413949 0.235363 0.193774 141.828571
+input V eff BUS I R32_W buck_Tj85_60K/W 16 0.8 13.604163 0.203063 0.144238 118.15
+input V eff BUS I R32_W buck_Tj85_60K/W 24 0.7 21.953084 0.143813 0.072346 141.828571
+input V eff BUS I R32_W buck_Tj85_60K/W 24 0.8 22.062628 0.125212 0.054842 118.15
+FSW kHz CAmin nF CBmin pF 251.204819 0.621723 140.449438
+BUS, ton ns, ramp mV, ripple A at -20% L 7.57 1754.293263 22.508114 0.136538
+BUS, ton ns, ramp mV, ripple A at -20% L 12 1106.666667 29.05503 0.176253
+BUS, ton ns, ramp mV, ripple A at -20% L 24 553.333333 34.648727 0.210185
+BUS, ton ns, ramp mV, ripple A at -20% L 53.3 249.155722 37.723686 0.228839
+BUS, ton ns, ramp mV, ripple A at -20% L 80 166.0 38.564315 0.233938
+FB min, max incl 48mV pp ramp on high side 3.258104 3.479449
+uF ohm, Vmin for +0.4A at 25/75/100/200us, release Vmax at 100us, reset budget us 300 0.015 3.218771 3.152104 3.118771 2.985438 3.618783 102.040721
+uF ohm, Vmin for +0.4A at 25/75/100/200us, release Vmax at 100us, reset budget us 240 0.02 3.208438 3.125104 3.083438 2.916771 3.654116 80.432577
+uF ohm, Vmin for +0.4A at 25/75/100/200us, release Vmax at 100us, reset budget us 210 0.04 3.194485 3.099247 3.051628 2.861152 3.685925 66.178504
+uF ohm, Vmin for +0.4A at 25/75/100/200us, release Vmax at 100us, reset budget us 180 0.08 3.170549 3.059438 3.003882 2.78166 3.733671 49.524432
+startup A 372uF 1.75ms 0.789631
+analog pulse, NZD single dual economy_quad precision_quad, dual +/-30% 4 2 114.7 105.7 102.7 114.7 73.99 137.41
+analog pulse, NZD single dual economy_quad precision_quad, dual +/-30% 8 4 157.4 139.4 127.4 145.4 97.58 181.22
+analog pulse, NZD single dual economy_quad precision_quad, dual +/-30% 16 8 242.8 206.8 182.8 218.8 144.76 268.84
+apply uF delay_us ramp_us extreme_V 240 8 8.221662 3.22992
+release uF delay_us ramp_us extreme_V 240 8 10.88 3.509849
+apply uF delay_us ramp_us extreme_V 240 25 8.221662 3.201586
+release uF delay_us ramp_us extreme_V 240 25 10.88 3.538183
+apply uF delay_us ramp_us extreme_V 180 8 8.221662 3.199191
+release uF delay_us ramp_us extreme_V 180 8 10.88 3.541316
+apply uF delay_us ramp_us extreme_V 180 25 8.221662 3.161414
+release uF delay_us ramp_us extreme_V 180 25 10.88 3.579094
+100V load line Vds A W 10 21.940517 219.405168
+100V load line Vds A W 25 18.283764 457.0941
+100V load line Vds A W 50 12.189176 609.458801
+100V load line Vds A W 75 6.094588 457.0941
+100V load line Vds A W 100 0.0 0.0
