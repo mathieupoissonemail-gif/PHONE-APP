@@ -1,0 +1,13 @@
+** Drc report for divider.kicad_pcb **
+** Created on 2026-12-14T11:30:52+0000 **
+
+** Found 0 DRC violations **
+
+** Found 0 unconnected pads **
+
+** Found 1 Footprint errors **
+[footprint_symbol_mismatch]: Value (R1) doesn't match symbol value (22k).
+    Local override; warning
+    @(105.0000 mm, 95.0000 mm): Footprint R1
+
+** End of Report **

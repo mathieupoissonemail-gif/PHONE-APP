@@ -1,0 +1,13 @@
+# CRU bench test · KiCad 9
+
+[Review the schematic](results/divider.pdf) · [Run log](results/run.log) · [ERC](results/erc.txt) · [DRC and parity](results/drc.txt) · [Negative control](results/negative-control.txt)
+
+This 20 × 27 mm two-layer board uses through-hole parts and 0.4 mm traces on bottom copper. J1 pin 1 takes 3.30 V, pin 2 exposes the midpoint and pin 3 is ground. R1 and R2 are each 10 kΩ. The ideal unloaded output is 3.30 × 10 / (10 + 10) = 1.65 V and supply current is 165 µA. These are calculations. No physical measurements, simulation, manufacturing qualification or vehicle tests were performed. Keep this fixture off vehicle wiring.
+
+## Repeat without a GUI
+
+1. Use a separate checkout and a new CRU branch based on the intended revision. Keep changes inside the hardware directory. On Debian 13 the tested packages were kicad 9.0.2+dfsg-1, kicad-symbols and kicad-footprints 9.0.2-1, and kicad-templates 9.0.0-1. If absent, install with administrator rights using `apt-get install kicad kicad-symbols kicad-footprints kicad-templates poppler-utils`. Use system Python for the KiCad 9 pcbnew bindings. Recheck compatibility before upgrading.
+2. From hardware/cru-test run `./verify.sh` to check saved files or `./verify.sh --rebuild` to overwrite the fixture from generate.py and check it. Both refresh results. The script loads stock library tables in a temporary home. An initial run without the symbol table produced three library warnings. No warning filters were needed. Direct Python and CLI operation covered this test, so Konnect-EDA was neither required nor tested.
+3. Require exit 0. The verified design had zero ERC errors or warnings, zero DRC violations, zero unrouted pads and zero parity issues. Compare the exported XML against the expected three nets and resistor values. The final check intentionally changes one PCB resistor to 22 kΩ in a temporary copy. One parity warning and exit 5 confirm detection. The saved design stays at 10 kΩ.
+4. Render with `pdftoppm -png -singlefile results/divider.pdf /tmp/cru-review` and inspect labels and pin numbers. Expect timestamps, paths and generated object IDs to vary. Review the staged diff against the branch base, commit only the CRU directory, push the test branch and verify its remote SHA. Share commit links with reviewers who have repository read access. Keep application promotion and stable builds separate.
+5. For subsequent circuits create a sibling project, adapt the generator, expected nets, checks and fault injection, and set fabrication rules for the selected process. Review component ratings, footprints and protection separately before fabrication. This fixture uses default KiCad rules.

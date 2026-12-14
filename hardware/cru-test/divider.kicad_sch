@@ -1,0 +1,330 @@
+(kicad_sch (version 20231120) (generator "cru")
+(uuid bab0ff99-578b-539b-a23c-33fb270bf2bd) (paper "A5")
+(title_block (title "CRU   /   Bench divider") (rev "01"))
+(lib_symbols (symbol "Device:R"
+		(pin_numbers
+			(hide yes)
+		)
+		(pin_names
+			(offset 0)
+		)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(property "Reference" "R"
+			(at 2.032 0 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "R"
+			(at 0 0 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at -1.778 0 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" "~"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Resistor"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "ki_keywords" "R res resistor"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "ki_fp_filters" "R_*"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(symbol "R_0_1"
+			(rectangle
+				(start -1.016 -2.54)
+				(end 1.016 2.54)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "R_1_1"
+			(pin passive line
+				(at 0 3.81 270)
+				(length 1.27)
+				(name "~"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 0 -3.81 90)
+				(length 1.27)
+				(name "~"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(embedded_fonts no)
+	) (symbol "Connector_Generic:Conn_01x03"
+		(pin_names
+			(offset 1.016)
+			(hide yes)
+		)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(property "Reference" "J"
+			(at 0 5.08 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "Conn_01x03"
+			(at 0 -5.08 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" "~"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Generic connector, single row, 01x03, script generated (kicad-library-utils/schlib/autogen/connector/)"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "ki_keywords" "connector"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "ki_fp_filters" "Connector*:*_1x??_*"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(symbol "Conn_01x03_1_1"
+			(rectangle
+				(start -1.27 3.81)
+				(end 1.27 -3.81)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(rectangle
+				(start -1.27 2.667)
+				(end 0 2.413)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(rectangle
+				(start -1.27 0.127)
+				(end 0 -0.127)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(rectangle
+				(start -1.27 -2.413)
+				(end 0 -2.667)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin passive line
+				(at -5.08 2.54 0)
+				(length 3.81)
+				(name "Pin_1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -5.08 0 0)
+				(length 3.81)
+				(name "Pin_2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -5.08 -2.54 0)
+				(length 3.81)
+				(name "Pin_3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(embedded_fonts no)
+	))
+(symbol (lib_id "Device:R") (at 85.09 50.8 0) (unit 1)
+    (in_bom yes)(on_board yes)(uuid f836276a-5f99-5002-b0fa-05303cce0327)
+    (property "Reference" "R1" (at 88.09 49.529999999999994 0)(effects(font(size 1.27 1.27))(justify left)))
+    (property "Value" "10k" (at 88.09 52.07 0)(effects(font(size 1.27 1.27))(justify left)))
+    (property "Footprint" "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal" (at 85.09 50.8 0)(effects(font(size 1 1)) hide))
+    (instances(project "divider" (path "/bab0ff99-578b-539b-a23c-33fb270bf2bd" (reference "R1")(unit 1)))))
+(symbol (lib_id "Device:R") (at 85.09 71.12 0) (unit 1)
+    (in_bom yes)(on_board yes)(uuid e1496b14-bf28-5442-87ac-838ef0027fa9)
+    (property "Reference" "R2" (at 88.09 69.85000000000001 0)(effects(font(size 1.27 1.27))(justify left)))
+    (property "Value" "10k" (at 88.09 72.39 0)(effects(font(size 1.27 1.27))(justify left)))
+    (property "Footprint" "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal" (at 85.09 71.12 0)(effects(font(size 1 1)) hide))
+    (instances(project "divider" (path "/bab0ff99-578b-539b-a23c-33fb270bf2bd" (reference "R2")(unit 1)))))
+(symbol (lib_id "Connector_Generic:Conn_01x03") (at 124.46 60.96 0) (unit 1)
+    (in_bom yes)(on_board yes)(uuid 01cad446-9fc4-550e-902f-1ef81f388d7e)
+    (property "Reference" "J1" (at 127.46 59.69 0)(effects(font(size 1.27 1.27))(justify left)))
+    (property "Value" "BENCH" (at 127.46 62.230000000000004 0)(effects(font(size 1.27 1.27))(justify left)))
+    (property "Footprint" "Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical" (at 124.46 60.96 0)(effects(font(size 1 1)) hide))
+    (instances(project "divider" (path "/bab0ff99-578b-539b-a23c-33fb270bf2bd" (reference "J1")(unit 1)))))
+(wire(pts(xy 85.09 46.99)(xy 85.09 40.64))(stroke(width 0)(type default)))
+(wire(pts(xy 85.09 40.64)(xy 110.49 40.64))(stroke(width 0)(type default)))
+(wire(pts(xy 110.49 40.64)(xy 110.49 58.42))(stroke(width 0)(type default)))
+(wire(pts(xy 110.49 58.42)(xy 119.38 58.42))(stroke(width 0)(type default)))
+(label "VIN" (at 85.09 40.64 0)(effects(font(size 1.27 1.27))(justify left bottom)))
+(wire(pts(xy 85.09 54.61)(xy 85.09 60.96))(stroke(width 0)(type default)))
+(wire(pts(xy 85.09 60.96)(xy 85.09 67.31))(stroke(width 0)(type default)))
+(wire(pts(xy 85.09 60.96)(xy 119.38 60.96))(stroke(width 0)(type default)))
+(label "MID" (at 90.17 60.96 0)(effects(font(size 1.27 1.27))(justify left bottom)))
+(wire(pts(xy 85.09 74.93)(xy 85.09 81.28))(stroke(width 0)(type default)))
+(wire(pts(xy 85.09 81.28)(xy 110.49 81.28))(stroke(width 0)(type default)))
+(wire(pts(xy 110.49 81.28)(xy 110.49 63.5))(stroke(width 0)(type default)))
+(wire(pts(xy 110.49 63.5)(xy 119.38 63.5))(stroke(width 0)(type default)))
+(label "GND" (at 85.09 81.28 0)(effects(font(size 1.27 1.27))(justify left bottom)))
+(junction(at 85.09 60.96)(diameter 0)(color 0 0 0 0))(text "CRU  /  01     Bench voltage divider" (at 70 25 0)(effects(font(size 2.5 2.5))(justify left)))(text "3.30 V input    /    1.65 V nominal output    /    165 uA unloaded" (at 70 31 0)(effects(font(size 1.4 1.4))(justify left)))(text "J1     1   VIN          2   MID          3   GND" (at 70 94 0)(effects(font(size 1.4 1.4))(justify left)))(text "Bench use only. Do not connect to vehicle wiring." (at 70 100 0)(effects(font(size 1.4 1.4))(justify left)))(sheet_instances(path "/"(page "1"))))
