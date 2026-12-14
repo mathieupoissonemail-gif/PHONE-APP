@@ -1,0 +1,80 @@
+ERC clean. Fresh and stored XML match independent contracts: 43 nets, 233 pins
+Detected in-memory change A_TEST J1.4
+Detected in-memory change POS D1.2
+Detected in-memory change V33 U7.1
+Detected in-memory change P_DIV U6.3
+Detected in-memory change A_FB U6.4
+Detected in-memory change V33 C18.1
+Detected in-memory change RTN U8.25
+Detected in-memory change OV U8.16
+Detected in-memory change VA Q1.2
+Detected in-memory change CATH R37.1
+Stored XML references and values match BOM: 90
+Fresh BOM values and both DBV symbol pin names match
+top/shunt counts, |pin| at 60.25 V + 100 nA, max uA 2 2 0.090409 59.66528
+top/shunt counts, |pin| at 60.25 V + 100 nA, max uA 1 2 0.180396 119.330561
+top/shunt counts, |pin| at 60.25 V + 100 nA, max uA 2 1 0.180547 59.66528
+upper bound off mV, 5.25 + 16.25 V, then two 60.25 V, one short 21.504258 180.785799
+analog gain, pulse gain 0.441997 0.034491
+leak nA, source equivalent mV 0.2 0.204
+leak nA, source equivalent mV 1.0 1.02
+leak nA, source equivalent mV 10.0 10.2
+leak nA, source equivalent mV 100.0 102.0
+input V, linear min/max V before clipping 0 -0.124674 0.124674
+input V, linear min/max V before clipping 5 2.008066 2.424634
+input V, linear min/max V before clipping 16 0.513368 0.592988
+U4 ceiling at 3V, including 50nA 0.708945
+REF with error, V, output high=True 0.192555 0.253322
+REF with error, V, output high=False 0.137501 0.192637
+Pulse Hz V duty GBW, edges/10, first us 100 12 0.5 350000 10 [52, 5060, 10052, 15060]
+Pulse Hz V duty GBW, edges/10, first us 1000 12 0.5 350000 10 [52, 560, 1052, 1560]
+Pulse Hz V duty GBW, edges/10, first us 5000 12 0.5 350000 10 [52, 154, 247, 355]
+Pulse Hz V duty GBW, edges/10, first us 10000 12 0.5 350000 10 [53, 88, 139, 194]
+Pulse Hz V duty GBW, edges/10, first us 25000 12 0.5 350000 0 []
+Pulse Hz V duty GBW, edges/10, first us 1000 12 0.05 245000 0 []
+Pulse Hz V duty GBW, edges/10, first us 1000 5 0.5 350000 0 []
+Pulse Hz V duty GBW, edges/10, first us 1000 12 0.5 245000 10 [67, 578, 1067, 1578]
+Analog 17-bit settling us 21634
+Calibration codes at 1/4.5, test 2.345 V, recovered V 3640 16212 8471 2.344933
+normal A/P count, uA, V across 1010 ohm 1 1 21.291345 0.021504
+one series short at 16.25 A/P count, uA, V across 1010 ohm 1 1 37.38364 0.037757
+stress A/P count, uA, V across 1010 ohm 1 1 119.330561 0.120524
+stress one short A/P count, uA, V across 1010 ohm 1 1 178.995841 0.180786
+stress one short per channel A/P count, uA, V across 1010 ohm 1 1 238.661121 0.241048
+normal A/P count, uA, V across 1010 ohm 16 8 211.923153 0.214042
+one series short at 16.25 A/P count, uA, V across 1010 ohm 16 8 228.015449 0.230296
+stress A/P count, uA, V across 1010 ohm 16 8 1431.966726 1.446286
+stress one short A/P count, uA, V across 1010 ohm 16 8 1491.632006 1.506548
+stress one short per channel A/P count, uA, V across 1010 ohm 16 8 2863.933452 2.892573
+leak nA, min source V to clear 85mV screen 0 0.471682
+leak nA, min source V to clear 85mV screen 1 0.472712
+leak nA, min source V to clear 85mV screen 10 0.481984
+leak nA, min source V to clear 85mV screen 100 0.574702
+Ceff uF, VA 12 and 20us 3.3 68.680284 82.655812
+Ceff uF, VA 12 and 20us 6.6 51.211698 63.69355
+Ceff uF, VA 12 and 20us 11 41.747461 51.211698
+Ceff uF to limit VA to 57V at 20us 8.560818
+rail, efficiency, BUS at 12V 3.4 0.7 8.650782
+rail, efficiency, BUS at 12V 3.4 0.8 8.990493
+rail, efficiency, BUS at 12V 5 0.7 6.748412
+rail, efficiency, BUS at 12V 5 0.8 7.688217
+rail, efficiency, BUS at 12V 5.25 0.7 6.071658
+rail, efficiency, BUS at 12V 5.25 0.8 7.409909
+Vin, LDO loss W and Tj at 85C 5 1.105 135.4985
+Vin, LDO loss W and Tj at 85C 5.25 1.33614 146.061598
+buck uF mOhm us apply release 300 15.0 25 3.218771 3.518783
+buck uF mOhm us apply release 300 15.0 100 3.118771 3.618783
+buck uF mOhm us apply release 240 20.0 25 3.208438 3.529116
+buck uF mOhm us apply release 240 20.0 100 3.083438 3.654116
+buck uF mOhm us apply release 210 40.0 25 3.194485 3.543068
+buck uF mOhm us apply release 210 40.0 100 3.051628 3.685925
+buck uF mOhm us apply release 180 80.0 25 3.170549 3.567005
+buck uF mOhm us apply release 180 80.0 100 3.003882 3.733671
+LDO uF mOhm us apply release 300 15.0 25 3.155067 3.444933
+LDO uF mOhm us apply release 300 15.0 100 3.055067 3.544933
+LDO uF mOhm us apply release 240 20.0 25 3.144733 3.455267
+LDO uF mOhm us apply release 240 20.0 100 3.019733 3.580267
+LDO uF mOhm us apply release 210 40.0 25 3.130781 3.469219
+LDO uF mOhm us apply release 210 40.0 100 2.987924 3.612076
+LDO uF mOhm us apply release 180 80.0 25 3.106844 3.493156
+LDO uF mOhm us apply release 180 80.0 100 2.940178 3.659822

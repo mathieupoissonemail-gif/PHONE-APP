@@ -1,0 +1,2921 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<export version="E">
+  <design>
+    <source>/workspace/work/four/hardware/cru-design-04/CRU04.kicad_sch</source>
+    <date>2026-12-15T07:22:25+1300</date>
+    <tool>Eeschema 9.0.2+dfsg-1</tool>
+    <sheet number="1" name="/" tstamps="/">
+      <title_block>
+        <title>CRU-04   /   Corrective electrical review</title>
+        <company/>
+        <rev>04</rev>
+        <date/>
+        <source>CRU04.kicad_sch</source>
+        <comment number="1" value=""/>
+        <comment number="2" value=""/>
+        <comment number="3" value=""/>
+        <comment number="4" value=""/>
+        <comment number="5" value=""/>
+        <comment number="6" value=""/>
+        <comment number="7" value=""/>
+        <comment number="8" value=""/>
+        <comment number="9" value=""/>
+      </title_block>
+    </sheet>
+  </design>
+  <components>
+    <comp ref="C1">
+      <value>2u2-100V</value>
+      <fields>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="CRU" part="C1" description=""/>
+      <property name="Sheetname" value=""/>
+      <property name="Sheetfile" value="CRU04.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>c49c69c4-1472-4c51-aece-094022247103</tstamps>
+    </comp>
+    <comp ref="C2">
+      <value>2u2-100V</value>
+      <fields>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="CRU" part="C2" description=""/>
+      <property name="Sheetname" value=""/>
+      <property name="Sheetfile" value="CRU04.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>cf1488ad-0c06-49b0-9d4c-cd2792984681</tstamps>
+    </comp>
+    <comp ref="C3">
+      <value>100n-100V</value>
+      <fields>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="CRU" part="C3" description=""/>
+      <property name="Sheetname" value=""/>
+      <property name="Sheetfile" value="CRU04.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>ad41d191-fc93-48f3-9758-93448c9f6f47</tstamps>
+    </comp>
+    <comp ref="C4">
+      <value>2n2-50V</value>
+      <fields>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="CRU" part="C4" description=""/>
+      <property name="Sheetname" value=""/>
+      <property name="Sheetfile" value="CRU04.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>d59d6acc-4dd1-449a-8242-7645b2a55aef</tstamps>
+    </comp>
+    <comp ref="C5">
+      <value>2n2</value>
+      <fields>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="CRU" part="C5" description=""/>
+      <property name="Sheetname" value=""/>
+      <property name="Sheetfile" value="CRU04.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>7804569c-760a-45ad-b32e-f124b2cc2697</tstamps>
+    </comp>
+    <comp ref="C6">
+      <value>220p</value>
+      <fields>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="CRU" part="C6" description=""/>
+      <property name="Sheetname" value=""/>
+      <property name="Sheetfile" value="CRU04.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>35af78c5-5ad4-4499-9890-7b1e81e8a974</tstamps>
+    </comp>
+    <comp ref="C7">
+      <value>150u</value>
+      <fields>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="CRU" part="C7" description=""/>
+      <property name="Sheetname" value=""/>
+      <property name="Sheetfile" value="CRU04.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>53a1b7d3-8769-434b-a398-3f37792f86d3</tstamps>
+    </comp>
+    <comp ref="C8">
+      <value>150u</value>
+      <fields>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="CRU" part="C8" description=""/>
+      <property name="Sheetname" value=""/>
+      <property name="Sheetfile" value="CRU04.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>ee0fc703-3c2f-4141-9910-6bd9179cfc7d</tstamps>
+    </comp>
+    <comp ref="C9">
+      <value>100n</value>
+      <fields>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="CRU" part="C9" description=""/>
+      <property name="Sheetname" value=""/>
+      <property name="Sheetfile" value="CRU04.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>66288210-62cb-42c4-9110-51353bb20a28</tstamps>
+    </comp>
+    <comp ref="C10">
+      <value>10u</value>
+      <fields>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="CRU" part="C10" description=""/>
+      <property name="Sheetname" value=""/>
+      <property name="Sheetfile" value="CRU04.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>91e9d6a8-9f75-44c8-bccb-08f11c7ce436</tstamps>
+    </comp>
+    <comp ref="C11">
+      <value>100n</value>
+      <fields>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="CRU" part="C11" description=""/>
+      <property name="Sheetname" value=""/>
+      <property name="Sheetfile" value="CRU04.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>5c870d93-cacf-4e34-8937-4559db71784d</tstamps>
+    </comp>
+    <comp ref="C12">
+      <value>100n</value>
+      <fields>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="CRU" part="C12" description=""/>
+      <property name="Sheetname" value=""/>
+      <property name="Sheetfile" value="CRU04.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>f639b49c-14e0-4544-930f-781a6e8b949e</tstamps>
+    </comp>
+    <comp ref="C13">
+      <value>100n</value>
+      <fields>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="CRU" part="C13" description=""/>
+      <property name="Sheetname" value=""/>
+      <property name="Sheetfile" value="CRU04.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>3b1c4926-f4d2-4afc-8b4d-17f319959ce3</tstamps>
+    </comp>
+    <comp ref="C14">
+      <value>100n</value>
+      <fields>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="CRU" part="C14" description=""/>
+      <property name="Sheetname" value=""/>
+      <property name="Sheetfile" value="CRU04.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>4b6fcd85-c25d-4589-8aef-77463bfc3f59</tstamps>
+    </comp>
+    <comp ref="C15">
+      <value>1u</value>
+      <fields>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="CRU" part="C15" description=""/>
+      <property name="Sheetname" value=""/>
+      <property name="Sheetfile" value="CRU04.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>4bb93421-6173-4533-88dd-f8072106e0f8</tstamps>
+    </comp>
+    <comp ref="C16">
+      <value>10n</value>
+      <fields>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="CRU" part="C16" description=""/>
+      <property name="Sheetname" value=""/>
+      <property name="Sheetfile" value="CRU04.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>09480f69-42c4-4091-ab04-8cd89237ec56</tstamps>
+    </comp>
+    <comp ref="C17">
+      <value>10n</value>
+      <fields>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="CRU" part="C17" description=""/>
+      <property name="Sheetname" value=""/>
+      <property name="Sheetfile" value="CRU04.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>6fb3793d-424b-40c8-803d-1f03cb6346fc</tstamps>
+    </comp>
+    <comp ref="C18">
+      <value>100n</value>
+      <fields>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="CRU" part="C18" description=""/>
+      <property name="Sheetname" value=""/>
+      <property name="Sheetfile" value="CRU04.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>02fb7c20-040f-4503-a0a3-46769436ec13</tstamps>
+    </comp>
+    <comp ref="C19">
+      <value>100n-250V</value>
+      <fields>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="CRU" part="C19" description=""/>
+      <property name="Sheetname" value=""/>
+      <property name="Sheetfile" value="CRU04.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>d048e4e7-603f-4b37-92d1-466a674a0838</tstamps>
+    </comp>
+    <comp ref="C20">
+      <value>2u2-100V</value>
+      <fields>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="CRU" part="C20" description=""/>
+      <property name="Sheetname" value=""/>
+      <property name="Sheetfile" value="CRU04.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>7cc449c5-f8c7-47ea-983a-4ad376d70b2d</tstamps>
+    </comp>
+    <comp ref="C21">
+      <value>220n</value>
+      <fields>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="CRU" part="C21" description=""/>
+      <property name="Sheetname" value=""/>
+      <property name="Sheetfile" value="CRU04.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>bc2389aa-4f8e-45c2-8c36-0880685390ee</tstamps>
+    </comp>
+    <comp ref="C22">
+      <value>10n-100V</value>
+      <fields>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="CRU" part="C22" description=""/>
+      <property name="Sheetname" value=""/>
+      <property name="Sheetfile" value="CRU04.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>d75e20b5-601b-44c2-8005-b457d5b702c6</tstamps>
+    </comp>
+    <comp ref="C23">
+      <value>10n</value>
+      <fields>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="CRU" part="C23" description=""/>
+      <property name="Sheetname" value=""/>
+      <property name="Sheetfile" value="CRU04.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>55b1caeb-5106-42ad-9a7c-244cad409578</tstamps>
+    </comp>
+    <comp ref="C24">
+      <value>2u2-100V</value>
+      <fields>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="CRU" part="C24" description=""/>
+      <property name="Sheetname" value=""/>
+      <property name="Sheetfile" value="CRU04.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>7797856e-5cd0-4fec-8106-0562cc8f467d</tstamps>
+    </comp>
+    <comp ref="C25">
+      <value>2u2-100V</value>
+      <fields>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="CRU" part="C25" description=""/>
+      <property name="Sheetname" value=""/>
+      <property name="Sheetfile" value="CRU04.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>9870485e-cf66-4c40-aa1e-277e89cb796b</tstamps>
+    </comp>
+    <comp ref="C26">
+      <value>2u2-100V</value>
+      <fields>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="CRU" part="C26" description=""/>
+      <property name="Sheetname" value=""/>
+      <property name="Sheetfile" value="CRU04.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>5e0dc7ee-75f3-4ae2-9289-1a329fbc1184</tstamps>
+    </comp>
+    <comp ref="C27">
+      <value>2u2-100V</value>
+      <fields>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="CRU" part="C27" description=""/>
+      <property name="Sheetname" value=""/>
+      <property name="Sheetfile" value="CRU04.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>2bd916be-9b73-4cf0-9bb4-7f1ca95bbfcb</tstamps>
+    </comp>
+    <comp ref="C28">
+      <value>2u2-100V</value>
+      <fields>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="CRU" part="C28" description=""/>
+      <property name="Sheetname" value=""/>
+      <property name="Sheetfile" value="CRU04.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>8e00f6b7-e7ac-40e6-aba9-e050bc0afbca</tstamps>
+    </comp>
+    <comp ref="C29">
+      <value>100n-100V</value>
+      <fields>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="CRU" part="C29" description=""/>
+      <property name="Sheetname" value=""/>
+      <property name="Sheetfile" value="CRU04.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>5bd5bda6-5195-4088-aa5f-edc850688005</tstamps>
+    </comp>
+    <comp ref="D1">
+      <value>400V-3A</value>
+      <fields>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="CRU" part="D1" description=""/>
+      <property name="Sheetname" value=""/>
+      <property name="Sheetfile" value="CRU04.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>8159dea2-1f25-4ee1-ace6-6ec8b7acdc46</tstamps>
+    </comp>
+    <comp ref="D2">
+      <value>TVS-33V</value>
+      <fields>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="CRU" part="D2" description=""/>
+      <property name="Sheetname" value=""/>
+      <property name="Sheetfile" value="CRU04.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>49d94911-fb31-488f-995f-4a2de60889ea</tstamps>
+    </comp>
+    <comp ref="D3">
+      <value>47V</value>
+      <fields>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="CRU" part="D3" description=""/>
+      <property name="Sheetname" value=""/>
+      <property name="Sheetfile" value="CRU04.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>ab4f61a1-60b6-4fe8-b9cc-825548fe82ac</tstamps>
+    </comp>
+    <comp ref="D4">
+      <value>400V-3A</value>
+      <fields>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="CRU" part="D4" description=""/>
+      <property name="Sheetname" value=""/>
+      <property name="Sheetfile" value="CRU04.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>d1ecc3de-0a75-481b-bd16-ec75d68fe15d</tstamps>
+    </comp>
+    <comp ref="F1">
+      <value>1A</value>
+      <fields>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="CRU" part="F1" description=""/>
+      <property name="Sheetname" value=""/>
+      <property name="Sheetfile" value="CRU04.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>9d031737-af99-4dd3-b3be-80c5a2ce673a</tstamps>
+    </comp>
+    <comp ref="J1">
+      <value>43045-0400 logical</value>
+      <fields>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="CRU" part="J1" description=""/>
+      <property name="Sheetname" value=""/>
+      <property name="Sheetfile" value="CRU04.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>6f192322-c6cd-4d80-86ff-bd9f3e20673a</tstamps>
+    </comp>
+    <comp ref="J2">
+      <value>Internal / optional DNP</value>
+      <fields>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="CRU" part="J2" description=""/>
+      <property name="Sheetname" value=""/>
+      <property name="Sheetfile" value="CRU04.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>c478cc46-4957-4594-92b0-df47f6df4a8d</tstamps>
+    </comp>
+    <comp ref="L2">
+      <value>68uH</value>
+      <fields>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="CRU" part="L2" description=""/>
+      <property name="Sheetname" value=""/>
+      <property name="Sheetfile" value="CRU04.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>db2f25d0-6f80-449b-b24f-e5af46dd8538</tstamps>
+    </comp>
+    <comp ref="Q1">
+      <value>IRF640PbF</value>
+      <fields>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="CRU" part="Q1" description=""/>
+      <property name="Sheetname" value=""/>
+      <property name="Sheetfile" value="CRU04.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>60d08012-b70f-4f90-9b7e-4c91d66f9890</tstamps>
+    </comp>
+    <comp ref="Q2">
+      <value>IRF640PbF</value>
+      <fields>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="CRU" part="Q2" description=""/>
+      <property name="Sheetname" value=""/>
+      <property name="Sheetfile" value="CRU04.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>22008f9c-eb68-46d2-b33f-58b8461998ed</tstamps>
+    </comp>
+    <comp ref="R1">
+      <value>470k</value>
+      <fields>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="CRU" part="R1" description=""/>
+      <property name="Sheetname" value=""/>
+      <property name="Sheetfile" value="CRU04.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>3ef315f1-59e3-4ae9-99d8-55cc7e0957d6</tstamps>
+    </comp>
+    <comp ref="R2">
+      <value>100k</value>
+      <fields>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="CRU" part="R2" description=""/>
+      <property name="Sheetname" value=""/>
+      <property name="Sheetfile" value="CRU04.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>41e203a4-60d3-4d1a-a49b-f58debe08aab</tstamps>
+    </comp>
+    <comp ref="R3">
+      <value>33k2</value>
+      <fields>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="CRU" part="R3" description=""/>
+      <property name="Sheetname" value=""/>
+      <property name="Sheetfile" value="CRU04.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>f09647c2-94ea-40fa-a56b-6d5dc0bd9aa8</tstamps>
+    </comp>
+    <comp ref="R4">
+      <value>47k</value>
+      <fields>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="CRU" part="R4" description=""/>
+      <property name="Sheetname" value=""/>
+      <property name="Sheetfile" value="CRU04.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>12661294-2311-4b14-ad42-c454d9548948</tstamps>
+    </comp>
+    <comp ref="R5">
+      <value>178k</value>
+      <fields>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="CRU" part="R5" description=""/>
+      <property name="Sheetname" value=""/>
+      <property name="Sheetfile" value="CRU04.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>acd1b90b-7e90-44cc-ac43-a3c9edd3c4a3</tstamps>
+    </comp>
+    <comp ref="R6">
+      <value>100k</value>
+      <fields>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="CRU" part="R6" description=""/>
+      <property name="Sheetname" value=""/>
+      <property name="Sheetfile" value="CRU04.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>69e5d38e-2d7c-4458-bb2e-4f81b302af3c</tstamps>
+    </comp>
+    <comp ref="R7">
+      <value>150k</value>
+      <fields>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="CRU" part="R7" description=""/>
+      <property name="Sheetname" value=""/>
+      <property name="Sheetfile" value="CRU04.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>d301c3f2-012d-4b57-a8e9-104b300edbb2</tstamps>
+    </comp>
+    <comp ref="R8">
+      <value>1k</value>
+      <fields>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="CRU" part="R8" description=""/>
+      <property name="Sheetname" value=""/>
+      <property name="Sheetfile" value="CRU04.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>2153aa5a-9155-4d38-992f-223dd1471e6d</tstamps>
+    </comp>
+    <comp ref="R9">
+      <value>10k</value>
+      <fields>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="CRU" part="R9" description=""/>
+      <property name="Sheetname" value=""/>
+      <property name="Sheetfile" value="CRU04.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>427b2b37-30e3-4cde-a4ea-6570158ce868</tstamps>
+    </comp>
+    <comp ref="R10">
+      <value>510k</value>
+      <fields>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="CRU" part="R10" description=""/>
+      <property name="Sheetname" value=""/>
+      <property name="Sheetfile" value="CRU04.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>ab6bf7de-f0ae-456c-96e6-3b380e24bfaf</tstamps>
+    </comp>
+    <comp ref="R11">
+      <value>510k</value>
+      <fields>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="CRU" part="R11" description=""/>
+      <property name="Sheetname" value=""/>
+      <property name="Sheetfile" value="CRU04.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>2dcd22b8-d000-4b53-a5e6-b4d97a238e2a</tstamps>
+    </comp>
+    <comp ref="R12">
+      <value>3k</value>
+      <fields>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="CRU" part="R12" description=""/>
+      <property name="Sheetname" value=""/>
+      <property name="Sheetfile" value="CRU04.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>3d0b886f-1cf1-47e1-be89-ea57dd1fd055</tstamps>
+    </comp>
+    <comp ref="R13">
+      <value>3k</value>
+      <fields>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="CRU" part="R13" description=""/>
+      <property name="Sheetname" value=""/>
+      <property name="Sheetfile" value="CRU04.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>404977d0-d94f-4632-a531-0ff02d1dd012</tstamps>
+    </comp>
+    <comp ref="R14">
+      <value>100</value>
+      <fields>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="CRU" part="R14" description=""/>
+      <property name="Sheetname" value=""/>
+      <property name="Sheetfile" value="CRU04.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>7cf9bb55-c4c5-48d4-870a-4e2a0beaf2ea</tstamps>
+    </comp>
+    <comp ref="R15">
+      <value>4k7</value>
+      <fields>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="CRU" part="R15" description=""/>
+      <property name="Sheetname" value=""/>
+      <property name="Sheetfile" value="CRU04.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>f1b11a1c-b637-4d3a-aa77-856d385898a6</tstamps>
+    </comp>
+    <comp ref="R16">
+      <value>4k7</value>
+      <fields>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="CRU" part="R16" description=""/>
+      <property name="Sheetname" value=""/>
+      <property name="Sheetfile" value="CRU04.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>1437e6e9-5f1b-422d-aff8-1e6aa84b57bf</tstamps>
+    </comp>
+    <comp ref="R17">
+      <value>510k</value>
+      <fields>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="CRU" part="R17" description=""/>
+      <property name="Sheetname" value=""/>
+      <property name="Sheetfile" value="CRU04.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>61858c3f-6eeb-4723-bec2-3cfcd0839584</tstamps>
+    </comp>
+    <comp ref="R18">
+      <value>510k</value>
+      <fields>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="CRU" part="R18" description=""/>
+      <property name="Sheetname" value=""/>
+      <property name="Sheetfile" value="CRU04.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>74a7bef2-72e6-4b56-b2da-799724b71666</tstamps>
+    </comp>
+    <comp ref="R19">
+      <value>3k</value>
+      <fields>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="CRU" part="R19" description=""/>
+      <property name="Sheetname" value=""/>
+      <property name="Sheetfile" value="CRU04.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>4c42c7f5-7547-4f97-a9e4-b1c3f31032f9</tstamps>
+    </comp>
+    <comp ref="R20">
+      <value>3k</value>
+      <fields>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="CRU" part="R20" description=""/>
+      <property name="Sheetname" value=""/>
+      <property name="Sheetfile" value="CRU04.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>933d347d-e2bf-437e-a2a1-2da381796bbc</tstamps>
+    </comp>
+    <comp ref="R21">
+      <value>130k</value>
+      <fields>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="CRU" part="R21" description=""/>
+      <property name="Sheetname" value=""/>
+      <property name="Sheetfile" value="CRU04.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>fff87621-14b0-4600-baf1-ffba73110188</tstamps>
+    </comp>
+    <comp ref="R22">
+      <value>6k8</value>
+      <fields>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="CRU" part="R22" description=""/>
+      <property name="Sheetname" value=""/>
+      <property name="Sheetfile" value="CRU04.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>7a13ca53-dcc6-4e36-b656-2f5252b5e103</tstamps>
+    </comp>
+    <comp ref="R23">
+      <value>330k</value>
+      <fields>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="CRU" part="R23" description=""/>
+      <property name="Sheetname" value=""/>
+      <property name="Sheetfile" value="CRU04.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>0c21e514-214b-47db-8f4f-b0dbb221eba9</tstamps>
+    </comp>
+    <comp ref="R24">
+      <value>10k</value>
+      <fields>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="CRU" part="R24" description=""/>
+      <property name="Sheetname" value=""/>
+      <property name="Sheetfile" value="CRU04.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>53c70e1b-10f1-4ff6-b838-15c79784a6f1</tstamps>
+    </comp>
+    <comp ref="R25">
+      <value>1R-2W</value>
+      <fields>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="CRU" part="R25" description=""/>
+      <property name="Sheetname" value=""/>
+      <property name="Sheetfile" value="CRU04.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>76dae881-c924-4a8d-8605-a7ed6cd77dd1</tstamps>
+    </comp>
+    <comp ref="R26">
+      <value>300k</value>
+      <fields>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="CRU" part="R26" description=""/>
+      <property name="Sheetname" value=""/>
+      <property name="Sheetfile" value="CRU04.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>7fd1b9fd-eb11-44ca-ba69-198f3dbe0989</tstamps>
+    </comp>
+    <comp ref="R27">
+      <value>1k</value>
+      <fields>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="CRU" part="R27" description=""/>
+      <property name="Sheetname" value=""/>
+      <property name="Sheetfile" value="CRU04.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>a468a2cc-b95b-4bac-99aa-7c33031029bb</tstamps>
+    </comp>
+    <comp ref="R28">
+      <value>100k</value>
+      <fields>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="CRU" part="R28" description=""/>
+      <property name="Sheetname" value=""/>
+      <property name="Sheetfile" value="CRU04.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>0d68426b-d0cc-4214-85a5-45dc8307d919</tstamps>
+    </comp>
+    <comp ref="R29">
+      <value>1k</value>
+      <fields>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="CRU" part="R29" description=""/>
+      <property name="Sheetname" value=""/>
+      <property name="Sheetfile" value="CRU04.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>539156dd-8d61-4d8a-a5d2-80f62aa03659</tstamps>
+    </comp>
+    <comp ref="R30">
+      <value>33k</value>
+      <fields>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="CRU" part="R30" description=""/>
+      <property name="Sheetname" value=""/>
+      <property name="Sheetfile" value="CRU04.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>5a19bc79-2159-41e6-ac72-c7755822eb93</tstamps>
+    </comp>
+    <comp ref="R31">
+      <value>10k</value>
+      <fields>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="CRU" part="R31" description=""/>
+      <property name="Sheetname" value=""/>
+      <property name="Sheetfile" value="CRU04.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>eaa3aa05-143e-4bc9-9ac9-5ebbdd21d87b</tstamps>
+    </comp>
+    <comp ref="R32">
+      <value>3R3</value>
+      <fields>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="CRU" part="R32" description=""/>
+      <property name="Sheetname" value=""/>
+      <property name="Sheetfile" value="CRU04.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>58ee29af-1ee8-4ed7-9d56-24bded4f93fe</tstamps>
+    </comp>
+    <comp ref="R33">
+      <value>5k</value>
+      <fields>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="CRU" part="R33" description=""/>
+      <property name="Sheetname" value=""/>
+      <property name="Sheetfile" value="CRU04.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>d2b1a86e-dd2e-43fc-ad10-ed681cfea88f</tstamps>
+    </comp>
+    <comp ref="R34">
+      <value>100k</value>
+      <fields>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="CRU" part="R34" description=""/>
+      <property name="Sheetname" value=""/>
+      <property name="Sheetfile" value="CRU04.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>a0f37d96-206f-4868-b59a-813fd8657943</tstamps>
+    </comp>
+    <comp ref="R35">
+      <value>2k</value>
+      <fields>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="CRU" part="R35" description=""/>
+      <property name="Sheetname" value=""/>
+      <property name="Sheetfile" value="CRU04.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>459c8f5a-fbb5-4528-87ae-3b1a70833e6a</tstamps>
+    </comp>
+    <comp ref="R36">
+      <value>100</value>
+      <fields>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="CRU" part="R36" description=""/>
+      <property name="Sheetname" value=""/>
+      <property name="Sheetfile" value="CRU04.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>649de6f3-4166-467e-8615-d69c8b645396</tstamps>
+    </comp>
+    <comp ref="R37">
+      <value>10m</value>
+      <fields>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="CRU" part="R37" description=""/>
+      <property name="Sheetname" value=""/>
+      <property name="Sheetfile" value="CRU04.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>637b836f-c626-422e-bd3f-ce75b0f6ca73</tstamps>
+    </comp>
+    <comp ref="R38">
+      <value>50</value>
+      <fields>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="CRU" part="R38" description=""/>
+      <property name="Sheetname" value=""/>
+      <property name="Sheetfile" value="CRU04.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>b0d78e55-8b25-46eb-a251-cea8b6040cd7</tstamps>
+    </comp>
+    <comp ref="R39">
+      <value>40k2</value>
+      <fields>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="CRU" part="R39" description=""/>
+      <property name="Sheetname" value=""/>
+      <property name="Sheetfile" value="CRU04.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>5e4b7c81-501e-4447-b764-423e6d530f1d</tstamps>
+    </comp>
+    <comp ref="R40">
+      <value>22k</value>
+      <fields>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="CRU" part="R40" description=""/>
+      <property name="Sheetname" value=""/>
+      <property name="Sheetfile" value="CRU04.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>2ca07b40-44f1-407e-b9bb-73f1a2a9ab3f</tstamps>
+    </comp>
+    <comp ref="TP1">
+      <value>Rail after L2</value>
+      <fields>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="CRU" part="TP1" description=""/>
+      <property name="Sheetname" value=""/>
+      <property name="Sheetfile" value="CRU04.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>109d3f1f-e96d-44ca-be44-c93037328602</tstamps>
+    </comp>
+    <comp ref="TP2">
+      <value>Supply after R25</value>
+      <fields>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="CRU" part="TP2" description=""/>
+      <property name="Sheetname" value=""/>
+      <property name="Sheetfile" value="CRU04.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>985b1768-e0ed-422e-a58c-dc9a7e0062a9</tstamps>
+    </comp>
+    <comp ref="TP3">
+      <value>VS bias after R33</value>
+      <fields>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="CRU" part="TP3" description=""/>
+      <property name="Sheetname" value=""/>
+      <property name="Sheetfile" value="CRU04.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>712fe5c7-d906-4f2f-87a9-d3cdaad8bb67</tstamps>
+    </comp>
+    <comp ref="U1">
+      <value>LM5164-Q1</value>
+      <fields>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="CRU" part="U1" description=""/>
+      <property name="Sheetname" value=""/>
+      <property name="Sheetfile" value="CRU04.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>ef3f5c1a-5b2f-4f4e-b4ef-ad917143f5d8</tstamps>
+    </comp>
+    <comp ref="U2">
+      <value>OPA333-Q1</value>
+      <fields>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="CRU" part="U2" description=""/>
+      <property name="Sheetname" value=""/>
+      <property name="Sheetfile" value="CRU04.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>102557e5-c4aa-4f49-b62d-e425b18c8585</tstamps>
+    </comp>
+    <comp ref="U3">
+      <value>ADS1115-Q1</value>
+      <fields>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="CRU" part="U3" description=""/>
+      <property name="Sheetname" value=""/>
+      <property name="Sheetfile" value="CRU04.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>a6010214-988e-49d7-b4e5-1ae39fcb811e</tstamps>
+    </comp>
+    <comp ref="U4">
+      <value>LM2903B-Q1</value>
+      <fields>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="CRU" part="U4" description=""/>
+      <property name="Sheetname" value=""/>
+      <property name="Sheetfile" value="CRU04.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>95e7db67-ac14-44ec-a807-6bbe52953942</tstamps>
+    </comp>
+    <comp ref="U5">
+      <value>ESP32-S3-WROOM-1-N8</value>
+      <fields>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="CRU" part="U5" description=""/>
+      <property name="Sheetname" value=""/>
+      <property name="Sheetfile" value="CRU04.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>8b121807-8417-45f8-a88e-65618882805d</tstamps>
+    </comp>
+    <comp ref="U6">
+      <value>OPA333-Q1</value>
+      <fields>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="CRU" part="U6" description=""/>
+      <property name="Sheetname" value=""/>
+      <property name="Sheetfile" value="CRU04.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>ef703c70-6974-48ae-9f10-41525fafed3e</tstamps>
+    </comp>
+    <comp ref="U7">
+      <value>TPS3808G33-Q1</value>
+      <fields>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="CRU" part="U7" description=""/>
+      <property name="Sheetname" value=""/>
+      <property name="Sheetfile" value="CRU04.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>51d558b0-eb38-4cc6-a800-2d99ef6e465b</tstamps>
+    </comp>
+    <comp ref="U8">
+      <value>LM74930-Q1</value>
+      <fields>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="CRU" part="U8" description=""/>
+      <property name="Sheetname" value=""/>
+      <property name="Sheetfile" value="CRU04.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>31294dcd-295e-4313-be00-59da04465c8b</tstamps>
+    </comp>
+  </components>
+  <libparts>
+    <libpart lib="CRU" part="C1">
+      <fields>
+        <field name="Reference">C</field>
+        <field name="Value">C1</field>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="1" type="passive"/>
+        <pin num="2" name="2" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="CRU" part="C10">
+      <fields>
+        <field name="Reference">C</field>
+        <field name="Value">C10</field>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="1" type="passive"/>
+        <pin num="2" name="2" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="CRU" part="C11">
+      <fields>
+        <field name="Reference">C</field>
+        <field name="Value">C11</field>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="1" type="passive"/>
+        <pin num="2" name="2" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="CRU" part="C12">
+      <fields>
+        <field name="Reference">C</field>
+        <field name="Value">C12</field>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="1" type="passive"/>
+        <pin num="2" name="2" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="CRU" part="C13">
+      <fields>
+        <field name="Reference">C</field>
+        <field name="Value">C13</field>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="1" type="passive"/>
+        <pin num="2" name="2" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="CRU" part="C14">
+      <fields>
+        <field name="Reference">C</field>
+        <field name="Value">C14</field>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="1" type="passive"/>
+        <pin num="2" name="2" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="CRU" part="C15">
+      <fields>
+        <field name="Reference">C</field>
+        <field name="Value">C15</field>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="1" type="passive"/>
+        <pin num="2" name="2" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="CRU" part="C16">
+      <fields>
+        <field name="Reference">C</field>
+        <field name="Value">C16</field>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="1" type="passive"/>
+        <pin num="2" name="2" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="CRU" part="C17">
+      <fields>
+        <field name="Reference">C</field>
+        <field name="Value">C17</field>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="1" type="passive"/>
+        <pin num="2" name="2" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="CRU" part="C18">
+      <fields>
+        <field name="Reference">C</field>
+        <field name="Value">C18</field>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="1" type="passive"/>
+        <pin num="2" name="2" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="CRU" part="C19">
+      <fields>
+        <field name="Reference">C</field>
+        <field name="Value">C19</field>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="1" type="passive"/>
+        <pin num="2" name="2" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="CRU" part="C2">
+      <fields>
+        <field name="Reference">C</field>
+        <field name="Value">C2</field>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="1" type="passive"/>
+        <pin num="2" name="2" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="CRU" part="C20">
+      <fields>
+        <field name="Reference">C</field>
+        <field name="Value">C20</field>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="1" type="passive"/>
+        <pin num="2" name="2" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="CRU" part="C21">
+      <fields>
+        <field name="Reference">C</field>
+        <field name="Value">C21</field>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="1" type="passive"/>
+        <pin num="2" name="2" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="CRU" part="C22">
+      <fields>
+        <field name="Reference">C</field>
+        <field name="Value">C22</field>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="1" type="passive"/>
+        <pin num="2" name="2" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="CRU" part="C23">
+      <fields>
+        <field name="Reference">C</field>
+        <field name="Value">C23</field>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="1" type="passive"/>
+        <pin num="2" name="2" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="CRU" part="C24">
+      <fields>
+        <field name="Reference">C</field>
+        <field name="Value">C24</field>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="1" type="passive"/>
+        <pin num="2" name="2" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="CRU" part="C25">
+      <fields>
+        <field name="Reference">C</field>
+        <field name="Value">C25</field>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="1" type="passive"/>
+        <pin num="2" name="2" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="CRU" part="C26">
+      <fields>
+        <field name="Reference">C</field>
+        <field name="Value">C26</field>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="1" type="passive"/>
+        <pin num="2" name="2" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="CRU" part="C27">
+      <fields>
+        <field name="Reference">C</field>
+        <field name="Value">C27</field>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="1" type="passive"/>
+        <pin num="2" name="2" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="CRU" part="C28">
+      <fields>
+        <field name="Reference">C</field>
+        <field name="Value">C28</field>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="1" type="passive"/>
+        <pin num="2" name="2" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="CRU" part="C29">
+      <fields>
+        <field name="Reference">C</field>
+        <field name="Value">C29</field>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="1" type="passive"/>
+        <pin num="2" name="2" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="CRU" part="C3">
+      <fields>
+        <field name="Reference">C</field>
+        <field name="Value">C3</field>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="1" type="passive"/>
+        <pin num="2" name="2" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="CRU" part="C4">
+      <fields>
+        <field name="Reference">C</field>
+        <field name="Value">C4</field>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="1" type="passive"/>
+        <pin num="2" name="2" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="CRU" part="C5">
+      <fields>
+        <field name="Reference">C</field>
+        <field name="Value">C5</field>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="1" type="passive"/>
+        <pin num="2" name="2" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="CRU" part="C6">
+      <fields>
+        <field name="Reference">C</field>
+        <field name="Value">C6</field>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="1" type="passive"/>
+        <pin num="2" name="2" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="CRU" part="C7">
+      <fields>
+        <field name="Reference">C</field>
+        <field name="Value">C7</field>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="+" type="passive"/>
+        <pin num="2" name="-" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="CRU" part="C8">
+      <fields>
+        <field name="Reference">C</field>
+        <field name="Value">C8</field>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="+" type="passive"/>
+        <pin num="2" name="-" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="CRU" part="C9">
+      <fields>
+        <field name="Reference">C</field>
+        <field name="Value">C9</field>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="1" type="passive"/>
+        <pin num="2" name="2" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="CRU" part="D1">
+      <fields>
+        <field name="Reference">D</field>
+        <field name="Value">D1</field>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="K" type="passive"/>
+        <pin num="2" name="A" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="CRU" part="D2">
+      <fields>
+        <field name="Reference">D</field>
+        <field name="Value">D2</field>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="K" type="passive"/>
+        <pin num="2" name="A" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="CRU" part="D3">
+      <fields>
+        <field name="Reference">D</field>
+        <field name="Value">D3</field>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="K" type="passive"/>
+        <pin num="2" name="A" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="CRU" part="D4">
+      <fields>
+        <field name="Reference">D</field>
+        <field name="Value">D4</field>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="K" type="passive"/>
+        <pin num="2" name="A" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="CRU" part="F1">
+      <fields>
+        <field name="Reference">F</field>
+        <field name="Value">F1</field>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="1" type="passive"/>
+        <pin num="2" name="2" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="CRU" part="J1">
+      <fields>
+        <field name="Reference">J</field>
+        <field name="Value">J1</field>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="Feed" type="passive"/>
+        <pin num="2" name="Return" type="power_out"/>
+        <pin num="3" name="Analog" type="passive"/>
+        <pin num="4" name="Pulse" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="CRU" part="J2">
+      <fields>
+        <field name="Reference">J</field>
+        <field name="Value">J2</field>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="GND" type="passive"/>
+        <pin num="2" name="SDA" type="passive"/>
+        <pin num="3" name="SCL" type="passive"/>
+        <pin num="4" name="3V3" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="CRU" part="L2">
+      <fields>
+        <field name="Reference">L</field>
+        <field name="Value">L2</field>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="1" type="passive"/>
+        <pin num="2" name="2" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="CRU" part="Q1">
+      <fields>
+        <field name="Reference">Q</field>
+        <field name="Value">Q1</field>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="G" type="input"/>
+        <pin num="2" name="D" type="passive"/>
+        <pin num="3" name="S" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="CRU" part="Q2">
+      <fields>
+        <field name="Reference">Q</field>
+        <field name="Value">Q2</field>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="G" type="input"/>
+        <pin num="2" name="D" type="passive"/>
+        <pin num="3" name="S" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="CRU" part="R1">
+      <fields>
+        <field name="Reference">R</field>
+        <field name="Value">R1</field>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="1" type="passive"/>
+        <pin num="2" name="2" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="CRU" part="R10">
+      <fields>
+        <field name="Reference">R</field>
+        <field name="Value">R10</field>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="1" type="passive"/>
+        <pin num="2" name="2" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="CRU" part="R11">
+      <fields>
+        <field name="Reference">R</field>
+        <field name="Value">R11</field>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="1" type="passive"/>
+        <pin num="2" name="2" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="CRU" part="R12">
+      <fields>
+        <field name="Reference">R</field>
+        <field name="Value">R12</field>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="1" type="passive"/>
+        <pin num="2" name="2" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="CRU" part="R13">
+      <fields>
+        <field name="Reference">R</field>
+        <field name="Value">R13</field>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="1" type="passive"/>
+        <pin num="2" name="2" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="CRU" part="R14">
+      <fields>
+        <field name="Reference">R</field>
+        <field name="Value">R14</field>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="1" type="passive"/>
+        <pin num="2" name="2" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="CRU" part="R15">
+      <fields>
+        <field name="Reference">R</field>
+        <field name="Value">R15</field>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="1" type="passive"/>
+        <pin num="2" name="2" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="CRU" part="R16">
+      <fields>
+        <field name="Reference">R</field>
+        <field name="Value">R16</field>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="1" type="passive"/>
+        <pin num="2" name="2" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="CRU" part="R17">
+      <fields>
+        <field name="Reference">R</field>
+        <field name="Value">R17</field>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="1" type="passive"/>
+        <pin num="2" name="2" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="CRU" part="R18">
+      <fields>
+        <field name="Reference">R</field>
+        <field name="Value">R18</field>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="1" type="passive"/>
+        <pin num="2" name="2" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="CRU" part="R19">
+      <fields>
+        <field name="Reference">R</field>
+        <field name="Value">R19</field>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="1" type="passive"/>
+        <pin num="2" name="2" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="CRU" part="R2">
+      <fields>
+        <field name="Reference">R</field>
+        <field name="Value">R2</field>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="1" type="passive"/>
+        <pin num="2" name="2" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="CRU" part="R20">
+      <fields>
+        <field name="Reference">R</field>
+        <field name="Value">R20</field>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="1" type="passive"/>
+        <pin num="2" name="2" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="CRU" part="R21">
+      <fields>
+        <field name="Reference">R</field>
+        <field name="Value">R21</field>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="1" type="passive"/>
+        <pin num="2" name="2" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="CRU" part="R22">
+      <fields>
+        <field name="Reference">R</field>
+        <field name="Value">R22</field>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="1" type="passive"/>
+        <pin num="2" name="2" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="CRU" part="R23">
+      <fields>
+        <field name="Reference">R</field>
+        <field name="Value">R23</field>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="1" type="passive"/>
+        <pin num="2" name="2" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="CRU" part="R24">
+      <fields>
+        <field name="Reference">R</field>
+        <field name="Value">R24</field>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="1" type="passive"/>
+        <pin num="2" name="2" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="CRU" part="R25">
+      <fields>
+        <field name="Reference">R</field>
+        <field name="Value">R25</field>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="1" type="passive"/>
+        <pin num="2" name="2" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="CRU" part="R26">
+      <fields>
+        <field name="Reference">R</field>
+        <field name="Value">R26</field>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="1" type="passive"/>
+        <pin num="2" name="2" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="CRU" part="R27">
+      <fields>
+        <field name="Reference">R</field>
+        <field name="Value">R27</field>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="1" type="passive"/>
+        <pin num="2" name="2" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="CRU" part="R28">
+      <fields>
+        <field name="Reference">R</field>
+        <field name="Value">R28</field>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="1" type="passive"/>
+        <pin num="2" name="2" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="CRU" part="R29">
+      <fields>
+        <field name="Reference">R</field>
+        <field name="Value">R29</field>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="1" type="passive"/>
+        <pin num="2" name="2" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="CRU" part="R3">
+      <fields>
+        <field name="Reference">R</field>
+        <field name="Value">R3</field>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="1" type="passive"/>
+        <pin num="2" name="2" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="CRU" part="R30">
+      <fields>
+        <field name="Reference">R</field>
+        <field name="Value">R30</field>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="1" type="passive"/>
+        <pin num="2" name="2" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="CRU" part="R31">
+      <fields>
+        <field name="Reference">R</field>
+        <field name="Value">R31</field>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="1" type="passive"/>
+        <pin num="2" name="2" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="CRU" part="R32">
+      <fields>
+        <field name="Reference">R</field>
+        <field name="Value">R32</field>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="1" type="passive"/>
+        <pin num="2" name="2" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="CRU" part="R33">
+      <fields>
+        <field name="Reference">R</field>
+        <field name="Value">R33</field>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="1" type="passive"/>
+        <pin num="2" name="2" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="CRU" part="R34">
+      <fields>
+        <field name="Reference">R</field>
+        <field name="Value">R34</field>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="1" type="passive"/>
+        <pin num="2" name="2" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="CRU" part="R35">
+      <fields>
+        <field name="Reference">R</field>
+        <field name="Value">R35</field>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="1" type="passive"/>
+        <pin num="2" name="2" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="CRU" part="R36">
+      <fields>
+        <field name="Reference">R</field>
+        <field name="Value">R36</field>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="1" type="passive"/>
+        <pin num="2" name="2" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="CRU" part="R37">
+      <fields>
+        <field name="Reference">R</field>
+        <field name="Value">R37</field>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="1" type="passive"/>
+        <pin num="2" name="2" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="CRU" part="R38">
+      <fields>
+        <field name="Reference">R</field>
+        <field name="Value">R38</field>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="1" type="passive"/>
+        <pin num="2" name="2" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="CRU" part="R39">
+      <fields>
+        <field name="Reference">R</field>
+        <field name="Value">R39</field>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="1" type="passive"/>
+        <pin num="2" name="2" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="CRU" part="R4">
+      <fields>
+        <field name="Reference">R</field>
+        <field name="Value">R4</field>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="1" type="passive"/>
+        <pin num="2" name="2" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="CRU" part="R40">
+      <fields>
+        <field name="Reference">R</field>
+        <field name="Value">R40</field>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="1" type="passive"/>
+        <pin num="2" name="2" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="CRU" part="R5">
+      <fields>
+        <field name="Reference">R</field>
+        <field name="Value">R5</field>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="1" type="passive"/>
+        <pin num="2" name="2" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="CRU" part="R6">
+      <fields>
+        <field name="Reference">R</field>
+        <field name="Value">R6</field>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="1" type="passive"/>
+        <pin num="2" name="2" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="CRU" part="R7">
+      <fields>
+        <field name="Reference">R</field>
+        <field name="Value">R7</field>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="1" type="passive"/>
+        <pin num="2" name="2" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="CRU" part="R8">
+      <fields>
+        <field name="Reference">R</field>
+        <field name="Value">R8</field>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="1" type="passive"/>
+        <pin num="2" name="2" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="CRU" part="R9">
+      <fields>
+        <field name="Reference">R</field>
+        <field name="Value">R9</field>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="1" type="passive"/>
+        <pin num="2" name="2" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="CRU" part="TP1">
+      <fields>
+        <field name="Reference">T</field>
+        <field name="Value">TP1</field>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="V33" type="power_out"/>
+      </pins>
+    </libpart>
+    <libpart lib="CRU" part="TP2">
+      <fields>
+        <field name="Reference">T</field>
+        <field name="Value">TP2</field>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="BUS" type="power_out"/>
+      </pins>
+    </libpart>
+    <libpart lib="CRU" part="TP3">
+      <fields>
+        <field name="Reference">T</field>
+        <field name="Value">TP3</field>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="VS" type="power_out"/>
+      </pins>
+    </libpart>
+    <libpart lib="CRU" part="U1">
+      <fields>
+        <field name="Reference">U</field>
+        <field name="Value">U1</field>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="GND" type="power_in"/>
+        <pin num="2" name="VIN" type="power_in"/>
+        <pin num="3" name="EN" type="input"/>
+        <pin num="4" name="RON" type="passive"/>
+        <pin num="5" name="FB" type="input"/>
+        <pin num="6" name="PG" type="open_collector"/>
+        <pin num="7" name="BST" type="passive"/>
+        <pin num="8" name="SW" type="output"/>
+        <pin num="9" name="EP" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="CRU" part="U2">
+      <fields>
+        <field name="Reference">U</field>
+        <field name="Value">U2</field>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="OUT" type="output"/>
+        <pin num="2" name="V-" type="power_in"/>
+        <pin num="3" name="IN+" type="input"/>
+        <pin num="4" name="IN-" type="input"/>
+        <pin num="5" name="V+" type="power_in"/>
+      </pins>
+    </libpart>
+    <libpart lib="CRU" part="U3">
+      <fields>
+        <field name="Reference">U</field>
+        <field name="Value">U3</field>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="ADDR" type="input"/>
+        <pin num="2" name="ALERT" type="open_collector"/>
+        <pin num="3" name="GND" type="power_in"/>
+        <pin num="4" name="AIN0" type="input"/>
+        <pin num="5" name="AIN1" type="input"/>
+        <pin num="6" name="AIN2" type="input"/>
+        <pin num="7" name="AIN3" type="input"/>
+        <pin num="8" name="VDD" type="power_in"/>
+        <pin num="9" name="SDA" type="bidirectional"/>
+        <pin num="10" name="SCL" type="input"/>
+      </pins>
+    </libpart>
+    <libpart lib="CRU" part="U4">
+      <fields>
+        <field name="Reference">U</field>
+        <field name="Value">U4</field>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="OUT1" type="open_collector"/>
+        <pin num="2" name="IN1-" type="input"/>
+        <pin num="3" name="IN1+" type="input"/>
+        <pin num="4" name="GND" type="power_in"/>
+        <pin num="5" name="IN2+" type="input"/>
+        <pin num="6" name="IN2-" type="input"/>
+        <pin num="7" name="OUT2" type="open_collector"/>
+        <pin num="8" name="VCC" type="power_in"/>
+      </pins>
+    </libpart>
+    <libpart lib="CRU" part="U5">
+      <fields>
+        <field name="Reference">U</field>
+        <field name="Value">U5</field>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="GND" type="power_in"/>
+        <pin num="2" name="3V3" type="power_in"/>
+        <pin num="3" name="EN" type="input"/>
+        <pin num="4" name="IO4" type="input"/>
+        <pin num="5" name="IO5" type="bidirectional"/>
+        <pin num="6" name="IO6" type="bidirectional"/>
+        <pin num="7" name="IO7" type="bidirectional"/>
+        <pin num="8" name="IO15" type="bidirectional"/>
+        <pin num="9" name="IO16" type="bidirectional"/>
+        <pin num="10" name="IO17" type="bidirectional"/>
+        <pin num="11" name="IO18" type="bidirectional"/>
+        <pin num="12" name="IO8" type="bidirectional"/>
+        <pin num="13" name="IO19" type="bidirectional"/>
+        <pin num="14" name="IO20" type="bidirectional"/>
+        <pin num="15" name="IO3" type="bidirectional"/>
+        <pin num="16" name="IO46" type="bidirectional"/>
+        <pin num="17" name="IO9" type="bidirectional"/>
+        <pin num="18" name="IO10" type="bidirectional"/>
+        <pin num="19" name="IO11" type="bidirectional"/>
+        <pin num="20" name="IO12" type="bidirectional"/>
+        <pin num="21" name="IO13" type="bidirectional"/>
+        <pin num="22" name="IO14" type="bidirectional"/>
+        <pin num="23" name="IO21" type="bidirectional"/>
+        <pin num="24" name="IO45" type="bidirectional"/>
+        <pin num="25" name="IO47" type="bidirectional"/>
+        <pin num="26" name="IO48" type="bidirectional"/>
+        <pin num="27" name="IO0" type="bidirectional"/>
+        <pin num="28" name="IO35" type="bidirectional"/>
+        <pin num="29" name="IO36" type="bidirectional"/>
+        <pin num="30" name="IO37" type="bidirectional"/>
+        <pin num="31" name="IO38" type="bidirectional"/>
+        <pin num="32" name="IO39" type="bidirectional"/>
+        <pin num="33" name="IO40" type="bidirectional"/>
+        <pin num="34" name="IO41" type="bidirectional"/>
+        <pin num="35" name="IO42" type="bidirectional"/>
+        <pin num="36" name="RXD" type="bidirectional"/>
+        <pin num="37" name="TXD" type="bidirectional"/>
+        <pin num="38" name="IO2" type="bidirectional"/>
+        <pin num="39" name="IO1" type="bidirectional"/>
+        <pin num="40" name="GND" type="power_in"/>
+        <pin num="41" name="EP" type="power_in"/>
+      </pins>
+    </libpart>
+    <libpart lib="CRU" part="U6">
+      <fields>
+        <field name="Reference">U</field>
+        <field name="Value">U6</field>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="OUT" type="output"/>
+        <pin num="2" name="V-" type="power_in"/>
+        <pin num="3" name="IN+" type="input"/>
+        <pin num="4" name="IN-" type="input"/>
+        <pin num="5" name="V+" type="power_in"/>
+      </pins>
+    </libpart>
+    <libpart lib="CRU" part="U7">
+      <fields>
+        <field name="Reference">U</field>
+        <field name="Value">U7</field>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="RESETn" type="open_collector"/>
+        <pin num="2" name="GND" type="power_in"/>
+        <pin num="3" name="MRn" type="input"/>
+        <pin num="4" name="CT" type="passive"/>
+        <pin num="5" name="SENSE" type="input"/>
+        <pin num="6" name="VDD" type="power_in"/>
+      </pins>
+    </libpart>
+    <libpart lib="CRU" part="U8">
+      <fields>
+        <field name="Reference">U</field>
+        <field name="Value">U8</field>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="DGATE" type="output"/>
+        <pin num="2" name="A" type="input"/>
+        <pin num="3" name="SW" type="passive"/>
+        <pin num="4" name="UVLO" type="input"/>
+        <pin num="5" name="OV" type="input"/>
+        <pin num="6" name="EN" type="input"/>
+        <pin num="7" name="MODE" type="input"/>
+        <pin num="8" name="NC" type="passive"/>
+        <pin num="9" name="TMR" type="passive"/>
+        <pin num="10" name="IMON" type="output"/>
+        <pin num="11" name="ILIM" type="passive"/>
+        <pin num="12" name="FLT" type="open_collector"/>
+        <pin num="13" name="GND" type="power_in"/>
+        <pin num="14" name="HGATE" type="output"/>
+        <pin num="15" name="OUT" type="input"/>
+        <pin num="16" name="OVCLAMP" type="input"/>
+        <pin num="17" name="NC" type="passive"/>
+        <pin num="18" name="ISCP" type="input"/>
+        <pin num="19" name="CS-" type="input"/>
+        <pin num="20" name="CS+" type="input"/>
+        <pin num="21" name="NC" type="passive"/>
+        <pin num="22" name="VS" type="power_in"/>
+        <pin num="23" name="CAP" type="output"/>
+        <pin num="24" name="C" type="input"/>
+        <pin num="25" name="EP_float" type="passive"/>
+      </pins>
+    </libpart>
+  </libparts>
+  <libraries>
+    <library logical="CRU">
+      <uri>/workspace/work/four/hardware/cru-design-04/CRU.kicad_sym</uri>
+    </library>
+  </libraries>
+  <nets>
+    <net code="1" name="/ADC0" class="Default">
+      <node ref="C16" pin="1" pinfunction="1" pintype="passive"/>
+      <node ref="R14" pin="2" pinfunction="2" pintype="passive"/>
+      <node ref="U3" pin="4" pinfunction="AIN0" pintype="input"/>
+    </net>
+    <net code="2" name="/A_DIV" class="Default">
+      <node ref="C15" pin="1" pinfunction="1" pintype="passive"/>
+      <node ref="R11" pin="2" pinfunction="2" pintype="passive"/>
+      <node ref="R12" pin="1" pinfunction="1" pintype="passive"/>
+      <node ref="R13" pin="1" pinfunction="1" pintype="passive"/>
+      <node ref="U2" pin="3" pinfunction="IN+" pintype="input"/>
+    </net>
+    <net code="3" name="/A_FB" class="Default">
+      <node ref="R26" pin="2" pinfunction="2" pintype="passive"/>
+      <node ref="R27" pin="1" pinfunction="1" pintype="passive"/>
+      <node ref="U2" pin="4" pinfunction="IN-" pintype="input"/>
+    </net>
+    <net code="4" name="/A_MID" class="Default">
+      <node ref="R10" pin="2" pinfunction="2" pintype="passive"/>
+      <node ref="R11" pin="1" pinfunction="1" pintype="passive"/>
+    </net>
+    <net code="5" name="/A_TEST" class="Default">
+      <node ref="J1" pin="3" pinfunction="Analog" pintype="passive"/>
+      <node ref="R10" pin="1" pinfunction="1" pintype="passive"/>
+    </net>
+    <net code="6" name="/BST" class="Default">
+      <node ref="C4" pin="1" pinfunction="1" pintype="passive"/>
+      <node ref="U1" pin="7" pinfunction="BST" pintype="passive"/>
+    </net>
+    <net code="7" name="/BUF" class="Default">
+      <node ref="R14" pin="1" pinfunction="1" pintype="passive"/>
+      <node ref="R26" pin="1" pinfunction="1" pintype="passive"/>
+      <node ref="U2" pin="1" pinfunction="OUT" pintype="output"/>
+    </net>
+    <net code="8" name="/BUS" class="Default">
+      <node ref="C1" pin="1" pinfunction="1" pintype="passive"/>
+      <node ref="C2" pin="1" pinfunction="1" pintype="passive"/>
+      <node ref="C3" pin="1" pinfunction="1" pintype="passive"/>
+      <node ref="R1" pin="1" pinfunction="1" pintype="passive"/>
+      <node ref="R25" pin="2" pinfunction="2" pintype="passive"/>
+      <node ref="TP2" pin="1" pinfunction="BUS" pintype="power_out"/>
+      <node ref="U1" pin="2" pinfunction="VIN" pintype="power_in"/>
+    </net>
+    <net code="9" name="/CAP" class="Default">
+      <node ref="C21" pin="1" pinfunction="1" pintype="passive"/>
+      <node ref="U8" pin="23" pinfunction="CAP" pintype="output"/>
+    </net>
+    <net code="10" name="/CAPTURE" class="Default">
+      <node ref="R23" pin="1" pinfunction="1" pintype="passive"/>
+      <node ref="R24" pin="2" pinfunction="2" pintype="passive"/>
+      <node ref="U4" pin="1" pinfunction="OUT1" pintype="open_collector"/>
+      <node ref="U5" pin="4" pinfunction="IO4" pintype="input"/>
+    </net>
+    <net code="11" name="/CATH" class="Default">
+      <node ref="Q2" pin="2" pinfunction="D" pintype="passive"/>
+      <node ref="R37" pin="1" pinfunction="1" pintype="passive"/>
+      <node ref="R38" pin="1" pinfunction="1" pintype="passive"/>
+      <node ref="U8" pin="18" pinfunction="ISCP" pintype="input"/>
+      <node ref="U8" pin="24" pinfunction="C" pintype="input"/>
+    </net>
+    <net code="12" name="/CHIP_EN" class="Default">
+      <node ref="R9" pin="2" pinfunction="2" pintype="passive"/>
+      <node ref="U5" pin="3" pinfunction="EN" pintype="input"/>
+      <node ref="U7" pin="1" pinfunction="RESETn" pintype="open_collector"/>
+    </net>
+    <net code="13" name="/CSP" class="Default">
+      <node ref="R38" pin="2" pinfunction="2" pintype="passive"/>
+      <node ref="U8" pin="20" pinfunction="CS+" pintype="input"/>
+    </net>
+    <net code="14" name="/DG" class="Default">
+      <node ref="Q2" pin="1" pinfunction="G" pintype="input"/>
+      <node ref="U8" pin="1" pinfunction="DGATE" pintype="output"/>
+    </net>
+    <net code="15" name="/FB" class="Default">
+      <node ref="C6" pin="2" pinfunction="2" pintype="passive"/>
+      <node ref="R5" pin="2" pinfunction="2" pintype="passive"/>
+      <node ref="R6" pin="1" pinfunction="1" pintype="passive"/>
+      <node ref="U1" pin="5" pinfunction="FB" pintype="input"/>
+    </net>
+    <net code="16" name="/FUSED" class="Default">
+      <node ref="D1" pin="2" pinfunction="A" pintype="passive"/>
+      <node ref="F1" pin="2" pinfunction="2" pintype="passive"/>
+    </net>
+    <net code="17" name="/HG" class="Default">
+      <node ref="Q1" pin="1" pinfunction="G" pintype="input"/>
+      <node ref="R36" pin="1" pinfunction="1" pintype="passive"/>
+      <node ref="U8" pin="14" pinfunction="HGATE" pintype="output"/>
+    </net>
+    <net code="18" name="/HV" class="Default">
+      <node ref="Q1" pin="2" pinfunction="D" pintype="passive"/>
+      <node ref="R32" pin="2" pinfunction="2" pintype="passive"/>
+    </net>
+    <net code="19" name="/IGN" class="Default">
+      <node ref="F1" pin="1" pinfunction="1" pintype="passive"/>
+      <node ref="J1" pin="1" pinfunction="Feed" pintype="passive"/>
+    </net>
+    <net code="20" name="/ILIM" class="Default">
+      <node ref="R39" pin="1" pinfunction="1" pintype="passive"/>
+      <node ref="U8" pin="11" pinfunction="ILIM" pintype="passive"/>
+    </net>
+    <net code="21" name="/OV" class="Default">
+      <node ref="R34" pin="2" pinfunction="2" pintype="passive"/>
+      <node ref="R35" pin="1" pinfunction="1" pintype="passive"/>
+      <node ref="U8" pin="5" pinfunction="OV" pintype="input"/>
+    </net>
+    <net code="22" name="/PG" class="Default">
+      <node ref="R4" pin="2" pinfunction="2" pintype="passive"/>
+      <node ref="U1" pin="6" pinfunction="PG" pintype="open_collector"/>
+    </net>
+    <net code="23" name="/POS" class="Default">
+      <node ref="C29" pin="1" pinfunction="1" pintype="passive"/>
+      <node ref="D2" pin="1" pinfunction="K" pintype="passive"/>
+      <node ref="R25" pin="1" pinfunction="1" pintype="passive"/>
+      <node ref="R37" pin="2" pinfunction="2" pintype="passive"/>
+      <node ref="U8" pin="19" pinfunction="CS-" pintype="input"/>
+    </net>
+    <net code="24" name="/P_BUF" class="Default">
+      <node ref="R28" pin="1" pinfunction="1" pintype="passive"/>
+      <node ref="R30" pin="1" pinfunction="1" pintype="passive"/>
+      <node ref="U6" pin="1" pinfunction="OUT" pintype="output"/>
+    </net>
+    <net code="25" name="/P_DIV" class="Default">
+      <node ref="C17" pin="1" pinfunction="1" pintype="passive"/>
+      <node ref="R18" pin="2" pinfunction="2" pintype="passive"/>
+      <node ref="R19" pin="1" pinfunction="1" pintype="passive"/>
+      <node ref="R20" pin="1" pinfunction="1" pintype="passive"/>
+      <node ref="U6" pin="3" pinfunction="IN+" pintype="input"/>
+    </net>
+    <net code="26" name="/P_FB" class="Default">
+      <node ref="R28" pin="2" pinfunction="2" pintype="passive"/>
+      <node ref="R29" pin="1" pinfunction="1" pintype="passive"/>
+      <node ref="U6" pin="4" pinfunction="IN-" pintype="input"/>
+    </net>
+    <net code="27" name="/P_IN" class="Default">
+      <node ref="R30" pin="2" pinfunction="2" pintype="passive"/>
+      <node ref="R31" pin="1" pinfunction="1" pintype="passive"/>
+      <node ref="U4" pin="2" pinfunction="IN1-" pintype="input"/>
+    </net>
+    <net code="28" name="/P_MID" class="Default">
+      <node ref="R17" pin="2" pinfunction="2" pintype="passive"/>
+      <node ref="R18" pin="1" pinfunction="1" pintype="passive"/>
+    </net>
+    <net code="29" name="/P_TEST" class="Default">
+      <node ref="J1" pin="4" pinfunction="Pulse" pintype="passive"/>
+      <node ref="R17" pin="1" pinfunction="1" pintype="passive"/>
+    </net>
+    <net code="30" name="/RAMP" class="Default">
+      <node ref="C5" pin="1" pinfunction="1" pintype="passive"/>
+      <node ref="C6" pin="1" pinfunction="1" pintype="passive"/>
+      <node ref="R7" pin="2" pinfunction="2" pintype="passive"/>
+    </net>
+    <net code="31" name="/RAW" class="Default">
+      <node ref="C19" pin="1" pinfunction="1" pintype="passive"/>
+      <node ref="D1" pin="1" pinfunction="K" pintype="passive"/>
+      <node ref="R32" pin="1" pinfunction="1" pintype="passive"/>
+      <node ref="R33" pin="1" pinfunction="1" pintype="passive"/>
+      <node ref="R34" pin="1" pinfunction="1" pintype="passive"/>
+    </net>
+    <net code="32" name="/REF" class="Default">
+      <node ref="R21" pin="2" pinfunction="2" pintype="passive"/>
+      <node ref="R22" pin="1" pinfunction="1" pintype="passive"/>
+      <node ref="R23" pin="2" pinfunction="2" pintype="passive"/>
+      <node ref="U4" pin="3" pinfunction="IN1+" pintype="input"/>
+      <node ref="U4" pin="5" pinfunction="IN2+" pintype="input"/>
+    </net>
+    <net code="33" name="/RTN" class="Default">
+      <node ref="C1" pin="2" pinfunction="2" pintype="passive"/>
+      <node ref="C10" pin="2" pinfunction="2" pintype="passive"/>
+      <node ref="C11" pin="2" pinfunction="2" pintype="passive"/>
+      <node ref="C12" pin="2" pinfunction="2" pintype="passive"/>
+      <node ref="C13" pin="2" pinfunction="2" pintype="passive"/>
+      <node ref="C14" pin="2" pinfunction="2" pintype="passive"/>
+      <node ref="C15" pin="2" pinfunction="2" pintype="passive"/>
+      <node ref="C16" pin="2" pinfunction="2" pintype="passive"/>
+      <node ref="C17" pin="2" pinfunction="2" pintype="passive"/>
+      <node ref="C18" pin="2" pinfunction="2" pintype="passive"/>
+      <node ref="C19" pin="2" pinfunction="2" pintype="passive"/>
+      <node ref="C2" pin="2" pinfunction="2" pintype="passive"/>
+      <node ref="C20" pin="2" pinfunction="2" pintype="passive"/>
+      <node ref="C22" pin="2" pinfunction="2" pintype="passive"/>
+      <node ref="C23" pin="2" pinfunction="2" pintype="passive"/>
+      <node ref="C24" pin="2" pinfunction="2" pintype="passive"/>
+      <node ref="C25" pin="2" pinfunction="2" pintype="passive"/>
+      <node ref="C26" pin="2" pinfunction="2" pintype="passive"/>
+      <node ref="C27" pin="2" pinfunction="2" pintype="passive"/>
+      <node ref="C28" pin="2" pinfunction="2" pintype="passive"/>
+      <node ref="C29" pin="2" pinfunction="2" pintype="passive"/>
+      <node ref="C3" pin="2" pinfunction="2" pintype="passive"/>
+      <node ref="C7" pin="2" pinfunction="-" pintype="passive"/>
+      <node ref="C8" pin="2" pinfunction="-" pintype="passive"/>
+      <node ref="C9" pin="2" pinfunction="2" pintype="passive"/>
+      <node ref="D2" pin="2" pinfunction="A" pintype="passive"/>
+      <node ref="D3" pin="2" pinfunction="A" pintype="passive"/>
+      <node ref="J1" pin="2" pinfunction="Return" pintype="power_out"/>
+      <node ref="J2" pin="1" pinfunction="GND" pintype="passive"/>
+      <node ref="R12" pin="2" pinfunction="2" pintype="passive"/>
+      <node ref="R13" pin="2" pinfunction="2" pintype="passive"/>
+      <node ref="R19" pin="2" pinfunction="2" pintype="passive"/>
+      <node ref="R2" pin="2" pinfunction="2" pintype="passive"/>
+      <node ref="R20" pin="2" pinfunction="2" pintype="passive"/>
+      <node ref="R22" pin="2" pinfunction="2" pintype="passive"/>
+      <node ref="R27" pin="2" pinfunction="2" pintype="passive"/>
+      <node ref="R29" pin="2" pinfunction="2" pintype="passive"/>
+      <node ref="R3" pin="2" pinfunction="2" pintype="passive"/>
+      <node ref="R31" pin="2" pinfunction="2" pintype="passive"/>
+      <node ref="R35" pin="2" pinfunction="2" pintype="passive"/>
+      <node ref="R39" pin="2" pinfunction="2" pintype="passive"/>
+      <node ref="R40" pin="2" pinfunction="2" pintype="passive"/>
+      <node ref="R6" pin="2" pinfunction="2" pintype="passive"/>
+      <node ref="R8" pin="2" pinfunction="2" pintype="passive"/>
+      <node ref="U1" pin="1" pinfunction="GND" pintype="power_in"/>
+      <node ref="U1" pin="9" pinfunction="EP" pintype="passive"/>
+      <node ref="U2" pin="2" pinfunction="V-" pintype="power_in"/>
+      <node ref="U3" pin="1" pinfunction="ADDR" pintype="input"/>
+      <node ref="U3" pin="3" pinfunction="GND" pintype="power_in"/>
+      <node ref="U3" pin="5" pinfunction="AIN1" pintype="input"/>
+      <node ref="U3" pin="6" pinfunction="AIN2" pintype="input"/>
+      <node ref="U3" pin="7" pinfunction="AIN3" pintype="input"/>
+      <node ref="U4" pin="4" pinfunction="GND" pintype="power_in"/>
+      <node ref="U4" pin="6" pinfunction="IN2-" pintype="input"/>
+      <node ref="U5" pin="1" pinfunction="GND" pintype="power_in"/>
+      <node ref="U5" pin="40" pinfunction="GND" pintype="power_in"/>
+      <node ref="U5" pin="41" pinfunction="EP" pintype="power_in"/>
+      <node ref="U6" pin="2" pinfunction="V-" pintype="power_in"/>
+      <node ref="U7" pin="2" pinfunction="GND" pintype="power_in"/>
+      <node ref="U8" pin="13" pinfunction="GND" pintype="power_in"/>
+      <node ref="U8" pin="16" pinfunction="OVCLAMP" pintype="input"/>
+    </net>
+    <net code="34" name="/SCL" class="Default">
+      <node ref="J2" pin="3" pinfunction="SCL" pintype="passive"/>
+      <node ref="R16" pin="2" pinfunction="2" pintype="passive"/>
+      <node ref="U3" pin="10" pinfunction="SCL" pintype="input"/>
+      <node ref="U5" pin="17" pinfunction="IO9" pintype="bidirectional"/>
+    </net>
+    <net code="35" name="/SDA" class="Default">
+      <node ref="J2" pin="2" pinfunction="SDA" pintype="passive"/>
+      <node ref="R15" pin="2" pinfunction="2" pintype="passive"/>
+      <node ref="U3" pin="9" pinfunction="SDA" pintype="bidirectional"/>
+      <node ref="U5" pin="12" pinfunction="IO8" pintype="bidirectional"/>
+    </net>
+    <net code="36" name="/SLEW" class="Default">
+      <node ref="C22" pin="1" pinfunction="1" pintype="passive"/>
+      <node ref="R36" pin="2" pinfunction="2" pintype="passive"/>
+    </net>
+    <net code="37" name="/SW" class="Default">
+      <node ref="C4" pin="2" pinfunction="2" pintype="passive"/>
+      <node ref="L2" pin="1" pinfunction="1" pintype="passive"/>
+      <node ref="R7" pin="1" pinfunction="1" pintype="passive"/>
+      <node ref="U1" pin="8" pinfunction="SW" pintype="output"/>
+    </net>
+    <net code="38" name="/TMR" class="Default">
+      <node ref="C23" pin="1" pinfunction="1" pintype="passive"/>
+      <node ref="U8" pin="9" pinfunction="TMR" pintype="passive"/>
+    </net>
+    <net code="39" name="/TON" class="Default">
+      <node ref="R3" pin="1" pinfunction="1" pintype="passive"/>
+      <node ref="U1" pin="4" pinfunction="RON" pintype="passive"/>
+    </net>
+    <net code="40" name="/UV" class="Default">
+      <node ref="R1" pin="2" pinfunction="2" pintype="passive"/>
+      <node ref="R2" pin="1" pinfunction="1" pintype="passive"/>
+      <node ref="U1" pin="3" pinfunction="EN" pintype="input"/>
+    </net>
+    <net code="41" name="/V33" class="Default">
+      <node ref="C10" pin="1" pinfunction="1" pintype="passive"/>
+      <node ref="C11" pin="1" pinfunction="1" pintype="passive"/>
+      <node ref="C12" pin="1" pinfunction="1" pintype="passive"/>
+      <node ref="C13" pin="1" pinfunction="1" pintype="passive"/>
+      <node ref="C14" pin="1" pinfunction="1" pintype="passive"/>
+      <node ref="C18" pin="1" pinfunction="1" pintype="passive"/>
+      <node ref="C5" pin="2" pinfunction="2" pintype="passive"/>
+      <node ref="C7" pin="1" pinfunction="+" pintype="passive"/>
+      <node ref="C8" pin="1" pinfunction="+" pintype="passive"/>
+      <node ref="C9" pin="1" pinfunction="1" pintype="passive"/>
+      <node ref="J2" pin="4" pinfunction="3V3" pintype="passive"/>
+      <node ref="L2" pin="2" pinfunction="2" pintype="passive"/>
+      <node ref="R15" pin="1" pinfunction="1" pintype="passive"/>
+      <node ref="R16" pin="1" pinfunction="1" pintype="passive"/>
+      <node ref="R21" pin="1" pinfunction="1" pintype="passive"/>
+      <node ref="R24" pin="1" pinfunction="1" pintype="passive"/>
+      <node ref="R4" pin="1" pinfunction="1" pintype="passive"/>
+      <node ref="R5" pin="1" pinfunction="1" pintype="passive"/>
+      <node ref="R8" pin="1" pinfunction="1" pintype="passive"/>
+      <node ref="R9" pin="1" pinfunction="1" pintype="passive"/>
+      <node ref="TP1" pin="1" pinfunction="V33" pintype="power_out"/>
+      <node ref="U2" pin="5" pinfunction="V+" pintype="power_in"/>
+      <node ref="U3" pin="8" pinfunction="VDD" pintype="power_in"/>
+      <node ref="U4" pin="8" pinfunction="VCC" pintype="power_in"/>
+      <node ref="U5" pin="2" pinfunction="3V3" pintype="power_in"/>
+      <node ref="U6" pin="5" pinfunction="V+" pintype="power_in"/>
+      <node ref="U7" pin="3" pinfunction="MRn" pintype="input"/>
+      <node ref="U7" pin="5" pinfunction="SENSE" pintype="input"/>
+      <node ref="U7" pin="6" pinfunction="VDD" pintype="power_in"/>
+    </net>
+    <net code="42" name="/VA" class="Default">
+      <node ref="C24" pin="1" pinfunction="1" pintype="passive"/>
+      <node ref="C25" pin="1" pinfunction="1" pintype="passive"/>
+      <node ref="C26" pin="1" pinfunction="1" pintype="passive"/>
+      <node ref="C27" pin="1" pinfunction="1" pintype="passive"/>
+      <node ref="C28" pin="1" pinfunction="1" pintype="passive"/>
+      <node ref="D4" pin="2" pinfunction="A" pintype="passive"/>
+      <node ref="Q1" pin="3" pinfunction="S" pintype="passive"/>
+      <node ref="Q2" pin="3" pinfunction="S" pintype="passive"/>
+      <node ref="R40" pin="1" pinfunction="1" pintype="passive"/>
+      <node ref="U8" pin="15" pinfunction="OUT" pintype="input"/>
+      <node ref="U8" pin="2" pinfunction="A" pintype="input"/>
+    </net>
+    <net code="43" name="/VS" class="Default">
+      <node ref="C20" pin="1" pinfunction="1" pintype="passive"/>
+      <node ref="C21" pin="2" pinfunction="2" pintype="passive"/>
+      <node ref="D3" pin="1" pinfunction="K" pintype="passive"/>
+      <node ref="D4" pin="1" pinfunction="K" pintype="passive"/>
+      <node ref="R33" pin="2" pinfunction="2" pintype="passive"/>
+      <node ref="TP3" pin="1" pinfunction="VS" pintype="power_out"/>
+      <node ref="U8" pin="22" pinfunction="VS" pintype="power_in"/>
+      <node ref="U8" pin="4" pinfunction="UVLO" pintype="input"/>
+      <node ref="U8" pin="6" pinfunction="EN" pintype="input"/>
+      <node ref="U8" pin="7" pinfunction="MODE" pintype="input"/>
+    </net>
+    <net code="44" name="unconnected-(U3-ALERT-Pad2)" class="Default">
+      <node ref="U3" pin="2" pinfunction="ALERT" pintype="open_collector+no_connect"/>
+    </net>
+    <net code="45" name="unconnected-(U4-OUT2-Pad7)" class="Default">
+      <node ref="U4" pin="7" pinfunction="OUT2" pintype="open_collector+no_connect"/>
+    </net>
+    <net code="46" name="unconnected-(U5-IO0-Pad27)" class="Default">
+      <node ref="U5" pin="27" pinfunction="IO0" pintype="bidirectional+no_connect"/>
+    </net>
+    <net code="47" name="unconnected-(U5-IO1-Pad39)" class="Default">
+      <node ref="U5" pin="39" pinfunction="IO1" pintype="bidirectional+no_connect"/>
+    </net>
+    <net code="48" name="unconnected-(U5-IO2-Pad38)" class="Default">
+      <node ref="U5" pin="38" pinfunction="IO2" pintype="bidirectional+no_connect"/>
+    </net>
+    <net code="49" name="unconnected-(U5-IO3-Pad15)" class="Default">
+      <node ref="U5" pin="15" pinfunction="IO3" pintype="bidirectional+no_connect"/>
+    </net>
+    <net code="50" name="unconnected-(U5-IO5-Pad5)" class="Default">
+      <node ref="U5" pin="5" pinfunction="IO5" pintype="bidirectional+no_connect"/>
+    </net>
+    <net code="51" name="unconnected-(U5-IO6-Pad6)" class="Default">
+      <node ref="U5" pin="6" pinfunction="IO6" pintype="bidirectional+no_connect"/>
+    </net>
+    <net code="52" name="unconnected-(U5-IO7-Pad7)" class="Default">
+      <node ref="U5" pin="7" pinfunction="IO7" pintype="bidirectional+no_connect"/>
+    </net>
+    <net code="53" name="unconnected-(U5-IO10-Pad18)" class="Default">
+      <node ref="U5" pin="18" pinfunction="IO10" pintype="bidirectional+no_connect"/>
+    </net>
+    <net code="54" name="unconnected-(U5-IO11-Pad19)" class="Default">
+      <node ref="U5" pin="19" pinfunction="IO11" pintype="bidirectional+no_connect"/>
+    </net>
+    <net code="55" name="unconnected-(U5-IO12-Pad20)" class="Default">
+      <node ref="U5" pin="20" pinfunction="IO12" pintype="bidirectional+no_connect"/>
+    </net>
+    <net code="56" name="unconnected-(U5-IO13-Pad21)" class="Default">
+      <node ref="U5" pin="21" pinfunction="IO13" pintype="bidirectional+no_connect"/>
+    </net>
+    <net code="57" name="unconnected-(U5-IO14-Pad22)" class="Default">
+      <node ref="U5" pin="22" pinfunction="IO14" pintype="bidirectional+no_connect"/>
+    </net>
+    <net code="58" name="unconnected-(U5-IO15-Pad8)" class="Default">
+      <node ref="U5" pin="8" pinfunction="IO15" pintype="bidirectional+no_connect"/>
+    </net>
+    <net code="59" name="unconnected-(U5-IO16-Pad9)" class="Default">
+      <node ref="U5" pin="9" pinfunction="IO16" pintype="bidirectional+no_connect"/>
+    </net>
+    <net code="60" name="unconnected-(U5-IO17-Pad10)" class="Default">
+      <node ref="U5" pin="10" pinfunction="IO17" pintype="bidirectional+no_connect"/>
+    </net>
+    <net code="61" name="unconnected-(U5-IO18-Pad11)" class="Default">
+      <node ref="U5" pin="11" pinfunction="IO18" pintype="bidirectional+no_connect"/>
+    </net>
+    <net code="62" name="unconnected-(U5-IO19-Pad13)" class="Default">
+      <node ref="U5" pin="13" pinfunction="IO19" pintype="bidirectional+no_connect"/>
+    </net>
+    <net code="63" name="unconnected-(U5-IO20-Pad14)" class="Default">
+      <node ref="U5" pin="14" pinfunction="IO20" pintype="bidirectional+no_connect"/>
+    </net>
+    <net code="64" name="unconnected-(U5-IO21-Pad23)" class="Default">
+      <node ref="U5" pin="23" pinfunction="IO21" pintype="bidirectional+no_connect"/>
+    </net>
+    <net code="65" name="unconnected-(U5-IO35-Pad28)" class="Default">
+      <node ref="U5" pin="28" pinfunction="IO35" pintype="bidirectional+no_connect"/>
+    </net>
+    <net code="66" name="unconnected-(U5-IO36-Pad29)" class="Default">
+      <node ref="U5" pin="29" pinfunction="IO36" pintype="bidirectional+no_connect"/>
+    </net>
+    <net code="67" name="unconnected-(U5-IO37-Pad30)" class="Default">
+      <node ref="U5" pin="30" pinfunction="IO37" pintype="bidirectional+no_connect"/>
+    </net>
+    <net code="68" name="unconnected-(U5-IO38-Pad31)" class="Default">
+      <node ref="U5" pin="31" pinfunction="IO38" pintype="bidirectional+no_connect"/>
+    </net>
+    <net code="69" name="unconnected-(U5-IO39-Pad32)" class="Default">
+      <node ref="U5" pin="32" pinfunction="IO39" pintype="bidirectional+no_connect"/>
+    </net>
+    <net code="70" name="unconnected-(U5-IO40-Pad33)" class="Default">
+      <node ref="U5" pin="33" pinfunction="IO40" pintype="bidirectional+no_connect"/>
+    </net>
+    <net code="71" name="unconnected-(U5-IO41-Pad34)" class="Default">
+      <node ref="U5" pin="34" pinfunction="IO41" pintype="bidirectional+no_connect"/>
+    </net>
+    <net code="72" name="unconnected-(U5-IO42-Pad35)" class="Default">
+      <node ref="U5" pin="35" pinfunction="IO42" pintype="bidirectional+no_connect"/>
+    </net>
+    <net code="73" name="unconnected-(U5-IO45-Pad24)" class="Default">
+      <node ref="U5" pin="24" pinfunction="IO45" pintype="bidirectional+no_connect"/>
+    </net>
+    <net code="74" name="unconnected-(U5-IO46-Pad16)" class="Default">
+      <node ref="U5" pin="16" pinfunction="IO46" pintype="bidirectional+no_connect"/>
+    </net>
+    <net code="75" name="unconnected-(U5-IO47-Pad25)" class="Default">
+      <node ref="U5" pin="25" pinfunction="IO47" pintype="bidirectional+no_connect"/>
+    </net>
+    <net code="76" name="unconnected-(U5-IO48-Pad26)" class="Default">
+      <node ref="U5" pin="26" pinfunction="IO48" pintype="bidirectional+no_connect"/>
+    </net>
+    <net code="77" name="unconnected-(U5-RXD-Pad36)" class="Default">
+      <node ref="U5" pin="36" pinfunction="RXD" pintype="bidirectional+no_connect"/>
+    </net>
+    <net code="78" name="unconnected-(U5-TXD-Pad37)" class="Default">
+      <node ref="U5" pin="37" pinfunction="TXD" pintype="bidirectional+no_connect"/>
+    </net>
+    <net code="79" name="unconnected-(U7-CT-Pad4)" class="Default">
+      <node ref="U7" pin="4" pinfunction="CT" pintype="passive+no_connect"/>
+    </net>
+    <net code="80" name="unconnected-(U8-EP_float-Pad25)" class="Default">
+      <node ref="U8" pin="25" pinfunction="EP_float" pintype="passive+no_connect"/>
+    </net>
+    <net code="81" name="unconnected-(U8-FLT-Pad12)" class="Default">
+      <node ref="U8" pin="12" pinfunction="FLT" pintype="open_collector+no_connect"/>
+    </net>
+    <net code="82" name="unconnected-(U8-IMON-Pad10)" class="Default">
+      <node ref="U8" pin="10" pinfunction="IMON" pintype="output+no_connect"/>
+    </net>
+    <net code="83" name="unconnected-(U8-NC-Pad8)" class="Default">
+      <node ref="U8" pin="8" pinfunction="NC" pintype="passive+no_connect"/>
+    </net>
+    <net code="84" name="unconnected-(U8-NC-Pad17)" class="Default">
+      <node ref="U8" pin="17" pinfunction="NC" pintype="passive+no_connect"/>
+    </net>
+    <net code="85" name="unconnected-(U8-NC-Pad21)" class="Default">
+      <node ref="U8" pin="21" pinfunction="NC" pintype="passive+no_connect"/>
+    </net>
+    <net code="86" name="unconnected-(U8-SW-Pad3)" class="Default">
+      <node ref="U8" pin="3" pinfunction="SW" pintype="passive+no_connect"/>
+    </net>
+  </nets>
+</export>
