@@ -39,3 +39,6 @@ Preliminary NZD BOM allowances ex GST/freight: ESP32-S3-WROOM-1-N8 x1 $6–9 (LC
 
 ## Owner workflow preference — 15 December 2026
 Owner communicates verbally with ChatGPT; no expectation to operate KiCad or learn electronics. ChatGPT prepares bounded Codex instructions; Codex should create native KiCad files and compact validation evidence on a dedicated GitHub review branch, accessible for supervisor review. First verify KiCad CLI/environment availability; no installation or permissions assumed. Owner only performs necessary setup/authorization if unavoidable. Independent qualified electronics review before manufacturing is acknowledged by owner; retain as a permanent gate without repeating it in routine replies. No manufacturing authorization. P33 remains paused.
+
+## Current checkpoint — CRU-01
+KiCad 9.0.2 proof reviewed at 30e008f83696b67f878078a1b79e858f4e981afc: native files, PDF, zero reported ERC/DRC/parity issues and deliberate mismatch detected. No physical testing. Konnect-EDA unnecessary for proof. Next assignment: [CRU-01 Codex brief](CRU-01-Codex-Brief.md). Owner must initiate Codex session; no direct agent dispatch. Design only, no manufacture or Sophie changes.
