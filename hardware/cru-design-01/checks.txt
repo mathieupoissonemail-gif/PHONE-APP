@@ -1,0 +1,46 @@
+Negative control: synthetic input bridge rejected in memory
+ERC clean; 59 parts; 31 connected nets agree with BOM
+ADC0 C16.1 R14.2 U3.4
+A_DIV C15.1 D3.1 D4.3 R11.2 R12.1 R13.1
+A_IN R13.2 U2.3
+A_MID R10.2 R11.1
+A_TEST J1.3 R10.1
+BST C4.1 U1.7
+BUF R14.1 U2.1 U2.2
+BUS C2.1 C3.1 L1.2 R1.1 TP2.1 U1.2
+CAPTURE R23.1 R24.2 U4.1 U5.4
+CHIP_EN C9.1 R9.2 U5.3
+FB C6.2 R5.2 R6.1 U1.5
+FUSED D1.2 F1.2
+IGN F1.1 J1.1
+PG R4.2 U1.6
+POS C1.1 D1.1 D2.1 L1.1
+P_DIV C17.1 D5.1 D6.3 R18.2 R19.1 R20.1
+P_IN R20.2 U4.2
+P_MID R17.2 R18.1
+P_TEST J1.4 R17.1
+RAMP C5.1 C6.1 R7.2
+REF R21.2 R22.1 R23.2 U4.3 U4.5
+RTN C1.2 C10.2 C11.2 C12.2 C13.2 C14.2 C15.2 C16.2 C17.2 C2.2 C3.2 C7.2 C8.2 C9.2 D2.2 D4.1 D6.1 J1.2 J2.1 R12.2 R19.2 R2.2 R22.2 R3.2 R6.2 R8.2 U1.1 U1.9 U2.10 U2.11 U2.12 U2.5 U3.1 U3.3 U3.5 U3.6 U3.7 U4.4 U4.6 U5.1 U5.40 U5.41
+SCL J2.3 R16.2 U3.10 U5.17
+SDA J2.2 R15.2 U3.9 U5.12
+SW C4.2 L2.1 R7.1 U1.8
+TON R3.1 U1.4
+UB U2.6 U2.7
+UC U2.8 U2.9
+UD U2.13 U2.14
+UV R1.2 R2.1 U1.3
+V33 C10.1 C11.1 C12.1 C13.1 C14.1 C5.2 C7.1 C8.1 D3.3 D5.3 J2.4 L2.2 R15.1 R16.1 R21.1 R24.1 R4.1 R5.1 R8.1 R9.1 TP1.1 U2.4 U3.8 U4.8 U5.2
+A: Rin 1840000 ohm, Vnode 2.22826 V, tau 4545.652 us, 17ln2 settling 53.5637 ms
+ Vin 5 rail 0 source 4.314 uA clamp 3.582 uA
+ Vin 60 rail 3.3 source 55.000 uA clamp 50.244 uA
+ Vin -60 rail 3.3 source -58.235 uA clamp -57.504 uA
+P: Rin 1088000 ohm, Vnode 1.00000 V, tau 14.025 us, 17ln2 settling 0.1653 ms
+ Vin 16 rail 0 source 15.098 uA clamp 6.275 uA
+ Vin 60 rail 3.3 source 55.147 uA clamp 0.000 uA
+ Vin -60 rail 3.3 source -58.235 uA clamp -49.412 uA
+100 Hz, transitions 10 of 10, first us [10, 5014, 10010, 15014]
+1000 Hz, transitions 10 of 10, first us [10, 514, 1010, 1514]
+10000 Hz, transitions 10 of 10, first us [10, 63, 109, 163]
+25000 Hz, transitions 10 of 10, first us [10, 30, 47, 70]
+100000 Hz, transitions 5 of 10, first us [24, 29, 33, 40]
