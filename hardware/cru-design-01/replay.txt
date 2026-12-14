@@ -1,0 +1,7 @@
+KiCad 9.0.2
+** ERC messages: 0  Errors 0  Warnings 0
+Normalized XML, 59 values and all BOM pin records match
+Matching page raster SHA256 f1f343857d3455eff73a72bec679bd6969a596c62702990fdb75b80c890e109f
+Connectivity, deliberate bridge rejection and numerical model reproduced
+Pulse corner 1.005572 V, margin at 3 V rail -5.572 mV
+Ideal off-state clamp sum 9.857 uA
