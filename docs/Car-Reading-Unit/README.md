@@ -42,3 +42,6 @@ Owner communicates verbally with ChatGPT; no expectation to operate KiCad or lea
 
 ## Current checkpoint — CRU-01
 KiCad 9.0.2 proof reviewed at 30e008f83696b67f878078a1b79e858f4e981afc: native files, PDF, zero reported ERC/DRC/parity issues and deliberate mismatch detected. No physical testing. Konnect-EDA unnecessary for proof. Next assignment: [CRU-01 Codex brief](CRU-01-Codex-Brief.md). Owner must initiate Codex session; no direct agent dispatch. Design only, no manufacture or Sophie changes.
+
+## CRU-03 review / CRU-04 assignment — 15 December 2026
+CRU-03 head d64b16049e984cb4e3eab5f9a1c63dd3251034b1 reviewed in part: reports zero ERC, 43 nets/229 pins, eight negative controls, 88 reference/value pairs. Supervisor did not rerun checks or independently validate all datasheets. Two synthetic channels only; zero approved Toyota pin assignments, no PCB. Conditional surge cutoff, fuse interrupt, hot SOA, rail load-release exceeding 3.6V, leakage and all-channel scaling remain blockers. Cost scenarios $105.70/139.40/206.80 NZD for 4+2/8+4/16+8 inputs (parts only, assumptions not quotes). Owner directed next task: [CRU-04 brief](CRU-04-Codex-Brief.md), compare simpler robust supply and resolve rail/input risks and connector evidence. Owner initiates Codex. No manufacture, purchase, Sophie changes or P33 resumption.
