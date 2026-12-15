@@ -48,3 +48,6 @@ CRU-03 head d64b16049e984cb4e3eab5f9a1c63dd3251034b1 reviewed in part: reports z
 
 ## Local assembly leads — Wānaka
 Owner requested retaining local manufacturing options. First contact Dodat (Wānaka), https://dodat.nz/services/hardware-prototyping ; backup Nixie (Luggate), https://www.nixie.co.nz/ , 027 460 1039. Seek one-off sourcing, PCB assembly and testing quotation once design is ready. Capability for this specific job, availability and price unconfirmed; no contact or order authorized.
+
+## Physical ECU identification — 15 December 2026
+Owner photo confirms installed Toyota 89661-3D100, Denso 175800-1312, 12V, 1KZ-TE A/T, label showing 26P / 16P / 22P (64 total). Original photo retained privately in Hilux Maintenance library; no personal image uploaded to repository. Exact mating housing keys, terminals, pin assignments and diagnostic connector still require verification. Owner prefers direct board-mounted compatible connectors where practical, three ECU pass-through pairs and diagnostic pass-through pair (eight connectors target), retaining original diagnostic access. No intermediate 64-pin CRU connector required. No manufacturing approval.
