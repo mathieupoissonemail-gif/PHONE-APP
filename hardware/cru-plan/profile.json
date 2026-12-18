@@ -1,0 +1,33 @@
+{
+  "market": null,
+  "chassis": null,
+  "build_month": null,
+  "engine": null,
+  "transmission": null,
+  "ecu_label": null,
+  "connector_view": null,
+  "harness_revision": null,
+  "board_revision": null,
+  "firmware_revision": null,
+  "profile_hash": null,
+  "status": "BLOCKED",
+  "signals": [
+    {
+      "name": null,
+      "source": null,
+      "contact": null,
+      "input_class": null,
+      "reference": null,
+      "range_V": null,
+      "source_ohm": null,
+      "load_limit_uA": null,
+      "backfeed_limit_uA": null,
+      "timing": null,
+      "calibration": null,
+      "units": null,
+      "error_limit": null,
+      "stale_ms": null,
+      "evidence": null
+    }
+  ]
+}
