@@ -1,4 +1,11 @@
 # Sophie — current development handover
+
+## Current routing • CRU-07 review
+
+[New conversation and repository map](Car-Reading-Unit/NEXT.md) · [Exchange](CODEX-EXCHANGE.md)
+
+Vehicle engineering is separate. P33 remains paused at P. R, I, M and E have not started for V33. V32 development build 141101 was published and broadly accepted. Installed identity and transfer route remain unconfirmed. Speech stutter remains open. Preserve the existing readiness and asset checks on explicit resume. Earlier app records follow.
+
 Updated 14 December 2026 NZ | **V32 Batch A update owner-reported successful; speech stutter persists; exact installed code confirmation pending.**
 Read [START-HERE](../START-HERE.md) and [Codex Exchange](CODEX-EXCHANGE.md) current assignment first. This rolling checkpoint supersedes stale status statements. Prior revision remains in Git history.
 

@@ -1,4 +1,11 @@
 # Car Reading Unit (CRU) — Project record
+
+## Current checkpoint • CRU-07 awaiting review
+
+[Next conversation](NEXT.md) · [Hardware index](https://github.com/mathieupoissonemail-gif/PHONE-APP/tree/cru-design-07/hardware) · [Exchange](../CODEX-EXCHANGE.md)
+
+G0 remains open. The later removable harness is a bench candidate. Earlier plug proposals remain in the record below. No physical compatibility or production approval.
+
 Updated 14 December 2026 NZ. Separate feature planning record; P33 software development remains paused. No circuit, purchase, build or vehicle modification approved.
 
 ## Objective and constraints

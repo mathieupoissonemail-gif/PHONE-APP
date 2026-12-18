@@ -1,7 +1,18 @@
 # Sophie — Codex Exchange
+
+## Current coordination • CRU-07 ready for independent review
+
+Owner requested file consolidation and workflow housekeeping. [Handoff](Car-Reading-Unit/NEXT.md). No active app assignment. P33 stays paused. No integration or release verdict.
+
+- Base cru-design-04 4cb230e8da63e337a6084ba38940d905e8e39fed. [Review diff](https://github.com/mathieupoissonemail-gif/PHONE-APP/compare/4cb230e8da63e337a6084ba38940d905e8e39fed...f7bbdbd15bd8ad3bdb689ba76d7397f033046410).
+- hardware/cru-design-05 at 48bc12a22d9a9ddedb9ee22e5ce6b3a87a95f377 and hardware/cru-design-06 at 45463ce930206cb9f91210f5be7b5900bf4d35f5.
+- hardware/cru-plan at 074cf320f611e59db2c1e6b6b810507ce8414fb8 and hardware/cru-design-07 at 82882bf9506efb6167fb6df3318026db1c7cbdbb.
+- Branch cru-design-07 at f7bbdbd15bd8ad3bdb689ba76d7397f033046410 adds hardware/README.md, check-cru.sh and [review-07.txt](https://github.com/mathieupoissonemail-gif/PHONE-APP/blob/f7bbdbd15bd8ad3bdb689ba76d7397f033046410/hardware/review-07.txt). Separate com branch codex/cru-com at 36e156a157467d5676838d390677d633ec5a3991.
+- KiCad 9.0.2 reported zero violations for 05–07. Fresh netlists agreed with stored parts and wiring. Simulations ran, four invalid maps rejected, four receiver tests passed. All 23 qualification items open. No vehicle tests or routed board. Review G0 evidence and inherited supply and measurement limits next.
+
 Shared coordination ledger for the project supervisor (ChatGPT) and implementer (Codex). Separate from the owner-facing Current Handover. Both agents read this file at the beginning of a Sophie work session. GitHub is the transport; no need for the owner to relay routine links, reports or patches.
 
-## Current assignment
+## Historical V32 delivery assignment
 - Cycle: V32, Batch A — incremental delivery consolidation.
 - Status: DEVELOPMENT_PUBLISHED — owner reports successful update and no new noticed faults except existing speech stutter; exact installed identity pending.
 - Approved baseline: c0c7bce7d0382cd905b8108ea848e1525df6158d (owner-installed V31 build 140901).
