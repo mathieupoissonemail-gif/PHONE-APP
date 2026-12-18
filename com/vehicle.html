@@ -1,0 +1,35 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Sophie | My Surf</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;background:#102f39;color:#fffdf4;font:16px/1.45 system-ui;max-width:720px}header,section{padding:18px}h1,h2,p{margin:5px 0 14px}a{color:#86d9bf}nav{display:flex;gap:4px;flex-wrap:wrap}button,input{border:none;border-radius:8px;padding:12px;background:#d9ece5;color:#102f39;font:bold 15px system-ui}button{cursor:pointer}button.active,button:hover{background:#86d9bf}section{background:#fffdf4;color:#102f39;border-radius:16px;margin:0 10px 20px}article{display:flex;justify-content:space-between;gap:8px;border-top:1px solid #ceded9;padding:11px 0;overflow-wrap:anywhere}strong{color:#10685f}img{display:block;width:100%;margin:10px auto}aside{background:#ffe3cb;padding:14px;margin:10px 0;border-radius:8px}input{width:100%;margin:8px 0}small{display:block;margin:10px 0}button:focus-visible{outline:3px solid orange}
+</style>
+<header><strong style="color:#86d9bf">S O P H I E 　/　 VEHICLE DEMO</strong><h1>1993 Hilux Surf</h1>
+<p>Simulated data only. No car connection.</p>
+<a href="#brochure">Read the illustrated brochure ↓</a> · <a href="Sophie-Vehicle.pdf" download>PDF</a> · <a href="Sophie-Vehicle.zip" download>ZIP</a><br><br>
+<nav><button class=active>Gauges</button><button>Diagnostics</button><button>Warnings</button><button>History</button></nav></header>
+<section><h2>Sample trip</h2><div id=values></div><p id=statusLine aria-live=polite></p><button id=heat>Simulate coolant rise</button> <button id=drop>Lose signal</button><small>Example readings only. No temperature limits have been set for this car.</small></section>
+<section hidden><h2>Diagnostic socket</h2><aside>Unavailable • No decoder fitted</aside><p>Reading fault codes from this Toyota socket still needs verification. No automatic scan has been performed.</p><p>Record a workshop report manually for this demo.</p><form><label>Code or workshop note<input required maxlength=180 placeholder="e.g. Cooling system checked"></label><button>Save to history</button></form></section>
+<section hidden><h2>Warnings</h2><div id=alerts aria-live=polite></div><p>Always follow the original gauges, warning lights and owner’s manual.</p><button id=log>View vehicle history</button></section>
+<section hidden><h2>Vehicle history</h2><p>Demo entries last until you reload this page.</p><form><label>Service, odometer or next service due<input required maxlength=180 placeholder="e.g. Oil changed at 215,000 km"></label><button>Add service note</button></form><div id=events></div></section>
+<header id=brochure><h2>How Sophie would work</h2><a href="#">Back to demo ↑</a></header>
+<img src="Vehicle-1.png" alt="A removable harness would send readings to Sophie via Bluetooth."><img src="Vehicle-2.png" alt="Candidate data from the ECU, gearbox, diagnostic socket and tilt sensor. Only two test inputs are designed."><img src="Vehicle-3.png" alt="A sample coolant warning, repair and follow-up trip.">
+<script>
+const el=id=>document.getElementById(id),tabs=[...document.querySelectorAll('nav button')],panels=[...document.querySelectorAll('section')];
+function show(n){tabs.forEach((t,i)=>{t.classList.toggle('active',n===i);panels[i].hidden=i!==n})}
+tabs.forEach((t,i)=>t.onclick=()=>show(i));
+let live=true,hot=false;
+function row(id,a,b){const r=document.createElement('article'),s=document.createElement('strong');s.textContent=b;r.append(a,s);el(id).append(r)}
+function record(a,b){row('events',a,b);el('events').prepend(el('events').lastChild)}
+function now(){return new Date().toLocaleTimeString()}
+record('Oil and filter service','10 May');record('Trip • 28 km','11 May');
+function draw(){
+el('values').replaceChildren();
+for(const [a,b] of [['Coolant',hot?'102 °C':'87 °C'],['Engine speed','1,850 rpm'],['Road speed','42 km/h'],['Intake air','26 °C'],['Gearbox selector','D'],['Pitch and roll','Hidden while moving']])row('values',a,live?b:'Unavailable');
+el('heat').disabled=!live||hot;el('drop').textContent=live?'Lose signal':'Restore signal';
+el('statusLine').textContent=!live?'Signal lost. Readings paused.':hot?'Coolant rising • saved to history':'Simulated connection';
+el('alerts').textContent=!live?'Signal lost. Readings unavailable.':hot?'Coolant rose from 87 °C to 102 °C in 7 minutes. Check the factory gauge.':'No active demo warnings. Try a coolant rise on the Gauges screen.'}
+el('heat').onclick=()=>{hot=true;record('Coolant rise • 87 to 102 °C in 7 min',now());draw();show(2)};
+el('drop').onclick=()=>{live=!live;hot=false;record(live?'Demo signal restored':'Signal lost',now());draw()};
+el('log').onclick=()=>show(3);
+document.querySelectorAll('form').forEach((f,i)=>f.onsubmit=e=>{e.preventDefault();let v=f.querySelector('input').value.trim();if(v){record((i?'Service • ':'Workshop • ')+v,now());f.reset();show(3)}});
+draw();
+</script></html>
