@@ -1,0 +1,26 @@
+name: Assemble artwork packages
+on:
+  push:
+    branches: [artwork-library]
+    paths: ['themes/**', '.github/workflows/assemble-artwork.yml']
+permissions:
+  contents: write
+jobs:
+  assemble:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Reassemble and verify original ZIP
+        run: |
+          cat themes/Standard-Theme/part-* > themes/Standard-Theme.zip
+          echo '070d60e39e91102ee797bc030177178552617b9ddc66a80125d731b27f6d4214  themes/Standard-Theme.zip' | sha256sum -c -
+          echo '8305317337f5728df1523b63b5306cd355d1311dfa180ca9bc4d1bcf6e18681e  themes/Neon-Theme.zip' | sha256sum -c -
+          unzip -tq themes/Standard-Theme.zip
+          unzip -tq themes/Neon-Theme.zip
+      - name: Save complete ZIP to artwork branch
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add themes/Standard-Theme.zip
+          git commit -m 'Store verified complete Standard Theme ZIP'
+          git push origin HEAD:artwork-library
