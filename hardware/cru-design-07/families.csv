@@ -1,0 +1,7 @@
+Signal,Input class,Proposed board contact,KZN130 AT document,KZN130 MT document,Vehicle use
+THW,Analog,1,B4,B4,Blocked
+PIM,Analog,5,B2,B2,Blocked
+THA,Analog,6,B3,B3,Blocked
+SP1,Pulse,3,A9,A11,Blocked
+TAC,Pulse,20,A18,A12,Blocked
+W,Status,27,A5,A8,Blocked

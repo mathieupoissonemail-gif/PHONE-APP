@@ -1,0 +1,24 @@
+05 source 0 min out / min upper headroom V -0.1707 2.8293
+06 source 0 min out / min upper headroom V 0.1801 2.4945
+05 source 0.1 min out / min upper headroom V -0.1247 2.7833
+06 source 0.1 min out / min upper headroom V 0.219 2.4531
+05 source 0.2 min out / min upper headroom V -0.0787 2.7373
+06 source 0.2 min out / min upper headroom V 0.258 2.4117
+05 source 0.5 min out / min upper headroom V 0.0536 2.5993
+06 source 0.5 min out / min upper headroom V 0.3731 2.2876
+05 source 0.8 min out / min upper headroom V 0.181 2.4613
+06 source 0.8 min out / min upper headroom V 0.4878 2.1634
+05 source 1 min out / min upper headroom V 0.2659 2.3693
+06 source 1 min out / min upper headroom V 0.5642 2.0806
+05 source 3.4 min out / min upper headroom V 1.2852 1.2654
+06 source 3.4 min out / min upper headroom V 1.4815 1.0871
+05 source 4.6 min out / min upper headroom V 1.7949 0.7134
+06 source 4.6 min out / min upper headroom V 1.9402 0.5903
+05 source 5 min out / min upper headroom V 1.9648 0.5294
+06 source 5 min out / min upper headroom V 2.0931 0.4247
+Nominal 06 output V for 0 and 5 V: 0.37192 2.36082
+V Hz duty GBW (5, 1000, 0.5, 350000) edges of 10, 05 / 06: 0 10
+V Hz duty GBW (12, 1000, 0.5, 350000) edges of 10, 05 / 06: 10 10
+V Hz duty GBW (5, 1000, 0.05, 245000) edges of 10, 05 / 06: 0 0
+V Hz duty GBW (12, 25000, 0.5, 350000) edges of 10, 05 / 06: 0 1
+V Hz duty GBW (3.3, 1000, 0.5, 350000) edges of 10, 05 / 06: 0 10

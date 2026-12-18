@@ -1,0 +1,13 @@
+PASS: 40 header contacts, 38 isolated, 2 measurement paths, separate power, sensor and BOM
+PASS: all previously connected pins outside J1 retain CRU-06 nets
+PASS: bias chain, gain and pulse network values
+PASS: seven optional parts DNP, two distinct buffered RX paths, no J4 supply
+test_bit_errors (test_receiver.Trial.test_bit_errors) ... ok
+test_invalid (test_receiver.Trial.test_invalid) ... ok
+test_multiple (test_receiver.Trial.test_multiple) ... ok
+test_replay_and_isolation (test_receiver.Trial.test_replay_and_isolation) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.000s
+
+OK
