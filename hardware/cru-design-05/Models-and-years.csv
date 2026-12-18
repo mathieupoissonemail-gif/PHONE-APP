@@ -1,0 +1,9 @@
+Toyota model (Japan),Chassis or catalogue model,From,Through,Engine,Gearbox,89661-3D100 evidence,CRU-05 vehicle use,Source,Additional source
+Hilux Surf • owner vehicle,KZN130W (reported),1993,1993,1KZ-TE,Automatic,Observed installed on this unit only. Denso 175800-1312. Factory fit and build month unverified.,Hold,https://github.com/mathieupoissonemail-gif/PHONE-APP/blob/project-docs/docs/Car-Reading-Unit/README.md,
+Hilux Surf SSR,KZN130G-GJPGT,1993-08,1995-11,1KZ-TE,4AT,PartSouq JP 671150 / PNC 89661A lists KZN130..4FC. Fitment unknown. Closest catalogue lead.,Hold,https://www.carsensor.net/catalog/toyota/hilux_surf/F001/M004G016/,https://partsouq.com/catalogs/toyota/search/hilux-cn7cx/at/1993-08/search/occurrences/parameters/filters/part/key/896613d100/namespace/toyota/done/done/
+Hilux Surf SSR-X Wide,Y-KZN130W,1993-08,1995-11,1KZ-TE,4AT,Same family. Individual vehicle label required.,Hold,https://www.carsensor.net/catalog/toyota/hilux_surf/F001/M004G010/,
+Hilux Surf SSR,Y-KZN130G,1993-08,1995-11,1KZ-TE,5MT,Different transmission. Exclude from automatic harness.,Hold,https://www.carsensor.net/catalog/toyota/hilux_surf/F001/M004G015/,
+Hilux Surf SSR-X Wide,Y-KZN130W,1993-08,1995-11,1KZ-TE,5MT,Different transmission. Exclude from automatic harness.,Hold,https://www.carsensor.net/catalog/toyota/hilux_surf/F001/M004G009/,
+Hilux Surf SSR-V Wide,KD-KZN185W,1995-12,1997-07,1KZ-TE,4AT,"Same engine, later generation. No ECU match established.",Hold,https://www.carsensor.net/catalog/toyota/hilux_surf/F002/M001G026/,
+Hilux Surf SSR-X,KD-KZN185G,1995-12,1997-07,1KZ-TE,4AT,"Same engine, later generation. No ECU match established.",Hold,https://www.carsensor.net/catalog/toyota/hilux_surf/F002/M001G028/,
+Land Cruiser Prado RS,KD-KZJ90W,1996-05,1997-03,1KZ-TE,4AT,Same engine only. No ECU or diagnostic protocol match established.,Hold,https://www.carsensor.net/catalog/toyota/land_cruiser_prado/F002/M001G030/,

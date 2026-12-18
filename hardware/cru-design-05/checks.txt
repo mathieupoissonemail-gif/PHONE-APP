@@ -1,0 +1,2 @@
+PASS: 40 header contacts, 38 isolated, 2 measurement paths, separate power, sensor and BOM
+PASS: all previously connected pins outside J1 retain CRU-04 nets
